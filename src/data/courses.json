@@ -616,5 +616,1247 @@
         "source": "Hole data from supplied golfdata-gb-eng-sonning-golf-club-sonning-18.csv. Distances converted from metres to nearest yard; approximate due to source rounding. Course/slope ratings and par checked against https://ncrdb.usga.org/courseTeeInfo?CourseID=21492 on 27 November 2026."
       }
     ]
+  },
+  {
+    "id": "gb-eng-ashbury-golf-club-ashbury-willows-18",
+    "name": "Ashbury – Willows",
+    "tees": [
+      {
+        "id": "white/red",
+        "name": "White/Red",
+        "category": "Men",
+        "holes": [
+          {
+            "par": 3,
+            "si": 1,
+            "yards": 128
+          },
+          {
+            "par": 3,
+            "si": 7,
+            "yards": 105
+          },
+          {
+            "par": 3,
+            "si": 16,
+            "yards": 100
+          },
+          {
+            "par": 3,
+            "si": 13,
+            "yards": 104
+          },
+          {
+            "par": 3,
+            "si": 18,
+            "yards": 105
+          },
+          {
+            "par": 3,
+            "si": 9,
+            "yards": 140
+          },
+          {
+            "par": 3,
+            "si": 2,
+            "yards": 144
+          },
+          {
+            "par": 3,
+            "si": 3,
+            "yards": 105
+          },
+          {
+            "par": 3,
+            "si": 12,
+            "yards": 131
+          },
+          {
+            "par": 3,
+            "si": 17,
+            "yards": 101
+          },
+          {
+            "par": 3,
+            "si": 6,
+            "yards": 109
+          },
+          {
+            "par": 3,
+            "si": 14,
+            "yards": 85
+          },
+          {
+            "par": 3,
+            "si": 5,
+            "yards": 69
+          },
+          {
+            "par": 3,
+            "si": 15,
+            "yards": 120
+          },
+          {
+            "par": 3,
+            "si": 10,
+            "yards": 100
+          },
+          {
+            "par": 3,
+            "si": 8,
+            "yards": 95
+          },
+          {
+            "par": 3,
+            "si": 4,
+            "yards": 104
+          },
+          {
+            "par": 3,
+            "si": 11,
+            "yards": 96
+          }
+        ],
+        "rating": 51.1,
+        "slope": 70,
+        "verified": false,
+        "source": "Hole data and ratings from supplied golfdata-gb-eng-ashbury-golf-club-ashbury-willows-18.csv. Distances converted from metres to nearest yard; approximate due to source rounding. UNVERIFIED: CSV course/slope ratings differ from the club published scorecard; retained as supplied pending confirmation. Verified ratings apply must remain off: https://www.manorandashburyresorts.co.uk/wp-content/uploads/2023/07/Willows-Scorecard-2023.pdf. Checked 27 November 2026."
+      }
+    ]
+  },
+  {
+    "id": "gb-eng-ashbury-golf-club-ashbury-pines-18",
+    "name": "Ashbury – Pines",
+    "tees": [
+      {
+        "id": "white",
+        "name": "White",
+        "category": "Men",
+        "holes": [
+          {
+            "par": 4,
+            "si": 1,
+            "yards": 427
+          },
+          {
+            "par": 3,
+            "si": 17,
+            "yards": 179
+          },
+          {
+            "par": 4,
+            "si": 3,
+            "yards": 404
+          },
+          {
+            "par": 4,
+            "si": 15,
+            "yards": 271
+          },
+          {
+            "par": 3,
+            "si": 13,
+            "yards": 176
+          },
+          {
+            "par": 5,
+            "si": 11,
+            "yards": 444
+          },
+          {
+            "par": 4,
+            "si": 5,
+            "yards": 360
+          },
+          {
+            "par": 4,
+            "si": 9,
+            "yards": 385
+          },
+          {
+            "par": 4,
+            "si": 7,
+            "yards": 338
+          },
+          {
+            "par": 4,
+            "si": 10,
+            "yards": 374
+          },
+          {
+            "par": 4,
+            "si": 8,
+            "yards": 363
+          },
+          {
+            "par": 5,
+            "si": 12,
+            "yards": 474
+          },
+          {
+            "par": 3,
+            "si": 16,
+            "yards": 179
+          },
+          {
+            "par": 5,
+            "si": 6,
+            "yards": 515
+          },
+          {
+            "par": 4,
+            "si": 18,
+            "yards": 300
+          },
+          {
+            "par": 3,
+            "si": 14,
+            "yards": 164
+          },
+          {
+            "par": 4,
+            "si": 2,
+            "yards": 451
+          },
+          {
+            "par": 5,
+            "si": 4,
+            "yards": 514
+          }
+        ],
+        "rating": 70.4,
+        "slope": 120,
+        "verified": false,
+        "source": "Hole data and ratings from supplied golfdata-gb-eng-ashbury-golf-club-ashbury-pines-18.csv. Distances converted from metres to nearest yard; approximate due to source rounding. UNVERIFIED: CSV course/slope ratings differ from the club published scorecard; retained as supplied pending confirmation. Verified ratings apply must remain off: https://www.manorandashburyresorts.co.uk/wp-content/uploads/2023/07/Pines-Scorecard-2023.pdf. Checked 27 November 2026."
+      },
+      {
+        "id": "yellow",
+        "name": "Yellow",
+        "category": "Men",
+        "holes": [
+          {
+            "par": 4,
+            "si": 1,
+            "yards": 405
+          },
+          {
+            "par": 3,
+            "si": 17,
+            "yards": 163
+          },
+          {
+            "par": 4,
+            "si": 3,
+            "yards": 385
+          },
+          {
+            "par": 4,
+            "si": 15,
+            "yards": 264
+          },
+          {
+            "par": 3,
+            "si": 13,
+            "yards": 168
+          },
+          {
+            "par": 5,
+            "si": 11,
+            "yards": 433
+          },
+          {
+            "par": 4,
+            "si": 5,
+            "yards": 339
+          },
+          {
+            "par": 4,
+            "si": 9,
+            "yards": 364
+          },
+          {
+            "par": 4,
+            "si": 7,
+            "yards": 319
+          },
+          {
+            "par": 4,
+            "si": 10,
+            "yards": 357
+          },
+          {
+            "par": 4,
+            "si": 8,
+            "yards": 347
+          },
+          {
+            "par": 5,
+            "si": 12,
+            "yards": 458
+          },
+          {
+            "par": 3,
+            "si": 16,
+            "yards": 163
+          },
+          {
+            "par": 5,
+            "si": 6,
+            "yards": 495
+          },
+          {
+            "par": 4,
+            "si": 18,
+            "yards": 279
+          },
+          {
+            "par": 3,
+            "si": 14,
+            "yards": 157
+          },
+          {
+            "par": 4,
+            "si": 2,
+            "yards": 437
+          },
+          {
+            "par": 5,
+            "si": 4,
+            "yards": 489
+          }
+        ],
+        "rating": 69.2,
+        "slope": 117,
+        "verified": false,
+        "source": "Hole data and ratings from supplied golfdata-gb-eng-ashbury-golf-club-ashbury-pines-18.csv. Distances converted from metres to nearest yard; approximate due to source rounding. UNVERIFIED: CSV course/slope ratings differ from the club published scorecard; retained as supplied pending confirmation. Verified ratings apply must remain off: https://www.manorandashburyresorts.co.uk/wp-content/uploads/2023/07/Pines-Scorecard-2023.pdf. Checked 27 November 2026."
+      },
+      {
+        "id": "red",
+        "name": "Red",
+        "category": "Women",
+        "holes": [
+          {
+            "par": 4,
+            "si": 1,
+            "yards": 360
+          },
+          {
+            "par": 3,
+            "si": 17,
+            "yards": 138
+          },
+          {
+            "par": 4,
+            "si": 3,
+            "yards": 327
+          },
+          {
+            "par": 4,
+            "si": 15,
+            "yards": 245
+          },
+          {
+            "par": 3,
+            "si": 13,
+            "yards": 139
+          },
+          {
+            "par": 5,
+            "si": 11,
+            "yards": 393
+          },
+          {
+            "par": 4,
+            "si": 5,
+            "yards": 303
+          },
+          {
+            "par": 4,
+            "si": 9,
+            "yards": 338
+          },
+          {
+            "par": 4,
+            "si": 7,
+            "yards": 270
+          },
+          {
+            "par": 4,
+            "si": 8,
+            "yards": 326
+          },
+          {
+            "par": 4,
+            "si": 6,
+            "yards": 308
+          },
+          {
+            "par": 5,
+            "si": 10,
+            "yards": 408
+          },
+          {
+            "par": 3,
+            "si": 16,
+            "yards": 144
+          },
+          {
+            "par": 5,
+            "si": 4,
+            "yards": 408
+          },
+          {
+            "par": 4,
+            "si": 18,
+            "yards": 233
+          },
+          {
+            "par": 3,
+            "si": 14,
+            "yards": 135
+          },
+          {
+            "par": 5,
+            "si": 12,
+            "yards": 407
+          },
+          {
+            "par": 5,
+            "si": 2,
+            "yards": 406
+          }
+        ],
+        "rating": 70.8,
+        "slope": 118,
+        "verified": false,
+        "source": "Hole data and ratings from supplied golfdata-gb-eng-ashbury-golf-club-ashbury-pines-18.csv. Distances converted from metres to nearest yard; approximate due to source rounding. UNVERIFIED: CSV course/slope ratings differ from the club published scorecard; retained as supplied pending confirmation. Verified ratings apply must remain off: https://www.manorandashburyresorts.co.uk/wp-content/uploads/2023/07/Pines-Scorecard-2023.pdf. Checked 27 November 2026."
+      }
+    ]
+  },
+  {
+    "id": "gb-eng-ashbury-golf-club-ashbury-oakwood-18",
+    "name": "Ashbury – Oakwood",
+    "tees": [
+      {
+        "id": "white",
+        "name": "White",
+        "category": "Men",
+        "holes": [
+          {
+            "par": 4,
+            "si": 15,
+            "yards": 207
+          },
+          {
+            "par": 4,
+            "si": 3,
+            "yards": 420
+          },
+          {
+            "par": 4,
+            "si": 11,
+            "yards": 290
+          },
+          {
+            "par": 4,
+            "si": 7,
+            "yards": 327
+          },
+          {
+            "par": 3,
+            "si": 9,
+            "yards": 177
+          },
+          {
+            "par": 4,
+            "si": 17,
+            "yards": 258
+          },
+          {
+            "par": 4,
+            "si": 1,
+            "yards": 435
+          },
+          {
+            "par": 3,
+            "si": 13,
+            "yards": 174
+          },
+          {
+            "par": 4,
+            "si": 5,
+            "yards": 401
+          },
+          {
+            "par": 3,
+            "si": 14,
+            "yards": 210
+          },
+          {
+            "par": 5,
+            "si": 4,
+            "yards": 437
+          },
+          {
+            "par": 4,
+            "si": 8,
+            "yards": 417
+          },
+          {
+            "par": 3,
+            "si": 16,
+            "yards": 159
+          },
+          {
+            "par": 4,
+            "si": 2,
+            "yards": 348
+          },
+          {
+            "par": 4,
+            "si": 18,
+            "yards": 257
+          },
+          {
+            "par": 3,
+            "si": 6,
+            "yards": 221
+          },
+          {
+            "par": 5,
+            "si": 10,
+            "yards": 501
+          },
+          {
+            "par": 3,
+            "si": 12,
+            "yards": 195
+          }
+        ],
+        "rating": 65.9,
+        "slope": 103,
+        "verified": false,
+        "source": "Hole data and ratings from supplied golfdata-gb-eng-ashbury-golf-club-ashbury-oakwood-18.csv. Distances converted from metres to nearest yard; approximate due to source rounding. UNVERIFIED: CSV course/slope ratings differ from the club published scorecard; retained as supplied pending confirmation. Verified ratings apply must remain off: https://www.manorandashburyresorts.co.uk/wp-content/uploads/2023/07/Oakwood-Scorecard-2023.pdf. Checked 27 November 2026."
+      },
+      {
+        "id": "yellow",
+        "name": "Yellow",
+        "category": "Men",
+        "holes": [
+          {
+            "par": 4,
+            "si": 15,
+            "yards": 202
+          },
+          {
+            "par": 4,
+            "si": 3,
+            "yards": 409
+          },
+          {
+            "par": 4,
+            "si": 11,
+            "yards": 279
+          },
+          {
+            "par": 4,
+            "si": 7,
+            "yards": 316
+          },
+          {
+            "par": 3,
+            "si": 9,
+            "yards": 165
+          },
+          {
+            "par": 4,
+            "si": 17,
+            "yards": 254
+          },
+          {
+            "par": 4,
+            "si": 1,
+            "yards": 421
+          },
+          {
+            "par": 3,
+            "si": 13,
+            "yards": 168
+          },
+          {
+            "par": 4,
+            "si": 5,
+            "yards": 394
+          },
+          {
+            "par": 3,
+            "si": 14,
+            "yards": 199
+          },
+          {
+            "par": 5,
+            "si": 4,
+            "yards": 432
+          },
+          {
+            "par": 4,
+            "si": 6,
+            "yards": 405
+          },
+          {
+            "par": 3,
+            "si": 16,
+            "yards": 148
+          },
+          {
+            "par": 4,
+            "si": 2,
+            "yards": 331
+          },
+          {
+            "par": 4,
+            "si": 18,
+            "yards": 249
+          },
+          {
+            "par": 3,
+            "si": 10,
+            "yards": 168
+          },
+          {
+            "par": 5,
+            "si": 8,
+            "yards": 489
+          },
+          {
+            "par": 3,
+            "si": 12,
+            "yards": 185
+          }
+        ],
+        "rating": 64.9,
+        "slope": 102,
+        "verified": false,
+        "source": "Hole data and ratings from supplied golfdata-gb-eng-ashbury-golf-club-ashbury-oakwood-18.csv. Distances converted from metres to nearest yard; approximate due to source rounding. UNVERIFIED: CSV course/slope ratings differ from the club published scorecard; retained as supplied pending confirmation. Verified ratings apply must remain off: https://www.manorandashburyresorts.co.uk/wp-content/uploads/2023/07/Oakwood-Scorecard-2023.pdf. Checked 27 November 2026."
+      }
+    ]
+  },
+  {
+    "id": "gb-eng-ashbury-golf-club-ashbury-kigbeare-18",
+    "name": "Ashbury – Kigbeare",
+    "tees": [
+      {
+        "id": "white",
+        "name": "White",
+        "category": "Men",
+        "holes": [
+          {
+            "par": 4,
+            "si": 11,
+            "yards": 336
+          },
+          {
+            "par": 4,
+            "si": 3,
+            "yards": 417
+          },
+          {
+            "par": 3,
+            "si": 13,
+            "yards": 201
+          },
+          {
+            "par": 4,
+            "si": 17,
+            "yards": 287
+          },
+          {
+            "par": 4,
+            "si": 9,
+            "yards": 384
+          },
+          {
+            "par": 4,
+            "si": 1,
+            "yards": 435
+          },
+          {
+            "par": 3,
+            "si": 15,
+            "yards": 215
+          },
+          {
+            "par": 4,
+            "si": 5,
+            "yards": 427
+          },
+          {
+            "par": 5,
+            "si": 7,
+            "yards": 466
+          },
+          {
+            "par": 5,
+            "si": 6,
+            "yards": 515
+          },
+          {
+            "par": 4,
+            "si": 2,
+            "yards": 414
+          },
+          {
+            "par": 3,
+            "si": 12,
+            "yards": 215
+          },
+          {
+            "par": 4,
+            "si": 18,
+            "yards": 349
+          },
+          {
+            "par": 5,
+            "si": 10,
+            "yards": 444
+          },
+          {
+            "par": 4,
+            "si": 4,
+            "yards": 382
+          },
+          {
+            "par": 5,
+            "si": 8,
+            "yards": 542
+          },
+          {
+            "par": 3,
+            "si": 16,
+            "yards": 167
+          },
+          {
+            "par": 4,
+            "si": 14,
+            "yards": 295
+          }
+        ],
+        "rating": 72.0,
+        "slope": 121,
+        "verified": true,
+        "source": "Hole data and ratings from supplied golfdata-gb-eng-ashbury-golf-club-ashbury-kigbeare-18.csv. Distances converted from metres to nearest yard; approximate due to source rounding. Course/slope ratings and par match the club published scorecard: https://www.manorandashburyresorts.co.uk/wp-content/uploads/2023/07/Kigbeare-Scorecard-2023.pdf. Checked 27 November 2026."
+      },
+      {
+        "id": "yellow",
+        "name": "Yellow",
+        "category": "Men",
+        "holes": [
+          {
+            "par": 4,
+            "si": 11,
+            "yards": 330
+          },
+          {
+            "par": 4,
+            "si": 3,
+            "yards": 351
+          },
+          {
+            "par": 3,
+            "si": 13,
+            "yards": 175
+          },
+          {
+            "par": 4,
+            "si": 17,
+            "yards": 269
+          },
+          {
+            "par": 4,
+            "si": 9,
+            "yards": 351
+          },
+          {
+            "par": 4,
+            "si": 1,
+            "yards": 399
+          },
+          {
+            "par": 3,
+            "si": 15,
+            "yards": 206
+          },
+          {
+            "par": 4,
+            "si": 5,
+            "yards": 397
+          },
+          {
+            "par": 5,
+            "si": 7,
+            "yards": 448
+          },
+          {
+            "par": 5,
+            "si": 6,
+            "yards": 494
+          },
+          {
+            "par": 4,
+            "si": 2,
+            "yards": 385
+          },
+          {
+            "par": 3,
+            "si": 12,
+            "yards": 203
+          },
+          {
+            "par": 4,
+            "si": 18,
+            "yards": 335
+          },
+          {
+            "par": 5,
+            "si": 10,
+            "yards": 433
+          },
+          {
+            "par": 4,
+            "si": 4,
+            "yards": 373
+          },
+          {
+            "par": 5,
+            "si": 8,
+            "yards": 533
+          },
+          {
+            "par": 3,
+            "si": 16,
+            "yards": 154
+          },
+          {
+            "par": 4,
+            "si": 14,
+            "yards": 288
+          }
+        ],
+        "rating": 70.1,
+        "slope": 119,
+        "verified": true,
+        "source": "Hole data and ratings from supplied golfdata-gb-eng-ashbury-golf-club-ashbury-kigbeare-18.csv. Distances converted from metres to nearest yard; approximate due to source rounding. Course/slope ratings and par match the club published scorecard: https://www.manorandashburyresorts.co.uk/wp-content/uploads/2023/07/Kigbeare-Scorecard-2023.pdf. Checked 27 November 2026."
+      },
+      {
+        "id": "red",
+        "name": "Red",
+        "category": "Women",
+        "holes": [
+          {
+            "par": 4,
+            "si": 5,
+            "yards": 303
+          },
+          {
+            "par": 4,
+            "si": 11,
+            "yards": 270
+          },
+          {
+            "par": 3,
+            "si": 15,
+            "yards": 137
+          },
+          {
+            "par": 4,
+            "si": 17,
+            "yards": 249
+          },
+          {
+            "par": 4,
+            "si": 7,
+            "yards": 305
+          },
+          {
+            "par": 4,
+            "si": 1,
+            "yards": 354
+          },
+          {
+            "par": 3,
+            "si": 13,
+            "yards": 156
+          },
+          {
+            "par": 5,
+            "si": 9,
+            "yards": 370
+          },
+          {
+            "par": 5,
+            "si": 3,
+            "yards": 381
+          },
+          {
+            "par": 5,
+            "si": 6,
+            "yards": 408
+          },
+          {
+            "par": 4,
+            "si": 2,
+            "yards": 352
+          },
+          {
+            "par": 3,
+            "si": 12,
+            "yards": 176
+          },
+          {
+            "par": 4,
+            "si": 18,
+            "yards": 308
+          },
+          {
+            "par": 5,
+            "si": 10,
+            "yards": 390
+          },
+          {
+            "par": 4,
+            "si": 4,
+            "yards": 339
+          },
+          {
+            "par": 5,
+            "si": 8,
+            "yards": 421
+          },
+          {
+            "par": 3,
+            "si": 16,
+            "yards": 127
+          },
+          {
+            "par": 4,
+            "si": 14,
+            "yards": 255
+          }
+        ],
+        "rating": 71.0,
+        "slope": 122,
+        "verified": true,
+        "source": "Hole data and ratings from supplied golfdata-gb-eng-ashbury-golf-club-ashbury-kigbeare-18.csv. Distances converted from metres to nearest yard; approximate due to source rounding. Course/slope ratings and par match the club published scorecard: https://www.manorandashburyresorts.co.uk/wp-content/uploads/2023/07/Kigbeare-Scorecard-2023.pdf. Checked 27 November 2026."
+      }
+    ]
+  },
+  {
+    "id": "gb-eng-ashbury-golf-club-ashbury-beeches-18",
+    "name": "Ashbury – Beeches",
+    "tees": [
+      {
+        "id": "white",
+        "name": "White",
+        "category": "Men",
+        "holes": [
+          {
+            "par": 4,
+            "si": 9,
+            "yards": 328
+          },
+          {
+            "par": 3,
+            "si": 17,
+            "yards": 186
+          },
+          {
+            "par": 4,
+            "si": 5,
+            "yards": 373
+          },
+          {
+            "par": 4,
+            "si": 1,
+            "yards": 417
+          },
+          {
+            "par": 4,
+            "si": 7,
+            "yards": 373
+          },
+          {
+            "par": 4,
+            "si": 13,
+            "yards": 336
+          },
+          {
+            "par": 4,
+            "si": 3,
+            "yards": 404
+          },
+          {
+            "par": 3,
+            "si": 11,
+            "yards": 203
+          },
+          {
+            "par": 4,
+            "si": 15,
+            "yards": 336
+          },
+          {
+            "par": 3,
+            "si": 10,
+            "yards": 195
+          },
+          {
+            "par": 5,
+            "si": 4,
+            "yards": 505
+          },
+          {
+            "par": 3,
+            "si": 16,
+            "yards": 175
+          },
+          {
+            "par": 4,
+            "si": 6,
+            "yards": 338
+          },
+          {
+            "par": 4,
+            "si": 8,
+            "yards": 367
+          },
+          {
+            "par": 3,
+            "si": 14,
+            "yards": 149
+          },
+          {
+            "par": 5,
+            "si": 2,
+            "yards": 465
+          },
+          {
+            "par": 4,
+            "si": 18,
+            "yards": 316
+          },
+          {
+            "par": 3,
+            "si": 12,
+            "yards": 167
+          }
+        ],
+        "rating": 66.8,
+        "slope": 116,
+        "verified": true,
+        "source": "Hole data and ratings from supplied golfdata-gb-eng-ashbury-golf-club-ashbury-beeches-18.csv. Distances converted from metres to nearest yard; approximate due to source rounding. Course/slope ratings and par match the club published scorecard: https://www.manorandashburyresorts.co.uk/wp-content/uploads/2023/07/Beeches-Scorecard-2023.pdf. Checked 27 November 2026."
+      },
+      {
+        "id": "yellow",
+        "name": "Yellow",
+        "category": "Men",
+        "holes": [
+          {
+            "par": 4,
+            "si": 9,
+            "yards": 295
+          },
+          {
+            "par": 3,
+            "si": 17,
+            "yards": 176
+          },
+          {
+            "par": 4,
+            "si": 5,
+            "yards": 357
+          },
+          {
+            "par": 4,
+            "si": 1,
+            "yards": 382
+          },
+          {
+            "par": 4,
+            "si": 7,
+            "yards": 349
+          },
+          {
+            "par": 4,
+            "si": 13,
+            "yards": 302
+          },
+          {
+            "par": 4,
+            "si": 3,
+            "yards": 393
+          },
+          {
+            "par": 3,
+            "si": 11,
+            "yards": 180
+          },
+          {
+            "par": 4,
+            "si": 15,
+            "yards": 304
+          },
+          {
+            "par": 3,
+            "si": 10,
+            "yards": 182
+          },
+          {
+            "par": 5,
+            "si": 4,
+            "yards": 479
+          },
+          {
+            "par": 3,
+            "si": 16,
+            "yards": 167
+          },
+          {
+            "par": 4,
+            "si": 6,
+            "yards": 324
+          },
+          {
+            "par": 4,
+            "si": 8,
+            "yards": 335
+          },
+          {
+            "par": 3,
+            "si": 14,
+            "yards": 139
+          },
+          {
+            "par": 5,
+            "si": 2,
+            "yards": 454
+          },
+          {
+            "par": 4,
+            "si": 18,
+            "yards": 302
+          },
+          {
+            "par": 3,
+            "si": 12,
+            "yards": 156
+          }
+        ],
+        "rating": 65.2,
+        "slope": 107,
+        "verified": true,
+        "source": "Hole data and ratings from supplied golfdata-gb-eng-ashbury-golf-club-ashbury-beeches-18.csv. Distances converted from metres to nearest yard; approximate due to source rounding. Course/slope ratings and par match the club published scorecard: https://www.manorandashburyresorts.co.uk/wp-content/uploads/2023/07/Beeches-Scorecard-2023.pdf. Checked 27 November 2026."
+      },
+      {
+        "id": "red",
+        "name": "Red",
+        "category": "Women",
+        "holes": [
+          {
+            "par": 4,
+            "si": 9,
+            "yards": 273
+          },
+          {
+            "par": 3,
+            "si": 17,
+            "yards": 166
+          },
+          {
+            "par": 4,
+            "si": 3,
+            "yards": 337
+          },
+          {
+            "par": 4,
+            "si": 1,
+            "yards": 347
+          },
+          {
+            "par": 4,
+            "si": 7,
+            "yards": 320
+          },
+          {
+            "par": 4,
+            "si": 13,
+            "yards": 276
+          },
+          {
+            "par": 5,
+            "si": 5,
+            "yards": 387
+          },
+          {
+            "par": 3,
+            "si": 11,
+            "yards": 155
+          },
+          {
+            "par": 4,
+            "si": 15,
+            "yards": 285
+          },
+          {
+            "par": 3,
+            "si": 10,
+            "yards": 154
+          },
+          {
+            "par": 5,
+            "si": 2,
+            "yards": 408
+          },
+          {
+            "par": 3,
+            "si": 16,
+            "yards": 139
+          },
+          {
+            "par": 4,
+            "si": 6,
+            "yards": 267
+          },
+          {
+            "par": 4,
+            "si": 8,
+            "yards": 313
+          },
+          {
+            "par": 3,
+            "si": 14,
+            "yards": 125
+          },
+          {
+            "par": 5,
+            "si": 4,
+            "yards": 394
+          },
+          {
+            "par": 4,
+            "si": 18,
+            "yards": 256
+          },
+          {
+            "par": 3,
+            "si": 12,
+            "yards": 102
+          }
+        ],
+        "rating": 66.9,
+        "slope": 112,
+        "verified": true,
+        "source": "Hole data and ratings from supplied golfdata-gb-eng-ashbury-golf-club-ashbury-beeches-18.csv. Distances converted from metres to nearest yard; approximate due to source rounding. Course/slope ratings and par match the club published scorecard: https://www.manorandashburyresorts.co.uk/wp-content/uploads/2023/07/Beeches-Scorecard-2023.pdf. Checked 27 November 2026."
+      }
+    ]
   }
 ]
