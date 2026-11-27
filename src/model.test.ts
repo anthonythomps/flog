@@ -27,6 +27,7 @@ import {
   totals,
   teamTotals,
   waynePoints,
+  sixesPoints,
   wayneRemaining,
   spinKeys,
   newAward,
@@ -807,6 +808,112 @@ test("bonus spins default on for existing rounds and can be disabled without cha
     validateStore({
       ...structuredClone(seed),
       rounds: [{ ...r, bonusSpins: "off" }],
+    }),
+    false,
+  );
+});
+
+test("Sixes shares six points across every ordering and tie pattern", () => {
+  const r = round();
+  r.game = "Sixes";
+  r.format = "Strokeplay";
+  r.players.forEach((p) => (p.ph = 0));
+  for (const [scores, expected] of [
+    [
+      [3, 4, 5],
+      [4, 2, 0],
+    ],
+    [
+      [4, 3, 5],
+      [2, 4, 0],
+    ],
+    [
+      [5, 4, 3],
+      [0, 2, 4],
+    ],
+    [
+      [3, 3, 5],
+      [3, 3, 0],
+    ],
+    [
+      [3, 5, 5],
+      [4, 1, 1],
+    ],
+    [
+      [4, 4, 4],
+      [2, 2, 2],
+    ],
+  ]) {
+    scores.forEach((s, i) => (r.scores[r.players[i].id][0] = s));
+    assert.deepEqual(
+      r.players.map((p) => sixesPoints(r, p, 0)),
+      expected,
+    );
+  }
+  for (let a = 2; a < 7; a++)
+    for (let b = 2; b < 7; b++)
+      for (let c = 2; c < 7; c++) {
+        [a, b, c].forEach((s, i) => (r.scores[r.players[i].id][0] = s));
+        assert.equal(
+          r.players.reduce((sum, p) => sum + (sixesPoints(r, p, 0) ?? 0), 0),
+          6,
+        );
+      }
+});
+test("Sixes waits for complete scores, ranks net strokes and recalculates edited holes", () => {
+  const r = round();
+  r.game = "Sixes";
+  r.format = "Strokeplay";
+  r.players.forEach((p) => (p.ph = 0));
+  r.scores.anthony[0] = 4;
+  r.scores.nick[0] = 5;
+  assert.equal(sixesPoints(r, r.players[0], 0), null);
+  assert.equal(totals(r)[0].value, 0);
+  assert.equal(totals(r)[0].played, 0);
+  r.scores.rich[0] = 6;
+  r.players[2].ph = 36;
+  assert.deepEqual(
+    r.players.map((p) => sixesPoints(r, p, 0)),
+    [3, 0, 3],
+  );
+  r.scores.anthony[0] = 3;
+  assert.equal(totals(r)[0].id, "anthony");
+  assert.equal(totals(r)[0].value, 4);
+  r.scores.rich[0] = null;
+  assert.equal(totals(r)[0].value, 0);
+  r.scores.rich[0] = "pickup";
+  assert.equal(holeReady(r, 0), false);
+});
+test("Sixes totals award 108 points over 18 holes and survive refresh and completion", () => {
+  const r = round();
+  r.game = "Sixes";
+  r.format = "Strokeplay";
+  r.players.forEach((p) => {
+    p.ph = 0;
+    r.scores[p.id] = r.tee.holes.map((h) => h.par);
+  });
+  r.status = "complete";
+  assert.deepEqual(
+    totals(r).map((p) => p.value),
+    [36, 36, 36],
+  );
+  assert.equal(
+    totals(r).reduce((sum, p) => sum + p.value, 0),
+    108,
+  );
+  const loaded = loadStore({
+    getItem: () => JSON.stringify({ ...structuredClone(seed), rounds: [r] }),
+  });
+  assert.equal(loaded.error, "");
+  assert.equal(loaded.data.rounds[0].game, "Sixes");
+  assert.deepEqual(
+    totals(loaded.data.rounds[0]).map((p) => p.value),
+    [36, 36, 36],
+  );
+  assert.equal(
+    validateStore({
+      ...structuredClone(seed),
+      rounds: [{ ...r, players: r.players.slice(0, 2) }],
     }),
     false,
   );

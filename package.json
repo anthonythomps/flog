@@ -19,7 +19,8 @@
     "test:tidy": "node tests/tidy.mjs",
     "test:powers": "node tests/powers.mjs",
     "test:inventory": "node tests/inventory.mjs",
-    "test:bonus": "node tests/bonus.mjs"
+    "test:bonus": "node tests/bonus.mjs",
+    "test:sixes": "node tests/sixes.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.0",

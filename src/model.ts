@@ -1,7 +1,8 @@
 import { drawPrize, isTierOdds, tierOdds, type TierOdds } from "./battleOdds";
 import powerUpData from "./data/power-ups.json";
 export type Format = "Stableford" | "Strokeplay" | "Matchplay";
-export type Game = "Classic" | "One Club" | "Wayneball" | "Battle Golf";
+export type Game =
+  "Classic" | "One Club" | "Wayneball" | "Battle Golf" | "Sixes";
 export type TeamMode = "individual" | "combined" | "best-ball" | "scramble";
 export interface Player {
   id: string;
@@ -253,6 +254,9 @@ export function holeValue(r: Round, p: Entrant, h: number): number | null {
 export function holeReady(r: Round, h: number) {
   return (
     r.players.every((p) => r.scores[p.id][h] !== null) &&
+    (r.game !== "Sixes" ||
+      (r.players.length === 3 &&
+        r.players.every((p) => typeof r.scores[p.id][h] === "number"))) &&
     (r.game !== "Wayneball" || r.wayne[h] !== undefined) &&
     (r.game !== "One Club" || r.players.every((p) => !!r.clubs[`${p.id}-${h}`]))
   );
@@ -297,6 +301,21 @@ export function waynePoints(r: Round, p: Entrant, h: number) {
       .reduce((s, x) => s + pts(x), 0);
   return pts(p) * 2;
 }
+export function sixesPoints(r: Round, p: Entrant, h: number): number | null {
+  if (!holeReady(r, h)) return null;
+  const values = r.players
+    .map((x) => ({
+      id: x.id,
+      net: (r.scores[x.id][h] as number) - received(r, x, h),
+    }))
+    .sort((a, b) => a.net - b.net);
+  const value = values.find((x) => x.id === p.id);
+  if (!value) return null;
+  const positions = values
+    .map((x, i) => ({ net: x.net, points: [4, 2, 0][i] }))
+    .filter((x) => x.net === value.net);
+  return positions.reduce((sum, x) => sum + x.points, 0) / positions.length;
+}
 export function totals(r: Round) {
   return r.players
     .map((p) => {
@@ -307,6 +326,15 @@ export function totals(r: Round) {
         const s = r.scores[p.id][h];
         if (r.game === "Wayneball") value += waynePoints(r, p, h);
         if (s === null) continue;
+        if (r.game === "Sixes") {
+          const pts = sixesPoints(r, p, h);
+          if (pts !== null) {
+            value += pts;
+            played++;
+          }
+          if (typeof s === "number") gross += s;
+          continue;
+        }
         played++;
         if (typeof s === "number") gross += s;
         if (r.game === "Wayneball") continue;
@@ -322,7 +350,9 @@ export function totals(r: Round) {
       return { ...p, value, played, gross };
     })
     .sort((a, b) =>
-      r.format === "Strokeplay" ? a.value - b.value : b.value - a.value,
+      r.format === "Strokeplay" && r.game !== "Sixes"
+        ? a.value - b.value
+        : b.value - a.value,
     );
 }
 export function teamTotals(r: Round) {
@@ -706,7 +736,7 @@ export function validateStore(v: unknown): v is Store {
           typeof r.handicapNote === "string" &&
           [100, 95, 85].includes(r.allowance) &&
           ["active", "paused", "complete", "abandoned"].includes(r.status) &&
-          ["Classic", "One Club", "Wayneball", "Battle Golf"].includes(
+          ["Classic", "One Club", "Wayneball", "Battle Golf", "Sixes"].includes(
             r.game,
           ) &&
           ["Stableford", "Strokeplay", "Matchplay"].includes(r.format) &&
@@ -718,6 +748,10 @@ export function validateStore(v: unknown): v is Store {
           r.hole < 18 &&
           Array.isArray(r.players) &&
           r.players.length > 0 &&
+          (r.game !== "Sixes" ||
+            (r.players.length === 3 &&
+              r.format === "Strokeplay" &&
+              r.teamMode === "individual")) &&
           r.players.every(
             (p) =>
               player(p) &&

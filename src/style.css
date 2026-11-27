@@ -3080,3 +3080,18 @@ td small {
 .bonus-spin-setting .field-help {
   margin: 0;
 }
+.sixes-hole-note {
+  margin: 18px 20px 6px;
+  padding: 16px;
+  border-radius: 16px;
+  background: #edf1df;
+}
+.sixes-hole-note p {
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 8px 0;
+}
+.sixes-hole-note > strong {
+  font-size: 11px;
+  color: #59734b;
+}

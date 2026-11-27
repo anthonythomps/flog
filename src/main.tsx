@@ -74,6 +74,7 @@ import {
   clubs,
   wayneRemaining,
   waynePoints,
+  sixesPoints,
   wayneSolo,
   validateStore,
   validTee,
@@ -84,6 +85,7 @@ import "./style.css";
 const loaded = loadStore(localStorage);
 const teeSource = (t: Tee) => t.source.replace(/, (Men|Women) category,/g, ",");
 
+const scoringLabel = (r: Round) => (r.game === "Sixes" ? "Sixes" : r.format);
 const signed = (n: number) => (n === 0 ? "E" : n > 0 ? `+${n}` : `${n}`);
 function download(data: unknown, name: string) {
   const url = URL.createObjectURL(
@@ -405,7 +407,7 @@ function App() {
                 </span>
                 <h2>{round.course.replace(" Golf Club", "")}</h2>
                 <p>
-                  {teeSummary(round)} · {round.format}
+                  {teeSummary(round)} · {scoringLabel(round)}
                   {round.teamMode !== "individual"
                     ? ` · ${round.teamMode}`
                     : ""}
@@ -966,8 +968,8 @@ function Setup({
       ? "Choose at least two players."
       : format === "Matchplay" && ps.length !== 2
         ? "Singles matchplay needs exactly two players."
-        : game === "Wayneball" && ps.length !== 3
-          ? "Wayneball needs exactly three players."
+        : (game === "Wayneball" || game === "Sixes") && ps.length !== 3
+          ? `${game} needs exactly three players.`
           : teamMode !== "individual" && ps.length !== 4
             ? "Team formats need four players. Add a fourth in Settings."
             : teamMode !== "individual" &&
@@ -1095,7 +1097,13 @@ function Setup({
               <Step n="01" title="Choose your game" />
               <div className="choice-grid">
                 {(
-                  ["Classic", "One Club", "Wayneball", "Battle Golf"] as Game[]
+                  [
+                    "Classic",
+                    "One Club",
+                    "Wayneball",
+                    "Battle Golf",
+                    "Sixes",
+                  ] as Game[]
                 ).map((g) => (
                   <button
                     className={`choice ${game === g ? "selected" : ""}`}
@@ -1103,8 +1111,9 @@ function Setup({
                     onClick={() => {
                       setGame(g);
                       setTeamMode("individual");
-                      setAllowance(95);
+                      setAllowance(g === "Sixes" ? 100 : 95);
                       if (g === "Wayneball") setFormat("Stableford");
+                      if (g === "Sixes") setFormat("Strokeplay");
                     }}
                   >
                     <span>
@@ -1114,7 +1123,9 @@ function Setup({
                           ? "↗"
                           : g === "Wayneball"
                             ? "◉"
-                            : "ϟ"}
+                            : g === "Sixes"
+                              ? "6"
+                              : "ϟ"}
                     </span>
                     <strong>{g}</strong>
                     <small>
@@ -1124,7 +1135,9 @@ function Setup({
                           ? "Spin. Commit. Repeat."
                           : g === "Wayneball"
                             ? "Three friends, shifting sides"
-                            : "House-rule demo"}
+                            : g === "Sixes"
+                              ? "Three players. Six points a hole."
+                              : "House-rule demo"}
                     </small>
                   </button>
                 ))}
@@ -1149,15 +1162,20 @@ function Setup({
                 Scoring format
                 <select
                   value={format}
-                  disabled={game === "Wayneball"}
+                  disabled={game === "Wayneball" || game === "Sixes"}
                   onChange={(e) => {
                     setFormat(e.target.value as Format);
                     setTeamMode("individual");
                     setAllowance(95);
                   }}
                 >
-                  {["Stableford", "Strokeplay", "Matchplay"].map((f) => (
-                    <option key={f}>{f}</option>
+                  {(game === "Sixes"
+                    ? ["Strokeplay"]
+                    : ["Stableford", "Strokeplay", "Matchplay"]
+                  ).map((f) => (
+                    <option key={f} value={f}>
+                      {game === "Sixes" ? "Sixes · 6 points per hole" : f}
+                    </option>
                   ))}
                 </select>
               </label>
@@ -1465,7 +1483,7 @@ function Setup({
             </section>
             <div className="start-summary">
               <p>
-                {ps.length} players · {format} ·{" "}
+                {ps.length} players · {game === "Sixes" ? "Sixes" : format} ·{" "}
                 {mixedTees
                   ? "Mixed tees"
                   : `${ps[0] ? selectedTee(ps[0]).name : tee.name} tees`}
@@ -1540,7 +1558,7 @@ function Play({
         <div className="hole-panel">
           <div className="hole-landscape">
             <CourseArt small />
-            <span className="pill">{r.format}</span>
+            <span className="pill">{scoringLabel(r)}</span>
           </div>
           <div className="hole-heading">
             <div>
@@ -1703,6 +1721,20 @@ function Play({
           )}
           {!beforeHole && (
             <>
+              {r.game === "Sixes" && (
+                <div className="sixes-hole-note">
+                  <span className="eyebrow">SIX POINTS. EVERY HOLE.</span>
+                  <p>
+                    Lowest net score takes 4, middle takes 2, highest takes 0.
+                    Tied places share their points.
+                  </p>
+                  <strong>
+                    {ready
+                      ? "6 points shared"
+                      : "Points settle when all three scores are entered."}
+                  </strong>
+                </div>
+              )}
               {r.game === "Wayneball" && (
                 <div className="wayne-controls">
                   <span className="eyebrow">
@@ -1934,26 +1966,32 @@ function Play({
                             </button>
                             <div className="points-value">
                               <strong>
-                                {r.format === "Stableford"
-                                  ? r.game === "Wayneball"
-                                    ? r.wayne[h] && s !== null
-                                      ? waynePoints(r, p, h)
-                                      : "—"
-                                    : pts === null
-                                      ? "—"
-                                      : pts
-                                  : typeof s === "number"
-                                    ? s - shots
-                                    : "—"}
+                                {r.game === "Sixes"
+                                  ? (sixesPoints(r, p, h) ?? "—")
+                                  : r.format === "Stableford"
+                                    ? r.game === "Wayneball"
+                                      ? r.wayne[h] && s !== null
+                                        ? waynePoints(r, p, h)
+                                        : "—"
+                                      : pts === null
+                                        ? "—"
+                                        : pts
+                                    : typeof s === "number"
+                                      ? s - shots
+                                      : "—"}
                               </strong>
                               <small>
-                                {r.game === "Wayneball"
-                                  ? wayneSolo(r, p, h)
-                                    ? "points · ×2 solo"
-                                    : "points · pair"
-                                  : r.format === "Stableford"
-                                    ? "points"
-                                    : "net"}
+                                {r.game === "Sixes"
+                                  ? typeof s === "number"
+                                    ? `pts · net ${s - shots}`
+                                    : "Sixes pts"
+                                  : r.game === "Wayneball"
+                                    ? wayneSolo(r, p, h)
+                                      ? "points · ×2 solo"
+                                      : "points · pair"
+                                    : r.format === "Stableford"
+                                      ? "points"
+                                      : "net"}
                               </small>
                             </div>
                           </div>
@@ -2081,11 +2119,13 @@ function Play({
                   <div>
                     <strong>{p.name}</strong>
                     <small>
-                      {p.played} holes entered · {playerTee(r, p).name}
+                      {p.played} holes{" "}
+                      {r.game === "Sixes" ? "scored" : "entered"} ·{" "}
+                      {playerTee(r, p).name}
                     </small>
                   </div>
                   <b>
-                    {r.format === "Strokeplay"
+                    {r.format === "Strokeplay" && r.game !== "Sixes"
                       ? signed(p.value)
                       : r.format === "Matchplay"
                         ? p.value > 0
@@ -2095,13 +2135,15 @@ function Play({
                             : `${-p.value} dn`
                         : p.value}
                     <small>
-                      {r.game === "Wayneball"
-                        ? "Wayne pts"
-                        : r.format === "Stableford"
-                          ? "pts"
-                          : r.format === "Strokeplay"
-                            ? "net to par"
-                            : ""}
+                      {r.game === "Sixes"
+                        ? "Sixes pts"
+                        : r.game === "Wayneball"
+                          ? "Wayne pts"
+                          : r.format === "Stableford"
+                            ? "pts"
+                            : r.format === "Strokeplay"
+                              ? "net to par"
+                              : ""}
                     </small>
                   </b>
                 </div>
@@ -2112,7 +2154,9 @@ function Play({
                     <p key={t.name}>
                       <b>{t.name}</b>
                       <strong>
-                        {r.format === "Strokeplay" ? signed(t.value) : t.value}{" "}
+                        {r.format === "Strokeplay" && r.game !== "Sixes"
+                          ? signed(t.value)
+                          : t.value}{" "}
                         {r.format === "Stableford" ? "pts" : "net to par"}
                       </strong>
                     </p>
@@ -2120,11 +2164,13 @@ function Play({
                 </div>
               )}
               <div className="scoring-tip">
-                {r.format === "Stableford"
-                  ? "⚑ Net par = 2 points"
-                  : r.format === "Matchplay"
-                    ? "⚑ A conceded hole is a loss, never a gross score."
-                    : "⚑ Gross strokes − shots received = net score"}
+                {r.game === "Sixes"
+                  ? "6 points per hole · 4–2–0 · tied places share points"
+                  : r.format === "Stableford"
+                    ? "⚑ Net par = 2 points"
+                    : r.format === "Matchplay"
+                      ? "⚑ A conceded hole is a loss, never a gross score."
+                      : "⚑ Gross strokes − shots received = net score"}
               </div>
             </div>
           )}
@@ -2304,7 +2350,7 @@ function Standings({ round: r, back }: { round: Round; back: () => void }) {
         </span>
         <h1>{finished ? "That’s a good round." : "The leaderboard"}</h1>
         <p>
-          {r.format} ·{" "}
+          {scoringLabel(r)} ·{" "}
           {finished
             ? "18 holes complete"
             : `${Array.from({ length: 18 }, (_, h) => holeReady(r, h)).filter(Boolean).length} holes complete`}
@@ -2328,7 +2374,9 @@ function Standings({ round: r, back }: { round: Round; back: () => void }) {
                 <span>{i + 1}</span>
                 <strong>{t.name}</strong>
                 <b>
-                  {r.format === "Strokeplay" ? signed(t.value) : t.value}
+                  {r.format === "Strokeplay" && r.game !== "Sixes"
+                    ? signed(t.value)
+                    : t.value}
                   <small>
                     {r.format === "Stableford" ? "points" : "net to par"} ·{" "}
                     {t.played} holes
@@ -2373,7 +2421,7 @@ function Standings({ round: r, back }: { round: Round; back: () => void }) {
               )}
             </div>
             <b>
-              {r.format === "Strokeplay"
+              {r.format === "Strokeplay" && r.game !== "Sixes"
                 ? signed(p.value)
                 : r.format === "Matchplay"
                   ? p.value > 0
@@ -2383,21 +2431,24 @@ function Standings({ round: r, back }: { round: Round; back: () => void }) {
                       : `${-p.value} down`
                   : p.value}
               <small>
-                {r.game === "Wayneball"
-                  ? "Wayneball pts"
-                  : r.format === "Stableford"
-                    ? "points"
-                    : r.format === "Strokeplay"
-                      ? "net to par"
-                      : ""}
+                {r.game === "Sixes"
+                  ? "Sixes pts"
+                  : r.game === "Wayneball"
+                    ? "Wayneball pts"
+                    : r.format === "Stableford"
+                      ? "points"
+                      : r.format === "Strokeplay"
+                        ? "net to par"
+                        : ""}
               </small>
             </b>
           </div>
         ))}
         {!finished && (
           <p className="field-help">
-            Live totals use entered scores. Compare completed holes before
-            deciding the winner.
+            {r.game === "Sixes"
+              ? "Sixes points use completed holes only. Each completed hole shares six points."
+              : "Live totals use entered scores. Compare completed holes before deciding the winner."}
           </p>
         )}
         <button className="primary" onClick={back}>
@@ -2428,7 +2479,9 @@ function Scorecard({
         </span>
       </div>
       <p className="field-help">
-        Gross strokes shown. P/U = pickup (0 pts); C = conceded; — = unentered.
+        {r.game === "Sixes"
+          ? "Gross strokes and Sixes points shown. Points settle after all three scores; — = unentered."
+          : "Gross strokes shown. P/U = pickup (0 pts); C = conceded; — = unentered."}{" "}
         Tap a hole to {r.status === "complete" ? "view" : "edit"}.
       </p>
       <div className="table-scroll">
@@ -2478,11 +2531,13 @@ function Scorecard({
                                 : s}
                         </strong>
                         <small>
-                          {r.format === "Stableford"
-                            ? r.game === "Wayneball"
-                              ? `${r.wayne[h] && s !== null ? waynePoints(r, p, h) : "—"} pts${wayneSolo(r, p, h) ? " · ×2" : ""}`
-                              : `${points(s, playerHole.par, received(r, p, h)) ?? "—"} pts`
-                            : `${received(r, p, h)} shots`}
+                          {r.game === "Sixes"
+                            ? `${sixesPoints(r, p, h) ?? "—"} pts`
+                            : r.format === "Stableford"
+                              ? r.game === "Wayneball"
+                                ? `${r.wayne[h] && s !== null ? waynePoints(r, p, h) : "—"} pts${wayneSolo(r, p, h) ? " · ×2" : ""}`
+                                : `${points(s, playerHole.par, received(r, p, h)) ?? "—"} pts`
+                              : `${received(r, p, h)} shots`}
                         </small>
                         {mixed && (
                           <>
@@ -2560,7 +2615,7 @@ function RoundList({
                 month: "short",
                 year: "numeric",
               })}{" "}
-              · {r.format} · {r.game}
+              · {r.game === "Sixes" ? "Sixes" : `${r.format} · ${r.game}`}
             </small>
             <small>
               {r.players.map((p) => p.name).join(", ")} · {teeSummary(r)}
@@ -2831,7 +2886,8 @@ function SettingsPage({
           <h2>Ready for the first tee</h2>
           <p>
             Classic individual and team scoring, shared scramble scores, One
-            Club draws, Wayneball choices and a Battle Golf house-rule demo.
+            Club draws, Wayneball choices, Sixes points and a Battle Golf
+            house-rule demo.
           </p>
           <p>
             One Club uses a fixed prototype bag with no putter exception. Battle
