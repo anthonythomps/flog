@@ -1858,5 +1858,1847 @@
         "source": "Hole data and ratings from supplied golfdata-gb-eng-ashbury-golf-club-ashbury-beeches-18.csv. Distances converted from metres to nearest yard; approximate due to source rounding. Course/slope ratings and par match the club published scorecard: https://www.manorandashburyresorts.co.uk/wp-content/uploads/2023/07/Beeches-Scorecard-2023.pdf. Checked 27 November 2026."
       }
     ]
+  },
+  {
+    "id": "gb-eng-wokefield-park-golf-club-wokefield-park-18",
+    "name": "Wokefield Park",
+    "tees": [
+      {
+        "id": "blue",
+        "name": "Blue",
+        "category": "Men",
+        "holes": [
+          {
+            "par": 4,
+            "si": 8,
+            "yards": 412
+          },
+          {
+            "par": 4,
+            "si": 18,
+            "yards": 323
+          },
+          {
+            "par": 3,
+            "si": 14,
+            "yards": 173
+          },
+          {
+            "par": 5,
+            "si": 2,
+            "yards": 579
+          },
+          {
+            "par": 4,
+            "si": 16,
+            "yards": 327
+          },
+          {
+            "par": 5,
+            "si": 6,
+            "yards": 535
+          },
+          {
+            "par": 4,
+            "si": 12,
+            "yards": 331
+          },
+          {
+            "par": 3,
+            "si": 10,
+            "yards": 184
+          },
+          {
+            "par": 4,
+            "si": 4,
+            "yards": 447
+          },
+          {
+            "par": 4,
+            "si": 15,
+            "yards": 392
+          },
+          {
+            "par": 4,
+            "si": 3,
+            "yards": 443
+          },
+          {
+            "par": 3,
+            "si": 11,
+            "yards": 188
+          },
+          {
+            "par": 4,
+            "si": 5,
+            "yards": 432
+          },
+          {
+            "par": 5,
+            "si": 1,
+            "yards": 595
+          },
+          {
+            "par": 4,
+            "si": 13,
+            "yards": 364
+          },
+          {
+            "par": 4,
+            "si": 7,
+            "yards": 402
+          },
+          {
+            "par": 3,
+            "si": 17,
+            "yards": 151
+          },
+          {
+            "par": 5,
+            "si": 9,
+            "yards": 525
+          }
+        ],
+        "rating": 72.8,
+        "slope": 125,
+        "verified": true,
+        "source": "Hole data from supplied golfdata-gb-eng-wokefield-park-golf-club-wokefield-park-18.csv. Distances converted from metres to nearest yard; approximate due to source rounding. Course/slope ratings checked against https://www.devere.co.uk/index.php/media/223/download on 27 November 2026; published ratings used where they differ from CSV, as approved by the group."
+      },
+      {
+        "id": "blue-island",
+        "name": "Blue Island",
+        "category": "Men",
+        "holes": [
+          {
+            "par": 4,
+            "si": 8,
+            "yards": 412
+          },
+          {
+            "par": 4,
+            "si": 18,
+            "yards": 323
+          },
+          {
+            "par": 3,
+            "si": 14,
+            "yards": 173
+          },
+          {
+            "par": 5,
+            "si": 2,
+            "yards": 579
+          },
+          {
+            "par": 4,
+            "si": 16,
+            "yards": 327
+          },
+          {
+            "par": 5,
+            "si": 6,
+            "yards": 535
+          },
+          {
+            "par": 4,
+            "si": 12,
+            "yards": 331
+          },
+          {
+            "par": 3,
+            "si": 10,
+            "yards": 184
+          },
+          {
+            "par": 4,
+            "si": 4,
+            "yards": 447
+          },
+          {
+            "par": 4,
+            "si": 15,
+            "yards": 392
+          },
+          {
+            "par": 4,
+            "si": 3,
+            "yards": 443
+          },
+          {
+            "par": 3,
+            "si": 11,
+            "yards": 132
+          },
+          {
+            "par": 4,
+            "si": 5,
+            "yards": 432
+          },
+          {
+            "par": 5,
+            "si": 1,
+            "yards": 595
+          },
+          {
+            "par": 4,
+            "si": 13,
+            "yards": 364
+          },
+          {
+            "par": 4,
+            "si": 7,
+            "yards": 402
+          },
+          {
+            "par": 3,
+            "si": 17,
+            "yards": 151
+          },
+          {
+            "par": 5,
+            "si": 9,
+            "yards": 525
+          }
+        ],
+        "rating": 72.0,
+        "slope": 124,
+        "verified": true,
+        "source": "Hole data from supplied golfdata-gb-eng-wokefield-park-golf-club-wokefield-park-18.csv. Distances converted from metres to nearest yard; approximate due to source rounding. Supplied course/slope ratings cross-checked against https://golfhandicapcalculator.co/courses/de-vere-venues-wokefield-park/ on 27 November 2026. This alternate tee is not listed on the club published scorecard."
+      },
+      {
+        "id": "yellow",
+        "name": "Yellow",
+        "category": "Men",
+        "holes": [
+          {
+            "par": 4,
+            "si": 8,
+            "yards": 402
+          },
+          {
+            "par": 4,
+            "si": 18,
+            "yards": 317
+          },
+          {
+            "par": 3,
+            "si": 14,
+            "yards": 162
+          },
+          {
+            "par": 5,
+            "si": 2,
+            "yards": 548
+          },
+          {
+            "par": 4,
+            "si": 16,
+            "yards": 320
+          },
+          {
+            "par": 5,
+            "si": 6,
+            "yards": 507
+          },
+          {
+            "par": 4,
+            "si": 12,
+            "yards": 292
+          },
+          {
+            "par": 3,
+            "si": 10,
+            "yards": 176
+          },
+          {
+            "par": 4,
+            "si": 4,
+            "yards": 436
+          },
+          {
+            "par": 4,
+            "si": 15,
+            "yards": 382
+          },
+          {
+            "par": 4,
+            "si": 3,
+            "yards": 428
+          },
+          {
+            "par": 3,
+            "si": 11,
+            "yards": 148
+          },
+          {
+            "par": 4,
+            "si": 5,
+            "yards": 394
+          },
+          {
+            "par": 5,
+            "si": 1,
+            "yards": 559
+          },
+          {
+            "par": 4,
+            "si": 13,
+            "yards": 357
+          },
+          {
+            "par": 4,
+            "si": 7,
+            "yards": 392
+          },
+          {
+            "par": 3,
+            "si": 17,
+            "yards": 142
+          },
+          {
+            "par": 5,
+            "si": 9,
+            "yards": 493
+          }
+        ],
+        "rating": 70.8,
+        "slope": 121,
+        "verified": true,
+        "source": "Hole data from supplied golfdata-gb-eng-wokefield-park-golf-club-wokefield-park-18.csv. Distances converted from metres to nearest yard; approximate due to source rounding. Course/slope ratings checked against https://www.devere.co.uk/index.php/media/223/download on 27 November 2026; published ratings used where they differ from CSV, as approved by the group."
+      },
+      {
+        "id": "black",
+        "name": "Black",
+        "category": "Men",
+        "holes": [
+          {
+            "par": 4,
+            "si": 8,
+            "yards": 374
+          },
+          {
+            "par": 4,
+            "si": 18,
+            "yards": 305
+          },
+          {
+            "par": 3,
+            "si": 14,
+            "yards": 151
+          },
+          {
+            "par": 5,
+            "si": 2,
+            "yards": 512
+          },
+          {
+            "par": 4,
+            "si": 16,
+            "yards": 312
+          },
+          {
+            "par": 5,
+            "si": 6,
+            "yards": 480
+          },
+          {
+            "par": 4,
+            "si": 12,
+            "yards": 281
+          },
+          {
+            "par": 3,
+            "si": 10,
+            "yards": 167
+          },
+          {
+            "par": 4,
+            "si": 4,
+            "yards": 418
+          },
+          {
+            "par": 4,
+            "si": 15,
+            "yards": 353
+          },
+          {
+            "par": 4,
+            "si": 3,
+            "yards": 402
+          },
+          {
+            "par": 3,
+            "si": 11,
+            "yards": 132
+          },
+          {
+            "par": 4,
+            "si": 5,
+            "yards": 386
+          },
+          {
+            "par": 5,
+            "si": 1,
+            "yards": 523
+          },
+          {
+            "par": 4,
+            "si": 13,
+            "yards": 349
+          },
+          {
+            "par": 4,
+            "si": 7,
+            "yards": 385
+          },
+          {
+            "par": 3,
+            "si": 17,
+            "yards": 136
+          },
+          {
+            "par": 5,
+            "si": 9,
+            "yards": 469
+          }
+        ],
+        "rating": 69.0,
+        "slope": 123,
+        "verified": true,
+        "source": "Hole data from supplied golfdata-gb-eng-wokefield-park-golf-club-wokefield-park-18.csv. Distances converted from metres to nearest yard; approximate due to source rounding. Supplied course/slope ratings cross-checked against https://golfhandicapcalculator.co/courses/de-vere-venues-wokefield-park/ on 27 November 2026. This alternate tee is not listed on the club published scorecard."
+      },
+      {
+        "id": "red",
+        "name": "Red",
+        "category": "Women",
+        "holes": [
+          {
+            "par": 4,
+            "si": 4,
+            "yards": 363
+          },
+          {
+            "par": 4,
+            "si": 10,
+            "yards": 294
+          },
+          {
+            "par": 3,
+            "si": 12,
+            "yards": 144
+          },
+          {
+            "par": 5,
+            "si": 6,
+            "yards": 491
+          },
+          {
+            "par": 4,
+            "si": 14,
+            "yards": 295
+          },
+          {
+            "par": 5,
+            "si": 2,
+            "yards": 455
+          },
+          {
+            "par": 4,
+            "si": 16,
+            "yards": 268
+          },
+          {
+            "par": 3,
+            "si": 8,
+            "yards": 157
+          },
+          {
+            "par": 5,
+            "si": 18,
+            "yards": 385
+          },
+          {
+            "par": 4,
+            "si": 13,
+            "yards": 331
+          },
+          {
+            "par": 4,
+            "si": 7,
+            "yards": 373
+          },
+          {
+            "par": 3,
+            "si": 17,
+            "yards": 95
+          },
+          {
+            "par": 4,
+            "si": 3,
+            "yards": 361
+          },
+          {
+            "par": 5,
+            "si": 1,
+            "yards": 488
+          },
+          {
+            "par": 4,
+            "si": 11,
+            "yards": 322
+          },
+          {
+            "par": 4,
+            "si": 5,
+            "yards": 363
+          },
+          {
+            "par": 3,
+            "si": 15,
+            "yards": 127
+          },
+          {
+            "par": 5,
+            "si": 9,
+            "yards": 437
+          }
+        ],
+        "rating": 72.5,
+        "slope": 125,
+        "verified": true,
+        "source": "Hole data from supplied golfdata-gb-eng-wokefield-park-golf-club-wokefield-park-18.csv. Distances converted from metres to nearest yard; approximate due to source rounding. Course/slope ratings checked against https://www.devere.co.uk/index.php/media/223/download on 27 November 2026; published ratings used where they differ from CSV, as approved by the group."
+      }
+    ]
+  },
+  {
+    "id": "gb-eng-bird-hills-golf-club-bird-hills-18",
+    "name": "Bird Hills",
+    "tees": [
+      {
+        "id": "white",
+        "name": "White",
+        "category": "Men",
+        "holes": [
+          {
+            "par": 4,
+            "si": 11,
+            "yards": 351
+          },
+          {
+            "par": 4,
+            "si": 7,
+            "yards": 363
+          },
+          {
+            "par": 4,
+            "si": 3,
+            "yards": 378
+          },
+          {
+            "par": 4,
+            "si": 17,
+            "yards": 325
+          },
+          {
+            "par": 3,
+            "si": 13,
+            "yards": 166
+          },
+          {
+            "par": 5,
+            "si": 1,
+            "yards": 500
+          },
+          {
+            "par": 4,
+            "si": 9,
+            "yards": 366
+          },
+          {
+            "par": 5,
+            "si": 15,
+            "yards": 501
+          },
+          {
+            "par": 3,
+            "si": 5,
+            "yards": 186
+          },
+          {
+            "par": 4,
+            "si": 12,
+            "yards": 349
+          },
+          {
+            "par": 4,
+            "si": 4,
+            "yards": 341
+          },
+          {
+            "par": 3,
+            "si": 10,
+            "yards": 159
+          },
+          {
+            "par": 5,
+            "si": 8,
+            "yards": 477
+          },
+          {
+            "par": 4,
+            "si": 18,
+            "yards": 306
+          },
+          {
+            "par": 3,
+            "si": 14,
+            "yards": 154
+          },
+          {
+            "par": 4,
+            "si": 2,
+            "yards": 392
+          },
+          {
+            "par": 4,
+            "si": 16,
+            "yards": 325
+          },
+          {
+            "par": 5,
+            "si": 6,
+            "yards": 506
+          }
+        ],
+        "rating": 69.5,
+        "slope": 123,
+        "verified": true,
+        "source": "Hole data from supplied golfdata-gb-eng-bird-hills-golf-club-bird-hills-18.csv. Distances converted from metres to nearest yard; approximate due to source rounding. Course/slope ratings checked against https://birdhills.co.uk/wp-content/uploads/2024/04/scorecard.pdf on 27 November 2026; published ratings used where they differ from CSV, as approved by the group."
+      },
+      {
+        "id": "red",
+        "name": "Red",
+        "category": "Women",
+        "holes": [
+          {
+            "par": 4,
+            "si": 11,
+            "yards": 327
+          },
+          {
+            "par": 4,
+            "si": 7,
+            "yards": 337
+          },
+          {
+            "par": 4,
+            "si": 3,
+            "yards": 349
+          },
+          {
+            "par": 4,
+            "si": 17,
+            "yards": 277
+          },
+          {
+            "par": 3,
+            "si": 15,
+            "yards": 148
+          },
+          {
+            "par": 5,
+            "si": 1,
+            "yards": 452
+          },
+          {
+            "par": 4,
+            "si": 13,
+            "yards": 307
+          },
+          {
+            "par": 5,
+            "si": 9,
+            "yards": 466
+          },
+          {
+            "par": 3,
+            "si": 5,
+            "yards": 156
+          },
+          {
+            "par": 4,
+            "si": 14,
+            "yards": 291
+          },
+          {
+            "par": 4,
+            "si": 4,
+            "yards": 315
+          },
+          {
+            "par": 3,
+            "si": 10,
+            "yards": 117
+          },
+          {
+            "par": 5,
+            "si": 8,
+            "yards": 442
+          },
+          {
+            "par": 4,
+            "si": 18,
+            "yards": 289
+          },
+          {
+            "par": 3,
+            "si": 12,
+            "yards": 126
+          },
+          {
+            "par": 4,
+            "si": 2,
+            "yards": 352
+          },
+          {
+            "par": 4,
+            "si": 16,
+            "yards": 301
+          },
+          {
+            "par": 5,
+            "si": 6,
+            "yards": 479
+          }
+        ],
+        "rating": 71.9,
+        "slope": 126,
+        "verified": true,
+        "source": "Hole data from supplied golfdata-gb-eng-bird-hills-golf-club-bird-hills-18.csv. Distances converted from metres to nearest yard; approximate due to source rounding. Course/slope ratings checked against https://birdhills.co.uk/wp-content/uploads/2024/04/scorecard.pdf on 27 November 2026; published ratings used where they differ from CSV, as approved by the group."
+      }
+    ]
+  },
+  {
+    "id": "gb-eng-the-caversham-home-of-reading-golf-club-caversham-eyston-course-18",
+    "name": "The Caversham – Eyston",
+    "tees": [
+      {
+        "id": "black",
+        "name": "Black",
+        "category": "Men",
+        "holes": [
+          {
+            "par": 4,
+            "si": 10,
+            "yards": 385
+          },
+          {
+            "par": 3,
+            "si": 12,
+            "yards": 215
+          },
+          {
+            "par": 4,
+            "si": 4,
+            "yards": 433
+          },
+          {
+            "par": 4,
+            "si": 16,
+            "yards": 392
+          },
+          {
+            "par": 5,
+            "si": 18,
+            "yards": 564
+          },
+          {
+            "par": 4,
+            "si": 2,
+            "yards": 424
+          },
+          {
+            "par": 5,
+            "si": 6,
+            "yards": 592
+          },
+          {
+            "par": 3,
+            "si": 8,
+            "yards": 230
+          },
+          {
+            "par": 4,
+            "si": 14,
+            "yards": 366
+          },
+          {
+            "par": 4,
+            "si": 5,
+            "yards": 439
+          },
+          {
+            "par": 5,
+            "si": 9,
+            "yards": 547
+          },
+          {
+            "par": 4,
+            "si": 3,
+            "yards": 462
+          },
+          {
+            "par": 4,
+            "si": 15,
+            "yards": 459
+          },
+          {
+            "par": 5,
+            "si": 13,
+            "yards": 501
+          },
+          {
+            "par": 3,
+            "si": 11,
+            "yards": 249
+          },
+          {
+            "par": 4,
+            "si": 1,
+            "yards": 490
+          },
+          {
+            "par": 3,
+            "si": 17,
+            "yards": 163
+          },
+          {
+            "par": 4,
+            "si": 7,
+            "yards": 413
+          }
+        ],
+        "rating": 75.5,
+        "slope": 135,
+        "verified": true,
+        "source": "Hole data from supplied golfdata-gb-eng-the-caversham-home-of-reading-golf-club-caversham-eyston-course-18.csv. Distances converted from metres to nearest yard; approximate due to source rounding. Course/slope ratings checked against https://thecaversham.co.uk/wp-content/uploads/WHS_Cert-2025-The-Caversham-Golf-Club-Eyston.pdf on 27 November 2026; published ratings used where they differ from CSV, as approved by the group."
+      },
+      {
+        "id": "gold",
+        "name": "Gold",
+        "category": "Men",
+        "holes": [
+          {
+            "par": 4,
+            "si": 10,
+            "yards": 360
+          },
+          {
+            "par": 3,
+            "si": 12,
+            "yards": 200
+          },
+          {
+            "par": 4,
+            "si": 4,
+            "yards": 386
+          },
+          {
+            "par": 4,
+            "si": 16,
+            "yards": 360
+          },
+          {
+            "par": 5,
+            "si": 18,
+            "yards": 518
+          },
+          {
+            "par": 4,
+            "si": 2,
+            "yards": 405
+          },
+          {
+            "par": 5,
+            "si": 6,
+            "yards": 546
+          },
+          {
+            "par": 3,
+            "si": 8,
+            "yards": 194
+          },
+          {
+            "par": 4,
+            "si": 14,
+            "yards": 354
+          },
+          {
+            "par": 4,
+            "si": 5,
+            "yards": 392
+          },
+          {
+            "par": 5,
+            "si": 9,
+            "yards": 533
+          },
+          {
+            "par": 4,
+            "si": 3,
+            "yards": 413
+          },
+          {
+            "par": 4,
+            "si": 15,
+            "yards": 369
+          },
+          {
+            "par": 5,
+            "si": 13,
+            "yards": 490
+          },
+          {
+            "par": 3,
+            "si": 11,
+            "yards": 224
+          },
+          {
+            "par": 4,
+            "si": 1,
+            "yards": 464
+          },
+          {
+            "par": 3,
+            "si": 17,
+            "yards": 144
+          },
+          {
+            "par": 4,
+            "si": 7,
+            "yards": 392
+          }
+        ],
+        "rating": 73.2,
+        "slope": 130,
+        "verified": true,
+        "source": "Hole data from supplied golfdata-gb-eng-the-caversham-home-of-reading-golf-club-caversham-eyston-course-18.csv. Distances converted from metres to nearest yard; approximate due to source rounding. Course/slope ratings checked against https://thecaversham.co.uk/wp-content/uploads/WHS_Cert-2025-The-Caversham-Golf-Club-Eyston.pdf on 27 November 2026; published ratings used where they differ from CSV, as approved by the group."
+      },
+      {
+        "id": "gold-blue",
+        "name": "Gold/Blue",
+        "category": "Men",
+        "holes": [
+          {
+            "par": 4,
+            "si": 10,
+            "yards": 340
+          },
+          {
+            "par": 3,
+            "si": 12,
+            "yards": 200
+          },
+          {
+            "par": 4,
+            "si": 4,
+            "yards": 371
+          },
+          {
+            "par": 4,
+            "si": 16,
+            "yards": 339
+          },
+          {
+            "par": 5,
+            "si": 18,
+            "yards": 518
+          },
+          {
+            "par": 4,
+            "si": 2,
+            "yards": 386
+          },
+          {
+            "par": 5,
+            "si": 6,
+            "yards": 546
+          },
+          {
+            "par": 3,
+            "si": 8,
+            "yards": 176
+          },
+          {
+            "par": 4,
+            "si": 14,
+            "yards": 354
+          },
+          {
+            "par": 4,
+            "si": 5,
+            "yards": 378
+          },
+          {
+            "par": 5,
+            "si": 9,
+            "yards": 533
+          },
+          {
+            "par": 4,
+            "si": 3,
+            "yards": 399
+          },
+          {
+            "par": 4,
+            "si": 15,
+            "yards": 369
+          },
+          {
+            "par": 5,
+            "si": 13,
+            "yards": 487
+          },
+          {
+            "par": 3,
+            "si": 11,
+            "yards": 210
+          },
+          {
+            "par": 4,
+            "si": 1,
+            "yards": 451
+          },
+          {
+            "par": 3,
+            "si": 17,
+            "yards": 144
+          },
+          {
+            "par": 4,
+            "si": 7,
+            "yards": 392
+          }
+        ],
+        "rating": 72.5,
+        "slope": 129,
+        "verified": true,
+        "source": "Hole data from supplied golfdata-gb-eng-the-caversham-home-of-reading-golf-club-caversham-eyston-course-18.csv. Distances converted from metres to nearest yard; approximate due to source rounding. Course/slope ratings checked against https://thecaversham.co.uk/wp-content/uploads/WHS_Cert-2025-The-Caversham-Golf-Club-Eyston.pdf on 27 November 2026; published ratings used where they differ from CSV, as approved by the group."
+      },
+      {
+        "id": "blue",
+        "name": "Blue",
+        "category": "Men",
+        "holes": [
+          {
+            "par": 4,
+            "si": 10,
+            "yards": 340
+          },
+          {
+            "par": 3,
+            "si": 12,
+            "yards": 200
+          },
+          {
+            "par": 4,
+            "si": 4,
+            "yards": 371
+          },
+          {
+            "par": 4,
+            "si": 16,
+            "yards": 339
+          },
+          {
+            "par": 5,
+            "si": 18,
+            "yards": 518
+          },
+          {
+            "par": 4,
+            "si": 2,
+            "yards": 386
+          },
+          {
+            "par": 5,
+            "si": 6,
+            "yards": 546
+          },
+          {
+            "par": 3,
+            "si": 8,
+            "yards": 176
+          },
+          {
+            "par": 4,
+            "si": 14,
+            "yards": 354
+          },
+          {
+            "par": 4,
+            "si": 5,
+            "yards": 378
+          },
+          {
+            "par": 5,
+            "si": 9,
+            "yards": 533
+          },
+          {
+            "par": 4,
+            "si": 3,
+            "yards": 399
+          },
+          {
+            "par": 4,
+            "si": 15,
+            "yards": 369
+          },
+          {
+            "par": 5,
+            "si": 13,
+            "yards": 487
+          },
+          {
+            "par": 3,
+            "si": 11,
+            "yards": 210
+          },
+          {
+            "par": 4,
+            "si": 1,
+            "yards": 451
+          },
+          {
+            "par": 3,
+            "si": 17,
+            "yards": 144
+          },
+          {
+            "par": 4,
+            "si": 7,
+            "yards": 392
+          }
+        ],
+        "rating": 71.9,
+        "slope": 126,
+        "verified": true,
+        "source": "Hole data from supplied golfdata-gb-eng-the-caversham-home-of-reading-golf-club-caversham-eyston-course-18.csv. Distances converted from metres to nearest yard; approximate due to source rounding. Course/slope ratings checked against https://thecaversham.co.uk/wp-content/uploads/WHS_Cert-2025-The-Caversham-Golf-Club-Eyston.pdf on 27 November 2026; published ratings used where they differ from CSV, as approved by the group."
+      },
+      {
+        "id": "blue-green",
+        "name": "Blue/Green",
+        "category": "Men",
+        "holes": [
+          {
+            "par": 4,
+            "si": 10,
+            "yards": 319
+          },
+          {
+            "par": 3,
+            "si": 12,
+            "yards": 180
+          },
+          {
+            "par": 4,
+            "si": 4,
+            "yards": 360
+          },
+          {
+            "par": 4,
+            "si": 16,
+            "yards": 339
+          },
+          {
+            "par": 5,
+            "si": 18,
+            "yards": 491
+          },
+          {
+            "par": 4,
+            "si": 2,
+            "yards": 363
+          },
+          {
+            "par": 5,
+            "si": 6,
+            "yards": 537
+          },
+          {
+            "par": 3,
+            "si": 8,
+            "yards": 154
+          },
+          {
+            "par": 4,
+            "si": 14,
+            "yards": 335
+          },
+          {
+            "par": 4,
+            "si": 5,
+            "yards": 363
+          },
+          {
+            "par": 5,
+            "si": 9,
+            "yards": 514
+          },
+          {
+            "par": 4,
+            "si": 3,
+            "yards": 359
+          },
+          {
+            "par": 4,
+            "si": 15,
+            "yards": 346
+          },
+          {
+            "par": 5,
+            "si": 13,
+            "yards": 431
+          },
+          {
+            "par": 3,
+            "si": 11,
+            "yards": 186
+          },
+          {
+            "par": 4,
+            "si": 1,
+            "yards": 451
+          },
+          {
+            "par": 3,
+            "si": 17,
+            "yards": 138
+          },
+          {
+            "par": 4,
+            "si": 7,
+            "yards": 376
+          }
+        ],
+        "rating": 70.9,
+        "slope": 126,
+        "verified": true,
+        "source": "Hole data from supplied golfdata-gb-eng-the-caversham-home-of-reading-golf-club-caversham-eyston-course-18.csv. Distances converted from metres to nearest yard; approximate due to source rounding. Course/slope ratings checked against https://thecaversham.co.uk/wp-content/uploads/WHS_Cert-2025-The-Caversham-Golf-Club-Eyston.pdf on 27 November 2026; published ratings used where they differ from CSV, as approved by the group."
+      },
+      {
+        "id": "green",
+        "name": "Green",
+        "category": "Men",
+        "holes": [
+          {
+            "par": 4,
+            "si": 10,
+            "yards": 319
+          },
+          {
+            "par": 3,
+            "si": 12,
+            "yards": 161
+          },
+          {
+            "par": 4,
+            "si": 4,
+            "yards": 360
+          },
+          {
+            "par": 4,
+            "si": 16,
+            "yards": 317
+          },
+          {
+            "par": 5,
+            "si": 18,
+            "yards": 474
+          },
+          {
+            "par": 4,
+            "si": 2,
+            "yards": 363
+          },
+          {
+            "par": 5,
+            "si": 6,
+            "yards": 525
+          },
+          {
+            "par": 3,
+            "si": 8,
+            "yards": 154
+          },
+          {
+            "par": 4,
+            "si": 14,
+            "yards": 323
+          },
+          {
+            "par": 4,
+            "si": 5,
+            "yards": 363
+          },
+          {
+            "par": 5,
+            "si": 9,
+            "yards": 476
+          },
+          {
+            "par": 4,
+            "si": 3,
+            "yards": 359
+          },
+          {
+            "par": 4,
+            "si": 15,
+            "yards": 323
+          },
+          {
+            "par": 5,
+            "si": 13,
+            "yards": 431
+          },
+          {
+            "par": 3,
+            "si": 11,
+            "yards": 186
+          },
+          {
+            "par": 4,
+            "si": 1,
+            "yards": 378
+          },
+          {
+            "par": 3,
+            "si": 17,
+            "yards": 115
+          },
+          {
+            "par": 4,
+            "si": 7,
+            "yards": 367
+          }
+        ],
+        "rating": 69.6,
+        "slope": 123,
+        "verified": true,
+        "source": "Hole data from supplied golfdata-gb-eng-the-caversham-home-of-reading-golf-club-caversham-eyston-course-18.csv. Distances converted from metres to nearest yard; approximate due to source rounding. Course/slope ratings checked against https://thecaversham.co.uk/wp-content/uploads/WHS_Cert-2025-The-Caversham-Golf-Club-Eyston.pdf on 27 November 2026; published ratings used where they differ from CSV, as approved by the group."
+      },
+      {
+        "id": "green-orange",
+        "name": "Green/Orange",
+        "category": "Men",
+        "holes": [
+          {
+            "par": 4,
+            "si": 10,
+            "yards": 292
+          },
+          {
+            "par": 3,
+            "si": 12,
+            "yards": 161
+          },
+          {
+            "par": 4,
+            "si": 4,
+            "yards": 344
+          },
+          {
+            "par": 4,
+            "si": 16,
+            "yards": 303
+          },
+          {
+            "par": 5,
+            "si": 18,
+            "yards": 474
+          },
+          {
+            "par": 4,
+            "si": 2,
+            "yards": 343
+          },
+          {
+            "par": 5,
+            "si": 6,
+            "yards": 525
+          },
+          {
+            "par": 3,
+            "si": 8,
+            "yards": 121
+          },
+          {
+            "par": 4,
+            "si": 14,
+            "yards": 323
+          },
+          {
+            "par": 4,
+            "si": 5,
+            "yards": 324
+          },
+          {
+            "par": 5,
+            "si": 9,
+            "yards": 476
+          },
+          {
+            "par": 4,
+            "si": 3,
+            "yards": 336
+          },
+          {
+            "par": 4,
+            "si": 15,
+            "yards": 323
+          },
+          {
+            "par": 5,
+            "si": 13,
+            "yards": 416
+          },
+          {
+            "par": 3,
+            "si": 11,
+            "yards": 147
+          },
+          {
+            "par": 4,
+            "si": 1,
+            "yards": 360
+          },
+          {
+            "par": 3,
+            "si": 17,
+            "yards": 115
+          },
+          {
+            "par": 4,
+            "si": 7,
+            "yards": 367
+          }
+        ],
+        "rating": 68.3,
+        "slope": 119,
+        "verified": true,
+        "source": "Hole data from supplied golfdata-gb-eng-the-caversham-home-of-reading-golf-club-caversham-eyston-course-18.csv. Distances converted from metres to nearest yard; approximate due to source rounding. Course/slope ratings checked against https://thecaversham.co.uk/wp-content/uploads/WHS_Cert-2025-The-Caversham-Golf-Club-Eyston.pdf on 27 November 2026; published ratings used where they differ from CSV, as approved by the group."
+      },
+      {
+        "id": "orange",
+        "name": "Orange",
+        "category": "Men",
+        "holes": [
+          {
+            "par": 4,
+            "si": 10,
+            "yards": 292
+          },
+          {
+            "par": 3,
+            "si": 12,
+            "yards": 141
+          },
+          {
+            "par": 4,
+            "si": 4,
+            "yards": 344
+          },
+          {
+            "par": 4,
+            "si": 16,
+            "yards": 303
+          },
+          {
+            "par": 5,
+            "si": 18,
+            "yards": 442
+          },
+          {
+            "par": 4,
+            "si": 2,
+            "yards": 343
+          },
+          {
+            "par": 5,
+            "si": 6,
+            "yards": 466
+          },
+          {
+            "par": 3,
+            "si": 8,
+            "yards": 121
+          },
+          {
+            "par": 4,
+            "si": 14,
+            "yards": 309
+          },
+          {
+            "par": 4,
+            "si": 5,
+            "yards": 324
+          },
+          {
+            "par": 5,
+            "si": 9,
+            "yards": 437
+          },
+          {
+            "par": 4,
+            "si": 3,
+            "yards": 336
+          },
+          {
+            "par": 4,
+            "si": 15,
+            "yards": 292
+          },
+          {
+            "par": 5,
+            "si": 13,
+            "yards": 416
+          },
+          {
+            "par": 3,
+            "si": 11,
+            "yards": 147
+          },
+          {
+            "par": 4,
+            "si": 1,
+            "yards": 360
+          },
+          {
+            "par": 3,
+            "si": 17,
+            "yards": 100
+          },
+          {
+            "par": 4,
+            "si": 7,
+            "yards": 338
+          }
+        ],
+        "rating": 67.1,
+        "slope": 119,
+        "verified": true,
+        "source": "Hole data from supplied golfdata-gb-eng-the-caversham-home-of-reading-golf-club-caversham-eyston-course-18.csv. Distances converted from metres to nearest yard; approximate due to source rounding. Course/slope ratings checked against https://thecaversham.co.uk/wp-content/uploads/WHS_Cert-2025-The-Caversham-Golf-Club-Eyston.pdf on 27 November 2026; published ratings used where they differ from CSV, as approved by the group."
+      }
+    ]
+  },
+  {
+    "id": "gb-eng-badgemore-park-golf-club-badgemore-park-18",
+    "name": "Badgemore Park",
+    "tees": [
+      {
+        "id": "white",
+        "name": "White",
+        "category": "Men",
+        "holes": [
+          {
+            "par": 4,
+            "si": 11,
+            "yards": 373
+          },
+          {
+            "par": 5,
+            "si": 7,
+            "yards": 497
+          },
+          {
+            "par": 4,
+            "si": 1,
+            "yards": 452
+          },
+          {
+            "par": 3,
+            "si": 13,
+            "yards": 220
+          },
+          {
+            "par": 4,
+            "si": 5,
+            "yards": 413
+          },
+          {
+            "par": 3,
+            "si": 15,
+            "yards": 198
+          },
+          {
+            "par": 4,
+            "si": 17,
+            "yards": 343
+          },
+          {
+            "par": 4,
+            "si": 3,
+            "yards": 397
+          },
+          {
+            "par": 4,
+            "si": 9,
+            "yards": 441
+          },
+          {
+            "par": 4,
+            "si": 12,
+            "yards": 327
+          },
+          {
+            "par": 4,
+            "si": 2,
+            "yards": 435
+          },
+          {
+            "par": 4,
+            "si": 18,
+            "yards": 303
+          },
+          {
+            "par": 3,
+            "si": 8,
+            "yards": 188
+          },
+          {
+            "par": 4,
+            "si": 6,
+            "yards": 350
+          },
+          {
+            "par": 4,
+            "si": 14,
+            "yards": 299
+          },
+          {
+            "par": 4,
+            "si": 4,
+            "yards": 405
+          },
+          {
+            "par": 3,
+            "si": 16,
+            "yards": 174
+          },
+          {
+            "par": 4,
+            "si": 10,
+            "yards": 315
+          }
+        ],
+        "rating": 70.6,
+        "slope": 122,
+        "verified": true,
+        "source": "Hole data from supplied golfdata-gb-eng-badgemore-park-golf-club-badgemore-park-18.csv. Distances converted from metres to nearest yard; approximate due to source rounding. Course/slope ratings checked against https://badgemorepark.intelligentgolf.co.uk/course_handicap_tables on 27 November 2026; published ratings used where they differ from CSV, as approved by the group."
+      },
+      {
+        "id": "yellow",
+        "name": "Yellow",
+        "category": "Men",
+        "holes": [
+          {
+            "par": 4,
+            "si": 11,
+            "yards": 369
+          },
+          {
+            "par": 5,
+            "si": 7,
+            "yards": 477
+          },
+          {
+            "par": 4,
+            "si": 1,
+            "yards": 443
+          },
+          {
+            "par": 3,
+            "si": 13,
+            "yards": 176
+          },
+          {
+            "par": 4,
+            "si": 5,
+            "yards": 408
+          },
+          {
+            "par": 3,
+            "si": 15,
+            "yards": 184
+          },
+          {
+            "par": 4,
+            "si": 17,
+            "yards": 338
+          },
+          {
+            "par": 4,
+            "si": 3,
+            "yards": 386
+          },
+          {
+            "par": 4,
+            "si": 9,
+            "yards": 435
+          },
+          {
+            "par": 4,
+            "si": 12,
+            "yards": 322
+          },
+          {
+            "par": 4,
+            "si": 2,
+            "yards": 428
+          },
+          {
+            "par": 4,
+            "si": 18,
+            "yards": 297
+          },
+          {
+            "par": 3,
+            "si": 8,
+            "yards": 184
+          },
+          {
+            "par": 4,
+            "si": 6,
+            "yards": 331
+          },
+          {
+            "par": 4,
+            "si": 14,
+            "yards": 292
+          },
+          {
+            "par": 4,
+            "si": 4,
+            "yards": 397
+          },
+          {
+            "par": 3,
+            "si": 16,
+            "yards": 167
+          },
+          {
+            "par": 4,
+            "si": 10,
+            "yards": 309
+          }
+        ],
+        "rating": 69.7,
+        "slope": 119,
+        "verified": true,
+        "source": "Hole data from supplied golfdata-gb-eng-badgemore-park-golf-club-badgemore-park-18.csv. Distances converted from metres to nearest yard; approximate due to source rounding. Course/slope ratings checked against https://badgemorepark.intelligentgolf.co.uk/course_handicap_tables on 27 November 2026; published ratings used where they differ from CSV, as approved by the group."
+      },
+      {
+        "id": "red",
+        "name": "Red",
+        "category": "Women",
+        "holes": [
+          {
+            "par": 4,
+            "si": 7,
+            "yards": 343
+          },
+          {
+            "par": 5,
+            "si": 3,
+            "yards": 455
+          },
+          {
+            "par": 5,
+            "si": 11,
+            "yards": 419
+          },
+          {
+            "par": 3,
+            "si": 17,
+            "yards": 140
+          },
+          {
+            "par": 4,
+            "si": 5,
+            "yards": 320
+          },
+          {
+            "par": 3,
+            "si": 15,
+            "yards": 163
+          },
+          {
+            "par": 4,
+            "si": 13,
+            "yards": 326
+          },
+          {
+            "par": 4,
+            "si": 1,
+            "yards": 341
+          },
+          {
+            "par": 5,
+            "si": 9,
+            "yards": 431
+          },
+          {
+            "par": 4,
+            "si": 6,
+            "yards": 301
+          },
+          {
+            "par": 5,
+            "si": 14,
+            "yards": 405
+          },
+          {
+            "par": 4,
+            "si": 18,
+            "yards": 276
+          },
+          {
+            "par": 3,
+            "si": 12,
+            "yards": 156
+          },
+          {
+            "par": 4,
+            "si": 4,
+            "yards": 328
+          },
+          {
+            "par": 4,
+            "si": 8,
+            "yards": 274
+          },
+          {
+            "par": 4,
+            "si": 2,
+            "yards": 388
+          },
+          {
+            "par": 3,
+            "si": 16,
+            "yards": 132
+          },
+          {
+            "par": 4,
+            "si": 10,
+            "yards": 293
+          }
+        ],
+        "rating": 72.2,
+        "slope": 127,
+        "verified": true,
+        "source": "Hole data from supplied golfdata-gb-eng-badgemore-park-golf-club-badgemore-park-18.csv. Distances converted from metres to nearest yard; approximate due to source rounding. Course/slope ratings checked against https://badgemorepark.intelligentgolf.co.uk/course_handicap_tables on 27 November 2026; published ratings used where they differ from CSV, as approved by the group."
+      }
+    ]
   }
 ]
