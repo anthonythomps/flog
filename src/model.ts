@@ -63,6 +63,7 @@ export interface Award {
   earnedBy?: string;
   transferredFrom?: string;
   blockedBy?: string;
+  reflectedBy?: string;
   selectedClub?: string;
   usedBy?: string;
 }
@@ -419,6 +420,7 @@ export interface PowerUseOptions {
   selectedPrize?: string;
   club?: string;
   blockAward?: string;
+  reflectAward?: string;
   actor?: string;
 }
 export function usePowerUp(
@@ -450,7 +452,7 @@ export function usePowerUp(
     !powerTargets(round, award, actor).some((p) => p.id === targetPlayer)
   )
     throw Error("Choose an eligible player.");
-  if (["pick-2", "no-thanks"].includes(prize.id))
+  if (["pick-2", "no-thanks", "return-to-sender"].includes(prize.id))
     throw Error("Use this power-up when its option is offered.");
   const spent = {
     ...award,
@@ -459,6 +461,71 @@ export function usePowerUp(
     usedBy: actor,
     ...(prize.target ? { targetPlayer } : {}),
   };
+  if (options.reflectAward) {
+    const defence = round.awards.find((a) => a.id === options.reflectAward);
+    if (
+      options.blockAward ||
+      prize.target !== "opponent" ||
+      !defence ||
+      defence.player !== battleOwner(round, targetPlayer ?? "") ||
+      defence.player === award.player ||
+      prizeForAward(defence).id !== "return-to-sender" ||
+      !usableAward(defence)
+    )
+      throw Error("No eligible reflection power-up.");
+    // Resolve once with the defender as the effect's owner, then retain the
+    // original award owner for spin entitlement and inventory history.
+    const reflected: Round = {
+      ...round,
+      awards: round.awards.map((a) =>
+        a.id === award.id
+          ? { ...a, player: defence.player }
+          : a.id === defence.id
+            ? {
+                ...a,
+                used: true,
+                usedOnHole: round.hole,
+                usedBy: targetPlayer,
+                targetPlayer: actor,
+              }
+            : a,
+      ),
+    };
+    const effect = reflected.awards.find((a) => a.id === award.id)!;
+    const noTheftAvailable =
+      prize.id === "ill-take-that" &&
+      !stealableAwards(reflected, effect).some(
+        (a) => a.player === award.player,
+      );
+    const resolved = noTheftAvailable
+      ? {
+          ...reflected,
+          awards: reflected.awards.map((a) =>
+            a.id === award.id
+              ? {
+                  ...a,
+                  used: true,
+                  usedOnHole: round.hole,
+                  usedBy: targetPlayer,
+                  targetPlayer: actor,
+                }
+              : a,
+          ),
+        }
+      : usePowerUp(reflected, awardId, actor, {
+          actor: targetPlayer,
+          selectedAward: options.selectedAward,
+          club: options.club,
+        });
+    return {
+      ...resolved,
+      awards: resolved.awards.map((a) =>
+        a.id === award.id
+          ? { ...a, player: award.player, reflectedBy: defence.id }
+          : a,
+      ),
+    };
+  }
   if (options.blockAward) {
     const defence = round.awards.find((a) => a.id === options.blockAward);
     if (
@@ -659,6 +726,7 @@ export function validateStore(v: unknown): v is Store {
         a.earnedBy,
         a.transferredFrom,
         a.blockedBy,
+        a.reflectedBy,
         a.selectedClub,
         a.usedBy,
       ].every((v) => v === undefined || typeof v === "string") &&

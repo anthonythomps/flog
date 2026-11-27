@@ -1194,7 +1194,9 @@ function Setup({
               >
                 {[...data.courses]
                   .sort((a, b) =>
-                    a.name.localeCompare(b.name, "en-GB", { sensitivity: "base" }),
+                    a.name.localeCompare(b.name, "en-GB", {
+                      sensitivity: "base",
+                    }),
                   )
                   .map((c) => (
                     <option key={c.id} value={c.id}>
@@ -2190,9 +2192,10 @@ function BattleInventory({
               {prize.id === "pick-2" && !a.used && (
                 <small>Choose “Use Pick 2” before your next spin.</small>
               )}
-              {prize.id === "no-thanks" && !a.used && (
-                <small>Offered when another player targets you.</small>
-              )}
+              {["no-thanks", "return-to-sender"].includes(prize.id) &&
+                !a.used && (
+                  <small>Offered when another player targets you.</small>
+                )}
               {a.used && a.targetPlayer && (
                 <small>
                   {prize.target === "tee-shot" ? "Position: " : "Player: "}
@@ -2212,7 +2215,12 @@ function BattleInventory({
               prize.duration !== "Rest of round" &&
               !a.used &&
               !readonly &&
-              !["thats-good", "pick-2", "no-thanks"].includes(prize.id) && (
+              ![
+                "thats-good",
+                "pick-2",
+                "no-thanks",
+                "return-to-sender",
+              ].includes(prize.id) && (
                 <button className="text-link" onClick={() => use(a)}>
                   Use
                 </button>
@@ -3197,14 +3205,27 @@ function UsePowerUpDialog({
   const [selectedPrize, setSelectedPrize] = useState("");
   const [club, setClub] = useState("");
   const [blocking, setBlocking] = useState(false);
+  const [reflecting, setReflecting] = useState(false);
   const defence = round.awards.find(
     (a) =>
       a.player === battleOwner(round, target) &&
       usableAward(a) &&
       prizeForAward(a).id === "no-thanks",
   );
-  const available = stealableAwards(round, award).filter(
-    (a) => a.player === battleOwner(round, target),
+  const reflection = round.awards.find(
+    (a) =>
+      a.player === battleOwner(round, target) &&
+      a.player !== award.player &&
+      usableAward(a) &&
+      prizeForAward(a).id === "return-to-sender",
+  );
+  const available = stealableAwards(
+    round,
+    reflecting ? { ...award, player: battleOwner(round, target) } : award,
+  ).filter(
+    (a) =>
+      a.id !== award.id &&
+      a.player === (reflecting ? award.player : battleOwner(round, target)),
   );
   const chosen = eligiblePowerUps(award.player, round.awards).find(
     (p) => p.id === selectedPrize,
@@ -3251,6 +3272,7 @@ function UsePowerUpDialog({
               setTarget("");
               setSelectedAward("");
               setBlocking(false);
+              setReflecting(false);
             }}
           >
             <option value="">Choose a teammate</option>
@@ -3274,6 +3296,7 @@ function UsePowerUpDialog({
               setTarget(e.target.value);
               setSelectedAward("");
               setBlocking(false);
+              setReflecting(false);
             }}
           >
             <option value="" disabled>
@@ -3290,7 +3313,7 @@ function UsePowerUpDialog({
       )}
       {prize.id === "ill-take-that" && target && (
         <label>
-          Power-up to steal
+          {reflecting ? "Power-up to steal in return" : "Power-up to steal"}
           <select
             value={selectedAward}
             onChange={(e) => setSelectedAward(e.target.value)}
@@ -3303,7 +3326,11 @@ function UsePowerUpDialog({
             ))}
           </select>
           {!available.length && (
-            <small>No eligible power-ups held by this player.</small>
+            <small>
+              {reflecting
+                ? "Nothing eligible to steal back. Both cards will still be spent and the original theft is cancelled."
+                : "No eligible power-ups held by this player."}
+            </small>
           )}
         </label>
       )}
@@ -3337,7 +3364,9 @@ function UsePowerUpDialog({
       )}
       {prize.id === "im-the-caddy" && (
         <label>
-          Club for their next shot
+          {reflecting
+            ? "Club for the original player’s next shot"
+            : "Club for their next shot"}
           <select value={club} onChange={(e) => setClub(e.target.value)}>
             <option value="">Choose a club</option>
             {clubs.map((c) => (
@@ -3351,11 +3380,49 @@ function UsePowerUpDialog({
           <input
             type="checkbox"
             checked={blocking}
-            onChange={(e) => setBlocking(e.target.checked)}
+            onChange={(e) => {
+              setBlocking(e.target.checked);
+              setReflecting(false);
+              setSelectedAward("");
+            }}
           />
           {battleRoster(round).find((p) => p.id === target)?.name} uses No
           thanks to block this power-up
         </label>
+      )}
+      {reflection && prize.target === "opponent" && (
+        <label className="check-label block-option">
+          <input
+            type="checkbox"
+            checked={reflecting}
+            onChange={(e) => {
+              setReflecting(e.target.checked);
+              setBlocking(false);
+              setSelectedAward("");
+            }}
+          />
+          {battleRoster(round).find((p) => p.id === target)?.name} uses Return
+          to sender to reflect this power-up
+        </label>
+      )}
+      {reflecting && (
+        <div className="chosen-power Rare" role="status">
+          <img
+            src={`${import.meta.env.BASE_URL}power-ups/return-to-sender.svg`}
+            alt=""
+            width="64"
+            height="64"
+          />
+          <p>
+            <strong>
+              Back to {battleRoster(round).find((p) => p.id === actor)?.name}
+            </strong>
+            <br />
+            {battleRoster(round).find((p) => p.id === target)?.name} uses{" "}
+            {prize.name} on the original player instead. Both cards will be
+            spent. The reflected effect resolves once.
+          </p>
+        </div>
       )}
       {blocking && (
         <p className="field-help">
@@ -3373,7 +3440,9 @@ function UsePowerUpDialog({
           !actor ||
           (!!prize.target && !target) ||
           (!blocking &&
-            ((prize.id === "ill-take-that" && !selectedAward) ||
+            ((prize.id === "ill-take-that" &&
+              !selectedAward &&
+              !(reflecting && !available.length)) ||
               (prize.id === "you-decide" && !selectedPrize) ||
               (prize.id === "im-the-caddy" && !club)))
         }
@@ -3384,6 +3453,7 @@ function UsePowerUpDialog({
             selectedPrize,
             club,
             ...(blocking ? { blockAward: defence!.id } : {}),
+            ...(reflecting ? { reflectAward: reflection!.id } : {}),
           })
         }
       >

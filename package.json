@@ -18,6 +18,7 @@
     "test:odds": "node tests/odds.mjs",
     "test:tidy": "node tests/tidy.mjs",
     "test:powers": "node tests/powers.mjs",
+    "test:reflection": "node tests/reflection.mjs",
     "test:inventory": "node tests/inventory.mjs",
     "test:bonus": "node tests/bonus.mjs",
     "test:sixes": "node tests/sixes.mjs",

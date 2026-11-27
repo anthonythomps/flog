@@ -1308,3 +1308,157 @@ test("approved Ashbury ratings update existing local tees once and preserve roun
   );
   assert.equal(validateStore(result.data), true);
 });
+
+test("Return to sender is Rare, reaction-only, and reflects targeted powers once", () => {
+  const prize = prizes.find((p) => p.id === "return-to-sender")!;
+  assert.equal(prize.tier, "Rare");
+  assert.equal(prize.duration, "One use");
+  for (const id of [
+    "reverse-mulligan",
+    "pick-me",
+    "swapsies",
+    "im-the-caddy",
+  ]) {
+    const r = round();
+    r.game = "Battle Golf";
+    r.awards = [power(id), power("return-to-sender", "sam")];
+    const next = usePowerUp(r, r.awards[0].id, "sam", {
+      reflectAward: r.awards[1].id,
+      club: "Putter",
+    });
+    const attack = next.awards[0];
+    assert.equal(attack.player, "alex");
+    assert.equal(attack.reflectedBy, r.awards[1].id);
+    assert.equal(attack.usedBy, "sam");
+    assert.equal(attack.targetPlayer, "alex");
+    assert.equal(attack.used, true);
+    assert.equal(next.awards[1].used, true);
+    assert.equal(inventoryCount("sam", next.awards), 0);
+    if (id === "im-the-caddy") assert.equal(attack.selectedClub, "Putter");
+    const restored = loadStore({
+      getItem: () =>
+        JSON.stringify({ ...structuredClone(seed), rounds: [next] }),
+    });
+    assert.equal(restored.error, "");
+    restored.data.rounds[0].awards.forEach(({ draw: _draw, ...saved }, i) => {
+      const { draw: _originalDraw, ...expected } = next.awards[i];
+      assert.deepEqual(saved, expected);
+    });
+    assert.throws(() =>
+      usePowerUp(next, attack.id, "sam", { reflectAward: r.awards[1].id }),
+    );
+  }
+  const r = round();
+  r.awards = [power("return-to-sender")];
+  assert.throws(() => usePowerUp(r, r.awards[0].id), /option is offered/);
+});
+
+test("reflected theft takes from the attacker and respects round-long ownership", () => {
+  let r = round();
+  r.awards = [
+    power("ill-take-that"),
+    power("return-to-sender", "sam"),
+    power("mulligan"),
+    power("tee-up"),
+  ];
+  const [attack, reflection, stolen] = r.awards;
+  assert.throws(
+    () =>
+      usePowerUp(r, attack.id, "sam", {
+        reflectAward: reflection.id,
+        selectedAward: reflection.id,
+      }),
+    /available/,
+  );
+  r = usePowerUp(r, attack.id, "sam", {
+    reflectAward: reflection.id,
+    selectedAward: stolen.id,
+  });
+  assert.equal(r.awards[2].player, "sam");
+  assert.equal(r.awards[2].transferredFrom, "alex");
+  assert.equal(r.awards[0].player, "alex");
+  assert.equal(r.awards[0].used, true);
+  const empty = round();
+  empty.awards = [power("ill-take-that"), power("return-to-sender", "sam")];
+  const cancelled = usePowerUp(empty, empty.awards[0].id, "sam", {
+    reflectAward: empty.awards[1].id,
+  });
+  assert.ok(cancelled.awards.every((a) => a.used));
+  assert.equal(cancelled.awards[0].reflectedBy, empty.awards[1].id);
+  const duplicate = round();
+  duplicate.awards = [
+    power("ill-take-that"),
+    power("return-to-sender", "sam"),
+    power("tee-up"),
+    power("tee-up", "sam"),
+  ];
+  const blocked = usePowerUp(duplicate, duplicate.awards[0].id, "sam", {
+    reflectAward: duplicate.awards[1].id,
+  });
+  assert.equal(blocked.awards[2].player, "alex");
+  assert.equal(blocked.awards[3].player, "sam");
+});
+
+test("reflection rejects invalid reactions, combined defences and non-targeted powers", () => {
+  const r = round();
+  r.awards = [
+    power("reverse-mulligan"),
+    power("return-to-sender", "sam"),
+    power("no-thanks", "sam"),
+  ];
+  const [attack, reaction, block] = r.awards;
+  for (const invalid of [
+    { ...reaction, used: true },
+    { ...reaction, revealed: false },
+    { ...reaction, player: "taylor" },
+    { ...reaction, pendingChoice: true },
+    { ...reaction, discarded: true },
+    block,
+  ]) {
+    const bad = { ...r, awards: [attack, invalid] };
+    assert.throws(
+      () => usePowerUp(bad, attack.id, "sam", { reflectAward: invalid.id }),
+      /reflection/,
+    );
+  }
+  assert.throws(
+    () =>
+      usePowerUp(r, attack.id, "sam", {
+        reflectAward: reaction.id,
+        blockAward: block.id,
+      }),
+    /reflection/,
+  );
+  r.awards[0] = power("mulligan");
+  assert.throws(
+    () => usePowerUp(r, r.awards[0].id, "sam", { reflectAward: reaction.id }),
+    /reflection/,
+  );
+});
+
+test("team Return to sender protects either teammate and sends effects to the actual attacker", () => {
+  for (const mode of ["combined", "scramble"] as const) {
+    let r = teamBattleRound(mode);
+    r.awards = [
+      power("im-the-caddy", "team-A"),
+      power("return-to-sender", "team-B"),
+      power("no-thanks", "team-A"),
+    ];
+    const [attack, reflection] = r.awards;
+    r = usePowerUp(r, attack.id, "morgan", {
+      actor: "taylor",
+      reflectAward: reflection.id,
+      club: "Driver",
+    });
+    assert.equal(r.awards[0].player, "team-A");
+    assert.equal(r.awards[0].usedBy, "morgan");
+    assert.equal(r.awards[0].targetPlayer, "taylor");
+    assert.equal(r.awards[0].selectedClub, "Driver");
+    assert.equal(r.awards[1].usedBy, "morgan");
+    assert.equal(r.awards[2].used, false);
+    assert.equal(
+      validateStore({ ...structuredClone(seed), rounds: [r] }),
+      true,
+    );
+  }
+});

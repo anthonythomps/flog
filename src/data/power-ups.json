@@ -166,5 +166,14 @@
     "rule": "Swap balls with another player.",
     "target": "opponent",
     "image": "power-ups/swapsies.svg"
+  },
+  {
+    "id": "return-to-sender",
+    "name": "Return to sender",
+    "symbol": "↩",
+    "tier": "Rare",
+    "duration": "One use",
+    "rule": "Reflect an opponent’s targeted power-up back onto the player who used it. Offered when you are targeted; both cards are consumed and the reflected effect resolves once.",
+    "image": "power-ups/return-to-sender.svg"
   }
 ]
