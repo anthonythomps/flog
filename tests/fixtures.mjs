@@ -18,3 +18,13 @@ export async function addTestPlayers(page) {
   }, players);
   await page.reload();
 }
+
+export async function openWheelPreview(page) {
+  await page
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("button", { name: "Settings", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "Preview power-up wheel", exact: true })
+    .click();
+}

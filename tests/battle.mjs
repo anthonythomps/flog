@@ -25,9 +25,9 @@ try {
   await page.goto("http://localhost:5173/", { waitUntil: "networkidle" });
   await addTestPlayers(page);
   await page
-    .getByRole("button", { name: "Start a round", exact: true })
+    .getByRole("button", { name: "Start new round", exact: true })
     .click();
-  await page.getByRole("button", { name: /Battle Golf House/ }).click();
+  await page.getByRole("button", { name: /Battle Golf Power/ }).click();
   await page.getByRole("button", { name: "Off to the first tee" }).click();
   await page.evaluate((catalogue) => {
     const data = JSON.parse(localStorage.getItem("flog.local.v1"));
@@ -54,7 +54,7 @@ try {
     localStorage.setItem("flog.local.v1", JSON.stringify(data));
   }, catalogue);
   await page.reload();
-  await page.getByRole("button", { name: /Your round is right here/ }).click();
+  await page.getByRole("button", { name: /Continue round/ }).click();
   await page
     .getByRole("button", { name: "Alex power-ups", exact: true })
     .click();
@@ -109,7 +109,7 @@ try {
     assert.equal(a.usedOnHole, 0);
   }
   await page.reload();
-  await page.getByRole("button", { name: /Your round is right here/ }).click();
+  await page.getByRole("button", { name: /Continue round/ }).click();
   await page
     .getByRole("button", { name: "Alex power-ups", exact: true })
     .click();

@@ -39,6 +39,10 @@ import {
   type Round,
   playerTee,
   playerTeam,
+  battleSides,
+  battleOwner,
+  battleMembers,
+  powerTargets,
   compactPhotos,
   handicapForTee,
   applyCourseUpdates,
@@ -1004,4 +1008,190 @@ test("photo cleanup preserves profile and round references and drops unused imag
     old: "old",
     current: "current",
   });
+});
+
+function teamBattleRound(
+  mode: "combined" | "best-ball" | "scramble" = "combined",
+): Round {
+  const r = round();
+  r.game = "Battle Golf";
+  r.teamMode = mode;
+  r.players.push({ id: "morgan", name: "Morgan", hi: 12, ph: 0 });
+  r.players.forEach((p) => {
+    p.ph = 0;
+    p.tee = structuredClone(r.tee);
+  });
+  r.teams = { alex: "A", taylor: "A", sam: "B", morgan: "B" };
+  if (mode === "scramble")
+    r.players = ["A", "B"].map((t) => ({
+      id: `team-${t}`,
+      name: `Team ${t}`,
+      hi: 0,
+      ph: 0,
+      tee: r.tee,
+      teamPlayers: r.players.filter((p) => r.teams[p.id] === t),
+      members: r.players.filter((p) => r.teams[p.id] === t).map((p) => p.name),
+    }));
+  r.scores = Object.fromEntries(
+    r.players.map((p) => [p.id, Array(18).fill(null)]),
+  );
+  return r;
+}
+test("team Battle awards only one scheduled spin per team, even if another member tries", () => {
+  let r = teamBattleRound();
+  assert.deepEqual(
+    battleSides(r).map((p) => p.id),
+    ["team-A", "team-B"],
+  );
+  assert.equal(battleOwner(r, "alex"), "team-A");
+  assert.equal(battleOwner(r, "taylor"), "team-A");
+  const result = spinForPlayer(r, "alex", "scheduled-0");
+  r = result.round;
+  assert.equal(result.awards[0].player, "team-A");
+  assert.deepEqual(
+    spinKeys(
+      r,
+      r.players.find((p) => p.id === "taylor")!,
+    ),
+    [],
+  );
+  assert.throws(() => spinForPlayer(r, "taylor", "scheduled-0"));
+  assert.deepEqual(spinKeys(r, battleSides(r)[1]), ["scheduled-0"]);
+});
+test("team loss spins compare combined or best-ball scores, never individual losers", () => {
+  const r = teamBattleRound();
+  r.bonusSpins = false;
+  r.hole = 1;
+  r.settled = [0];
+  // A: 4 + 0 = 4; B: 3 + 3 = 6. Combined loses A; best-ball loses B.
+  r.scores.alex[0] = 2;
+  r.scores.taylor[0] = 6;
+  r.scores.sam[0] = 3;
+  r.scores.morgan[0] = 3;
+  assert.deepEqual(
+    battleSides(r).map((p) => spinKeys(r, p)),
+    [["loss-0"], []],
+  );
+  r.teamMode = "best-ball";
+  assert.deepEqual(
+    battleSides(r).map((p) => spinKeys(r, p)),
+    [[], ["loss-0"]],
+  );
+  r.scores.sam[0] = 2;
+  assert.deepEqual(
+    battleSides(r).map((p) => spinKeys(r, p)),
+    [[], []],
+  );
+  r.teamMode = "combined";
+  r.format = "Strokeplay";
+  r.scores.sam[0] = 4;
+  r.scores.morgan[0] = 5;
+  assert.deepEqual(
+    battleSides(r).map((p) => spinKeys(r, p)),
+    [[], ["loss-0"]],
+  );
+});
+test("scramble Battle spins belong to the team and effects can be used by either member", () => {
+  let r = teamBattleRound("scramble");
+  r.bonusSpins = false;
+  r.hole = 1;
+  r.settled = [0];
+  r.scores["team-A"][0] = 3;
+  r.scores["team-B"][0] = 5;
+  assert.deepEqual(
+    battleSides(r).map((p) => spinKeys(r, p)),
+    [[], ["loss-0"]],
+  );
+  r.awards = [power("mulligan", "team-A")];
+  assert.throws(() => usePowerUp(r, r.awards[0].id));
+  r = usePowerUp(r, r.awards[0].id, undefined, { actor: "taylor" });
+  assert.equal(r.awards[0].usedBy, "taylor");
+  assert.equal(r.awards[0].used, true);
+});
+test("team defence, theft and chosen prizes all use shared ownership", () => {
+  let r = teamBattleRound();
+  r.awards = [
+    power("reverse-mulligan", "team-A"),
+    power("no-thanks", "team-B"),
+    power("ill-take-that", "team-A"),
+    power("mulligan", "team-B"),
+    power("you-decide", "team-A"),
+  ];
+  assert.deepEqual(
+    powerTargets(r, r.awards[0], "alex").map((p) => p.id),
+    ["sam", "morgan"],
+  );
+  assert.throws(() =>
+    usePowerUp(r, r.awards[0].id, "sam", { actor: "morgan" }),
+  );
+  r = usePowerUp(r, r.awards[0].id, "morgan", {
+    actor: "taylor",
+    blockAward: r.awards[1].id,
+  });
+  assert.equal(r.awards[0].blockedBy, r.awards[1].id);
+  assert.equal(r.awards[1].usedBy, "morgan");
+  r = usePowerUp(r, r.awards[2].id, "sam", {
+    actor: "alex",
+    selectedAward: r.awards[3].id,
+  });
+  assert.equal(r.awards[3].player, "team-A");
+  assert.equal(r.awards[3].earnedBy, "team-B");
+  r = usePowerUp(r, r.awards[4].id, undefined, {
+    actor: "taylor",
+    selectedPrize: "bigger-holes",
+  });
+  assert.equal(r.awards.at(-1)!.player, "team-A");
+  assert.equal(
+    eligiblePowerUps("team-A", r.awards).some((p) => p.id === "bigger-holes"),
+    false,
+  );
+  assert.equal(
+    eligiblePowerUps("team-B", r.awards).some((p) => p.id === "bigger-holes"),
+    true,
+  );
+  const restored = loadStore({
+    getItem: () => JSON.stringify({ ...structuredClone(seed), rounds: [r] }),
+  });
+  assert.equal(restored.error, "");
+  assert.equal(restored.data.rounds[0].awards[0].usedBy, "taylor");
+});
+test("team Pick 2 and the six-slot bag are shared", () => {
+  const r = teamBattleRound();
+  r.awards = [
+    power("pick-2", "team-A"),
+    ...Array.from({ length: 5 }, () => power("mulligan", "team-A")),
+  ];
+  const result = spinForPlayer(r, "taylor", "scheduled-0", r.awards[0].id);
+  assert.equal(result.awards.length, 2);
+  assert.equal(result.awards[0].player, "team-A");
+  assert.equal(result.awards[1].pendingChoice, true);
+  assert.equal(inventoryCount("team-A", result.round.awards), 6);
+});
+
+test("team Battle backups validate two complete teams and retain scramble effect users", () => {
+  const r = teamBattleRound("scramble");
+  r.awards = [
+    power("reverse-mulligan", "team-A"),
+    power("no-thanks", "team-B"),
+  ];
+  const next = usePowerUp(r, r.awards[0].id, "morgan", {
+    actor: "taylor",
+    blockAward: r.awards[1].id,
+  });
+  assert.equal(next.awards[0].usedBy, "taylor");
+  assert.equal(next.awards[1].usedBy, "morgan");
+  const store = { ...structuredClone(seed), rounds: [next] };
+  assert.equal(validateStore(store), true);
+  assert.equal(
+    loadStore({ getItem: () => JSON.stringify(store) }).data.rounds[0].awards[0]
+      .usedBy,
+    "taylor",
+  );
+  assert.equal(
+    validateStore({ ...store, rounds: [{ ...next, format: "Matchplay" }] }),
+    false,
+  );
+  const invalid = teamBattleRound();
+  invalid.teams.sam = "A";
+  assert.equal(validateStore({ ...store, rounds: [invalid] }), false);
 });

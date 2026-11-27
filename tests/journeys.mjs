@@ -16,7 +16,9 @@ const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
 await page.goto("http://localhost:5173", { waitUntil: "networkidle" });
 await addTestPlayers(page);
-await page.getByRole("button", { name: "Start a round", exact: true }).click();
+await page
+  .getByRole("button", { name: "Start new round", exact: true })
+  .click();
 await page.getByLabel("Handicap basis").selectOption("scratch");
 await page.getByRole("button", { name: "Off to the first tee" }).click();
 for (let h = 0; h < 18; h++) {
@@ -73,7 +75,7 @@ stored = await page.evaluate(() =>
 assert.equal(stored.rounds[0].players.length, 2);
 assert.equal(stored.rounds[0].players[0].members.length, 2);
 await page.reload();
-await page.getByRole("button", { name: /Your round is right here/ }).click();
+await page.getByRole("button", { name: /Continue round/ }).click();
 await page.getByRole("button", { name: "Set Team A to par" }).waitFor();
 // A fresh device for every distinctive rules interaction.
 const base = stored;
@@ -87,7 +89,7 @@ async function fresh() {
   );
   await page.reload();
   await page
-    .getByRole("button", { name: "Start a round", exact: true })
+    .getByRole("button", { name: "Start new round", exact: true })
     .click();
 }
 await fresh();
@@ -103,7 +105,7 @@ let clubData = await page.evaluate(
 );
 assert.equal(Object.keys(clubData).length, 3);
 await page.reload();
-await page.getByRole("button", { name: /Your round is right here/ }).click();
+await page.getByRole("button", { name: /Continue round/ }).click();
 assert.deepEqual(
   await page.evaluate(
     () => JSON.parse(localStorage.getItem("flog.local.v1")).rounds[0].clubs,
@@ -119,7 +121,7 @@ for (const name of ["Alex", "Sam", "Taylor"])
 await page.getByRole("button", { name: "Standings", exact: true }).click();
 await page.getByText("Wayneball pts").first().waitFor();
 await fresh();
-await page.getByRole("button", { name: /Battle Golf House/ }).click();
+await page.getByRole("button", { name: /Battle Golf Power/ }).click();
 await page.getByRole("button", { name: "Off to the first tee" }).click();
 for (let i = 0; i < 3; i++) {
   await page

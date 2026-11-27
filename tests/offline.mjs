@@ -1,4 +1,4 @@
-import { addTestPlayers } from "./fixtures.mjs";
+import { addTestPlayers, openWheelPreview } from "./fixtures.mjs";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { resolve, extname } from "node:path";
@@ -51,7 +51,7 @@ try {
   await page.goto("http://localhost:4174/flog/");
   await addTestPlayers(page);
   await page
-    .getByRole("button", { name: "Start a round", exact: true })
+    .getByRole("button", { name: "Start new round", exact: true })
     .waitFor();
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
@@ -63,13 +63,13 @@ try {
       );
   });
   await page
-    .getByRole("button", { name: "Start a round", exact: true })
+    .getByRole("button", { name: "Start new round", exact: true })
     .click();
   await page.getByRole("button", { name: "Off to the first tee" }).click();
   await page.getByRole("button", { name: "Increase Alex score" }).click();
   await context.setOffline(true);
   await page.reload();
-  await page.getByRole("button", { name: /Your round is right here/ }).click();
+  await page.getByRole("button", { name: /Continue round/ }).click();
   assert.match(
     await page.getByRole("button", { name: "Set Alex to par" }).innerText(),
     /\+1/,
@@ -81,7 +81,7 @@ try {
     true,
   );
   await page.getByRole("button", { name: "Home", exact: true }).click();
-  await page.getByRole("button", { name: /Try the prize reveal/ }).click();
+  await openWheelPreview(page);
   await page.waitForFunction(() =>
     [...document.querySelectorAll("img.power-up-image")].every(
       (img) => img.complete && img.naturalWidth > 0,

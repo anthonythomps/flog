@@ -63,6 +63,7 @@ export interface Award {
   transferredFrom?: string;
   blockedBy?: string;
   selectedClub?: string;
+  usedBy?: string;
 }
 export interface Round {
   id: string;
@@ -454,6 +455,7 @@ export interface PowerUseOptions {
   selectedPrize?: string;
   club?: string;
   blockAward?: string;
+  actor?: string;
 }
 export function usePowerUp(
   round: Round,
@@ -474,13 +476,14 @@ export function usePowerUp(
   const prize = prizeForAward(award);
   if (prize.duration === "Rest of round" || prize.id === "thats-good")
     throw Error("This power-up is not manually consumed.");
+  const actors = battleMembers(round, award.player);
+  const actor =
+    options.actor ?? (actors.length === 1 ? actors[0].id : undefined);
+  if (!actor || !actors.some((p) => p.id === actor))
+    throw Error("Choose the player using this power-up.");
   if (
     prize.target &&
-    !round.players.some(
-      (p) =>
-        p.id === targetPlayer &&
-        (prize.target === "tee-shot" || p.id !== award.player),
-    )
+    !powerTargets(round, award, actor).some((p) => p.id === targetPlayer)
   )
     throw Error("Choose an eligible player.");
   if (["pick-2", "no-thanks"].includes(prize.id))
@@ -489,6 +492,7 @@ export function usePowerUp(
     ...award,
     used: true,
     usedOnHole: round.hole,
+    usedBy: actor,
     ...(prize.target ? { targetPlayer } : {}),
   };
   if (options.blockAward) {
@@ -497,7 +501,7 @@ export function usePowerUp(
       !prize.target ||
       prize.target !== "opponent" ||
       !defence ||
-      defence.player !== targetPlayer ||
+      defence.player !== battleOwner(round, targetPlayer ?? "") ||
       prizeForAward(defence).id !== "no-thanks" ||
       !usableAward(defence)
     )
@@ -512,7 +516,8 @@ export function usePowerUp(
                 ...a,
                 used: true,
                 usedOnHole: round.hole,
-                targetPlayer: award.player,
+                targetPlayer: actor,
+                usedBy: targetPlayer,
               }
             : a,
       ),
@@ -520,7 +525,9 @@ export function usePowerUp(
   }
   if (prize.id === "ill-take-that") {
     const stolen = stealableAwards(round, award).find(
-      (a) => a.id === options.selectedAward && a.player === targetPlayer,
+      (a) =>
+        a.id === options.selectedAward &&
+        a.player === battleOwner(round, targetPlayer ?? ""),
     );
     if (!stolen) throw Error("Choose an available power-up to steal.");
     return {
@@ -574,6 +581,7 @@ export function usePowerUp(
             ...a,
             used: true,
             usedOnHole: round.hole,
+            usedBy: actor,
             ...(prize.id === "im-the-caddy"
               ? { selectedClub: options.club }
               : {}),
@@ -636,20 +644,28 @@ export function newAward(
   };
 }
 export function spinKeys(r: Round, p: Entrant) {
+  const owner = battleOwner(r, p.id);
+  const side = battleSides(r).find((s) => s.id === owner);
+  if (!side) return [];
   const keys: string[] = [];
   if (r.bonusSpins !== false)
     for (const h of [0, 6, 12]) if (r.hole >= h) keys.push(`scheduled-${h}`);
   for (const h of r.settled) {
-    const vals = r.players.map((x) => holeValue(r, x, h)!);
     if (!holeReady(r, h)) continue;
+    const values = battleSides(r).map((s) => battleHoleValue(r, s, h));
     const worst =
-      r.format === "Stableford" ? Math.min(...vals) : Math.max(...vals);
-    if (holeValue(r, p, h) === worst && vals.some((v) => v !== worst))
+      r.format === "Stableford" ? Math.min(...values) : Math.max(...values);
+    if (
+      battleHoleValue(r, side, h) === worst &&
+      values.some((v) => v !== worst)
+    )
       keys.push(`loss-${h}`);
   }
   return keys.filter(
     (key) =>
-      !r.awards.some((a) => (a.earnedBy ?? a.player) === p.id && a.key === key),
+      !r.awards.some(
+        (a) => (a.earnedBy ?? a.player) === owner && a.key === key,
+      ),
   );
 }
 export const STORAGE_KEY = "flog.local.v1";
@@ -675,9 +691,13 @@ export function validateStore(v: unknown): v is Store {
       typeof a.id === "string" &&
       typeof a.player === "string" &&
       typeof a.key === "string" &&
-      [a.earnedBy, a.transferredFrom, a.blockedBy, a.selectedClub].every(
-        (v) => v === undefined || typeof v === "string",
-      ) &&
+      [
+        a.earnedBy,
+        a.transferredFrom,
+        a.blockedBy,
+        a.selectedClub,
+        a.usedBy,
+      ].every((v) => v === undefined || typeof v === "string") &&
       Number.isInteger(a.prize) &&
       a.prize >= 0 &&
       (a.powerUp !== undefined
@@ -785,6 +805,15 @@ export function validateStore(v: unknown): v is Store {
           validTee(r.tee) &&
           r.scores &&
           r.teams &&
+          (!teamBattle(r) ||
+            (r.format !== "Matchplay" &&
+              battleRoster(r).length === 4 &&
+              battleMembers(r, "team-A").length === 2 &&
+              battleMembers(r, "team-B").length === 2 &&
+              (r.teamMode !== "scramble" ||
+                (r.players.length === 2 &&
+                  r.players.some((p) => p.id === "team-A") &&
+                  r.players.some((p) => p.id === "team-B"))))) &&
           r.clubs &&
           r.wayne &&
           r.players.every(
@@ -943,13 +972,12 @@ export function spinForPlayer(
   key: string,
   pickTwoId?: string,
 ): { round: Round; awards: Award[] } {
+  player = battleOwner(r, player);
+  const side = battleSides(r).find((p) => p.id === player);
   if (
     !["active", "paused"].includes(r.status) ||
-    !r.players.some((p) => p.id === player) ||
-    !spinKeys(
-      r,
-      r.players.find((p) => p.id === player)!,
-    ).includes(key) ||
+    !side ||
+    !spinKeys(r, side).includes(key) ||
     (key.startsWith("loss-") && Number(key.slice(5)) >= r.hole)
   )
     throw Error("This spin is not available.");
@@ -1081,4 +1109,72 @@ export function compactPhotos(store: Store): Store {
       Object.entries(store.photos).filter(([id]) => referenced.has(id)),
     ),
   };
+}
+
+export const teamBattle = (r: Round) =>
+  r.game === "Battle Golf" && r.teamMode !== "individual";
+export function battleRoster(r: Round): Entrant[] {
+  return r.players.flatMap((p) =>
+    p.teamPlayers?.length ? p.teamPlayers : [p],
+  );
+}
+export function battleOwner(r: Round, id: string): string {
+  if (!teamBattle(r)) return id;
+  if (id === "team-A" || id === "team-B") return id;
+  const team = r.teams[id];
+  return team === "A" || team === "B" ? `team-${team}` : id;
+}
+export function battleMembers(r: Round, id: string): Entrant[] {
+  const owner = battleOwner(r, id);
+  return battleRoster(r).filter((p) => battleOwner(r, p.id) === owner);
+}
+export function battleSides(r: Round): Entrant[] {
+  if (!teamBattle(r)) return r.players;
+  return (["A", "B"] as const).map((t) => {
+    const id = `team-${t}`,
+      existing = r.players.find((p) => p.id === id);
+    return (
+      existing ?? {
+        id,
+        name: `Team ${t}`,
+        hi: 0,
+        ph: 0,
+        members: battleMembers(r, id).map((p) => p.name),
+      }
+    );
+  });
+}
+export function battleName(r: Round, id: string): string {
+  return (
+    battleSides(r).find((p) => p.id === battleOwner(r, id))?.name ??
+    battleRoster(r).find((p) => p.id === id)?.name ??
+    "Player"
+  );
+}
+function battleHoleValue(r: Round, side: Entrant, h: number): number {
+  if (!teamBattle(r) || r.teamMode === "scramble")
+    return holeValue(r, side, h)!;
+  const values = r.players
+    .filter((p) => battleOwner(r, p.id) === side.id)
+    .map((p) => holeValue(r, p, h)!);
+  return r.teamMode === "best-ball"
+    ? r.format === "Stableford"
+      ? Math.max(...values)
+      : Math.min(...values)
+    : values.reduce((sum, v) => sum + v, 0);
+}
+export function powerTargets(
+  r: Round,
+  award: Award,
+  actor?: string,
+): Entrant[] {
+  const prize = prizeForAward(award);
+  return battleRoster(r).filter(
+    (p) =>
+      prize.target === "tee-shot" ||
+      (p.id !== (actor ?? award.player) &&
+        (!teamBattle(r) ||
+          ["pick-me", "swapsies"].includes(prize.id) ||
+          battleOwner(r, p.id) !== award.player)),
+  );
 }

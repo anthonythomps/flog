@@ -17,14 +17,12 @@ try {
   page.on("pageerror", (e) => errors.push(e.message));
   const resume = async () => {
     await page.reload();
-    await page
-      .getByRole("button", { name: /Your round is right here/ })
-      .click();
+    await page.getByRole("button", { name: /Continue round/ }).click();
   };
   await page.goto("http://localhost:5173", { waitUntil: "networkidle" });
   await addTestPlayers(page);
   await page
-    .getByRole("button", { name: "Start a round", exact: true })
+    .getByRole("button", { name: "Start new round", exact: true })
     .click();
   assert.equal(await page.getByText("How handicaps work").count(), 0);
   await page.getByLabel("Format allowance").selectOption("100");
@@ -47,9 +45,9 @@ try {
   await page.reload();
   await addTestPlayers(page);
   await page
-    .getByRole("button", { name: "Start a round", exact: true })
+    .getByRole("button", { name: "Start new round", exact: true })
     .click();
-  await page.getByRole("button", { name: /Battle Golf House/ }).click();
+  await page.getByRole("button", { name: /Battle Golf Power/ }).click();
   await page.getByRole("button", { name: "Off to the first tee" }).click();
   assert.equal(await page.locator(".score-entry").count(), 0);
   assert.equal(

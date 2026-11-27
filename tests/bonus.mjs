@@ -18,7 +18,7 @@ try {
   await page.goto("http://localhost:5173", { waitUntil: "networkidle" });
   await addTestPlayers(page);
   await page
-    .getByRole("button", { name: "Start a round", exact: true })
+    .getByRole("button", { name: "Start new round", exact: true })
     .click();
   assert.equal(
     await page
@@ -26,7 +26,7 @@ try {
       .count(),
     0,
   );
-  await page.getByRole("button", { name: /Battle Golf House/ }).click();
+  await page.getByRole("button", { name: /Battle Golf Power/ }).click();
   const bonus = page.getByRole("checkbox", {
     name: "Bonus spins",
     exact: true,
@@ -47,7 +47,7 @@ try {
   await page.getByRole("button", { name: "Next hole", exact: true }).click();
   assert.equal(await page.getByRole("button", { name: /Spin \(/ }).count(), 0);
   await page.reload();
-  await page.getByRole("button", { name: /Your round is right here/ }).click();
+  await page.getByRole("button", { name: /Continue round/ }).click();
   assert.equal(
     await page.evaluate(
       () =>
@@ -87,9 +87,9 @@ try {
   await page.reload();
   await addTestPlayers(page);
   await page
-    .getByRole("button", { name: "Start a round", exact: true })
+    .getByRole("button", { name: "Start new round", exact: true })
     .click();
-  await page.getByRole("button", { name: /Battle Golf House/ }).click();
+  await page.getByRole("button", { name: /Battle Golf Power/ }).click();
   assert.equal(await bonus.isChecked(), true);
   await page.getByRole("button", { name: "Off to the first tee" }).click();
   assert.equal(

@@ -18,7 +18,7 @@ try {
   await page.goto("http://localhost:5173/", { waitUntil: "networkidle" });
   await addTestPlayers(page);
   await page
-    .getByRole("button", { name: "Start a round", exact: true })
+    .getByRole("button", { name: "Start new round", exact: true })
     .click();
   assert.equal(await page.getByLabel("Handicap basis").inputValue(), "rated");
   for (const name of ["Alex", "Sam", "Taylor"]) {
@@ -94,7 +94,7 @@ try {
     scale: "css",
   });
   await page.reload();
-  await page.getByRole("button", { name: /Your round is right here/ }).click();
+  await page.getByRole("button", { name: /Continue round/ }).click();
   assert.match(
     await page.locator(".hole-tee").nth(1).innerText(),
     /White[\s\S]*329 yds/,
@@ -122,7 +122,7 @@ try {
   await page.getByLabel("Hole 1 yards", { exact: true }).fill("333");
   await page.getByRole("button", { name: "Save course" }).click();
   await page.getByRole("button", { name: "Home", exact: true }).click();
-  await page.getByRole("button", { name: /Your round is right here/ }).click();
+  await page.getByRole("button", { name: /Continue round/ }).click();
   assert.match(await page.locator(".hole-tee").nth(1).innerText(), /329 yds/);
   await page.setViewportSize({ width: 320, height: 740 });
   assert.equal(
@@ -154,10 +154,7 @@ try {
     store,
   );
   await page.reload();
-  await page
-    .getByRole("button", { name: "Start a round", exact: true })
-    .click();
-  await page.getByRole("button", { name: "Resume round", exact: true }).click();
+  await page.getByRole("button", { name: /Continue round/ }).click();
   await page.getByRole("button", { name: "Exit round", exact: true }).click();
   await page
     .getByRole("button", { name: "Exit to front page", exact: true })
@@ -186,7 +183,7 @@ try {
   );
   await unrated.reload();
   await unrated
-    .getByRole("button", { name: "Start a round", exact: true })
+    .getByRole("button", { name: "Start new round", exact: true })
     .click();
   await unrated.getByLabel("Sam tees", { exact: true }).selectOption("white");
   assert.equal(

@@ -18,7 +18,7 @@ try {
   await page.goto("http://localhost:5173", { waitUntil: "networkidle" });
   await addTestPlayers(page);
   await page
-    .getByRole("button", { name: "Start a round", exact: true })
+    .getByRole("button", { name: "Start new round", exact: true })
     .click();
   await page.getByRole("button", { name: /Sixes Three players/ }).click();
   const taylor = page
@@ -110,9 +110,7 @@ try {
         .first()
         .click();
       await page.reload();
-      await page
-        .getByRole("button", { name: /Your round is right here/ })
-        .click();
+      await page.getByRole("button", { name: /Continue round/ }).click();
       assert.deepEqual(
         await rows.locator(".points-value strong").allTextContents(),
         ["4", "2", "0"],

@@ -13,9 +13,12 @@ try {
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("http://localhost:5173", { waitUntil: "networkidle" });
   assert.equal(await page.locator(".regular").count(), 0);
-  await page.getByRole("heading", { name: "Bring your people." }).waitFor();
+  assert.equal(
+    await page.getByText("YOUR NEXT TEE TIME", { exact: true }).count(),
+    0,
+  );
   await page
-    .getByRole("button", { name: "Start a round", exact: true })
+    .getByRole("button", { name: "Start new round", exact: true })
     .click();
   assert.equal(
     await page
@@ -40,7 +43,7 @@ try {
   }
   await page.getByRole("button", { name: "Home", exact: true }).click();
   await page
-    .getByRole("button", { name: "Start a round", exact: true })
+    .getByRole("button", { name: "Start new round", exact: true })
     .click();
   await page.getByRole("button", { name: "Off to the first tee" }).click();
   await page.getByRole("button", { name: "Set Local Golfer 1 to par" }).click();
@@ -50,7 +53,7 @@ try {
   assert.equal(stored.players.length, 2);
   assert.equal(stored.rounds.length, 1);
   await page.reload();
-  await page.getByRole("button", { name: /Your round is right here/ }).click();
+  await page.getByRole("button", { name: /Continue round/ }).click();
   assert.equal(await page.locator(".player-score").count(), 2);
   assert.equal(
     await page

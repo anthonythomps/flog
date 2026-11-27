@@ -1,4 +1,4 @@
-import { addTestPlayers } from "./fixtures.mjs";
+import { addTestPlayers, openWheelPreview } from "./fixtures.mjs";
 import { chromium, devices } from "@playwright/test";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({
@@ -22,7 +22,9 @@ assert.equal(
   await page.evaluate(() => document.documentElement.scrollWidth > innerWidth),
   false,
 );
-await page.getByRole("button", { name: "Start a round", exact: true }).click();
+await page
+  .getByRole("button", { name: "Start new round", exact: true })
+  .click();
 await page.screenshot({ path: "artifacts/iphone-setup.png", fullPage: true });
 await page.getByLabel("Handicap basis").selectOption("manual");
 for (const [name, ph] of [
@@ -54,7 +56,7 @@ await page.screenshot({ path: "artifacts/iphone-scoring.png", fullPage: true });
 const saved = await page.evaluate(() => localStorage.getItem("flog.local.v1"));
 assert.ok(saved);
 await page.reload();
-await page.getByRole("button", { name: /Your round is right here/ }).click();
+await page.getByRole("button", { name: /Continue round/ }).click();
 assert.match(
   await page.getByRole("button", { name: "Set Alex to par" }).innerText(),
   /\+1/,
@@ -76,7 +78,7 @@ assert.equal(
     .rounds[0].status,
   "paused",
 );
-await page.getByRole("button", { name: /Your round is right here/ }).click();
+await page.getByRole("button", { name: /Continue round/ }).click();
 await page.getByRole("button", { name: "Standings", exact: true }).click();
 await page.screenshot({
   path: "artifacts/iphone-standings.png",
@@ -90,7 +92,7 @@ await page.screenshot({
   scale: "css",
 });
 await page.getByRole("button", { name: "Home", exact: true }).click();
-await page.getByRole("button", { name: /Try the prize reveal/ }).click();
+await openWheelPreview(page);
 await page.getByRole("button", { name: "Give it a spin" }).click();
 await page.getByRole("button", { name: "Reveal now" }).click();
 await page.screenshot({ path: "artifacts/iphone-prize.png", fullPage: true });
@@ -98,7 +100,7 @@ const prize = await page.evaluate(
   () => JSON.parse(localStorage.getItem("flog.local.v1")).demoAward.prize,
 );
 await page.reload();
-await page.getByRole("button", { name: /Try the prize reveal/ }).click();
+await openWheelPreview(page);
 await page.getByRole("button", { name: "Reveal saved prize" }).click();
 assert.equal(
   await page.evaluate(
@@ -125,7 +127,7 @@ await page.setViewportSize({ width: 1440, height: 1100 });
 await page.screenshot({ path: "artifacts/desktop-home.png", fullPage: true });
 // Exit choices preserve scores when cancelled/paused and remove only the chosen round.
 await page.setViewportSize({ width: 390, height: 844 });
-await page.getByRole("button", { name: /Your round is right here/ }).click();
+await page.getByRole("button", { name: /Continue round/ }).click();
 const beforeExit = await page.evaluate(() =>
   localStorage.getItem("flog.local.v1"),
 );
@@ -168,7 +170,7 @@ assert.deepEqual(afterDelete.courses, beforeDelete.courses);
 assert.deepEqual(afterDelete.demoAward, beforeDelete.demoAward);
 await page.reload();
 assert.equal(
-  await page.getByRole("button", { name: /Your round is right here/ }).count(),
+  await page.getByRole("button", { name: /Continue round/ }).count(),
   0,
 );
 assert.equal(

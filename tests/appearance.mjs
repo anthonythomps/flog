@@ -66,13 +66,17 @@ try {
   await page.getByLabel("Name", { exact: true }).fill("Morgan");
   await page.getByLabel("Handicap Index", { exact: true }).fill("12");
   await page.getByRole("button", { name: "Save player", exact: true }).click();
-  await page.getByRole("button", { name: "Home", exact: true }).click();
   assert.equal(
-    await page.locator(".regular").first().locator("img").getAttribute("src"),
+    await page
+      .locator(".manage-row")
+      .first()
+      .locator("img")
+      .getAttribute("src"),
     url,
   );
+  await page.getByRole("button", { name: "Home", exact: true }).click();
   await page
-    .getByRole("button", { name: "Start a round", exact: true })
+    .getByRole("button", { name: "Start new round", exact: true })
     .click();
   await page.getByLabel("Play as").selectOption("combined");
   assert.equal(await page.locator(".setup-player.team-A").count(), 2);
@@ -134,11 +138,24 @@ try {
   await page.getByRole("button", { name: "Standings", exact: true }).click();
   assert.equal(await page.locator(".standings-panel .team-badge").count(), 4);
   assert.equal(await page.locator(".standings-panel .avatar img").count(), 1);
+  const lead = page.locator(".standings-panel .leader-row.leader");
+  assert.equal(
+    await lead.evaluate((e) => getComputedStyle(e).backgroundColor),
+    "rgb(230, 237, 223)",
+  );
+  await page.getByRole("button", { name: "Back to the round" }).click();
+  for (let i = 0; i < 2; i++)
+    await page.getByRole("button", { name: "Decrease Sam score" }).click();
+  await page.getByRole("button", { name: "Standings", exact: true }).click();
+  assert.equal(
+    await lead.evaluate((e) => getComputedStyle(e).backgroundColor),
+    "rgb(229, 237, 240)",
+  );
   await page.getByRole("button", { name: "Scorecard", exact: true }).click();
   assert.equal(await page.locator("th.team-A").count(), 2);
   assert.equal(await page.locator("th.team-B").count(), 2);
   await page.reload();
-  await page.getByRole("button", { name: /Your round is right here/ }).click();
+  await page.getByRole("button", { name: /Continue round/ }).click();
   assert.equal(
     await page
       .locator(".player-score")
@@ -169,13 +186,12 @@ try {
   await editor
     .getByRole("button", { name: "Save player", exact: true })
     .click();
-  await page.getByRole("button", { name: "Home", exact: true }).click();
   assert.equal(
-    await page.locator(".regular").first().locator("img").count(),
+    await page.locator(".manage-row").first().locator("img").count(),
     0,
   );
   assert.equal(
-    await page.locator(".regular").first().locator(".avatar").innerText(),
+    await page.locator(".manage-row").first().locator(".avatar").innerText(),
     "A",
   );
   await settings();
@@ -188,9 +204,12 @@ try {
   await page
     .getByText("Backup restored. Your rounds are ready.", { exact: true })
     .waitFor();
-  await page.getByRole("button", { name: "Home", exact: true }).click();
   assert.equal(
-    await page.locator(".regular").first().locator("img").getAttribute("src"),
+    await page
+      .locator(".manage-row")
+      .first()
+      .locator("img")
+      .getAttribute("src"),
     url,
   );
   data = await page.evaluate(() =>

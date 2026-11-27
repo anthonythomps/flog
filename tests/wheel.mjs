@@ -1,3 +1,4 @@
+import { openWheelPreview } from "./fixtures.mjs";
 import { chromium, devices } from "@playwright/test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -22,7 +23,7 @@ try {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("http://localhost:5173/", { waitUntil: "networkidle" });
-  await page.getByRole("button", { name: /Try the prize reveal/ }).click();
+  await openWheelPreview(page);
   assert.equal(await page.locator(".wheel-slice").count(), catalogue.length);
   assert.equal(await page.locator(".reel,.slot-machine").count(), 0);
   for (const p of catalogue) {
@@ -94,7 +95,7 @@ try {
   });
   // Interrupt an unclaimed award, then reveal the same persisted prize.
   await page.reload();
-  await page.getByRole("button", { name: /Try the prize reveal/ }).click();
+  await openWheelPreview(page);
   await page.getByRole("button", { name: "Reveal saved prize" }).click();
   assert.equal(
     await page.evaluate(
@@ -117,7 +118,7 @@ try {
   });
   const rp = await reduced.newPage();
   await rp.goto("http://localhost:5173/", { waitUntil: "networkidle" });
-  await rp.getByRole("button", { name: /Try the prize reveal/ }).click();
+  await openWheelPreview(rp);
   await rp.getByRole("button", { name: "Give it a spin" }).click();
   await rp
     .getByRole("dialog")

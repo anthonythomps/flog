@@ -3229,3 +3229,53 @@ th.team-B {
     margin-left: 0;
   }
 }
+.standings-panel .leader-row.leader.team-A,
+.standings-panel .leader-row.leader.team-B {
+  background: var(--team-bg);
+  border: 1px solid var(--team-border);
+  border-left: 4px solid var(--team-ink);
+}
+.pre-hole-identity {
+  flex: 1;
+  min-width: 0;
+}
+.pre-hole-identity small {
+  display: block;
+  overflow-wrap: anywhere;
+  font-size: 11px;
+  color: #6b7b63;
+  margin-top: 3px;
+}
+.pre-hole-player.team-A,
+.pre-hole-player.team-B {
+  background: var(--team-bg);
+  padding: 14px 12px;
+  border-radius: 15px;
+  margin: 10px 0;
+  border: 1px solid var(--team-border);
+}
+.shared-bag-label {
+  font-size: 12px;
+  font-weight: 750;
+  color: #57734b;
+}
+.reveal-owner {
+  margin: 6px 0;
+  font-size: 12px;
+  font-weight: 800;
+}
+@media (max-width: 760px) {
+  .round-home {
+    min-height: 400px;
+  }
+  .round-home .hero-copy .primary {
+    top: 300px;
+  }
+  .round-home .hero-foot {
+    top: 355px;
+  }
+  .round-home > .course-art {
+    bottom: 90px;
+    height: 190px;
+  }
+}

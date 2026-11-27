@@ -1,4 +1,4 @@
-import { addTestPlayers } from "./fixtures.mjs";
+import { addTestPlayers, openWheelPreview } from "./fixtures.mjs";
 import { chromium, devices } from "@playwright/test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -31,9 +31,9 @@ try {
   await page.goto("http://localhost:5173/", { waitUntil: "networkidle" });
   await addTestPlayers(page);
   await page
-    .getByRole("button", { name: "Start a round", exact: true })
+    .getByRole("button", { name: "Start new round", exact: true })
     .click();
-  await page.getByRole("button", { name: /Battle Golf House/ }).click();
+  await page.getByRole("button", { name: /Battle Golf Power/ }).click();
   await page.getByRole("button", { name: "Off to the first tee" }).click();
   await page.evaluate(
     ({ catalogue, odds }) => {
@@ -56,7 +56,7 @@ try {
     { catalogue, odds },
   );
   await page.reload();
-  await page.getByRole("button", { name: /Your round is right here/ }).click();
+  await page.getByRole("button", { name: /Continue round/ }).click();
   const alex = page.locator(".pre-hole-player").first();
   await alex.getByRole("button", { name: "Spin (1)", exact: true }).click();
   let dialog = page.getByRole("dialog", { name: "Battle Golf prize reveal" });
@@ -92,7 +92,7 @@ try {
     .getByRole("button", { name: /Lovely. In the bag.|Active for the round/ })
     .click();
   await page.reload();
-  await page.getByRole("button", { name: /Your round is right here/ }).click();
+  await page.getByRole("button", { name: /Continue round/ }).click();
   await page
     .locator(".pre-hole-player")
     .nth(1)
@@ -137,7 +137,7 @@ try {
     { catalogue, odds },
   );
   await page.reload();
-  await page.getByRole("button", { name: /Try the prize reveal/ }).click();
+  await openWheelPreview(page);
   assert.equal(
     await page.locator(".wheel-slice").count(),
     catalogue.length - 1,
@@ -156,7 +156,9 @@ try {
   await dialog
     .getByRole("button", { name: /Lovely. In the bag.|Active for the round/ })
     .click();
-  await page.getByRole("button", { name: "Reset demo", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Reset preview", exact: true })
+    .click();
   assert.equal(await page.locator(".wheel-slice").count(), catalogue.length);
   await page.setViewportSize({ width: 320, height: 740 });
   assert.equal(
