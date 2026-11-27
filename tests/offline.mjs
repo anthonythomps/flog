@@ -1,0 +1,92 @@
+import { createServer } from "node:http";
+import { readFile } from "node:fs/promises";
+import { resolve, extname } from "node:path";
+import { chromium, devices } from "@playwright/test";
+import assert from "node:assert/strict";
+const root = resolve("dist");
+const types = {
+  ".html": "text/html",
+  ".js": "application/javascript",
+  ".css": "text/css",
+  ".svg": "image/svg+xml",
+  ".woff2": "font/woff2",
+  ".webmanifest": "application/manifest+json",
+};
+const server = createServer(async (req, res) => {
+  try {
+    const path = new URL(req.url, "http://localhost").pathname;
+    if (!path.startsWith("/flog/")) {
+      res.writeHead(404).end();
+      return;
+    }
+    const rel = decodeURIComponent(path.slice(6)) || "index.html";
+    const file = resolve(root, rel);
+    if (!file.startsWith(root + "/")) {
+      res.writeHead(403).end();
+      return;
+    }
+    const body = await readFile(file);
+    res
+      .writeHead(200, {
+        "Content-Type": types[extname(file)] || "application/octet-stream",
+      })
+      .end(body);
+  } catch {
+    res.writeHead(404).end();
+  }
+});
+await new Promise((resolve) => server.listen(4174, "localhost", resolve));
+const browser = await chromium.launch({
+  executablePath:
+    process.env.CHROME_PATH ||
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  headless: true,
+});
+try {
+  const context = await browser.newContext({ ...devices["iPhone 13"] });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("http://localhost:4174/flog/");
+  await page
+    .getByRole("button", { name: "Start a round", exact: true })
+    .waitFor();
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+    if (!navigator.serviceWorker.controller)
+      await new Promise((resolve) =>
+        navigator.serviceWorker.addEventListener("controllerchange", resolve, {
+          once: true,
+        }),
+      );
+  });
+  await page
+    .getByRole("button", { name: "Start a round", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Off to the first tee" }).click();
+  await page.getByRole("button", { name: "Increase Anthony score" }).click();
+  await context.setOffline(true);
+  await page.reload();
+  await page.getByRole("button", { name: /Your round is right here/ }).click();
+  assert.match(
+    await page.getByRole("button", { name: "Set Anthony to par" }).innerText(),
+    /\+1/,
+  );
+  assert.equal(
+    await page.evaluate(() =>
+      document.fonts.check('800 18px "Nunito Variable"'),
+    ),
+    true,
+  );
+  await page.screenshot({
+    path: "artifacts/iphone-offline.png",
+    fullPage: true,
+  });
+  assert.deepEqual(errors, []);
+  console.log(
+    "PASS: production /flog/ subpath, complete shell and local fonts cached on first visit, offline reload and round recovery.",
+  );
+} finally {
+  await browser.close();
+  await new Promise((resolve) => server.close(resolve));
+}
