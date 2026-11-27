@@ -22,6 +22,7 @@ import {
   X,
   RotateCcw,
 } from "lucide-react";
+import { preparePhoto } from "./photos";
 import { CourseArt, TrophyArt } from "./Art";
 import { PrizeWheel, PowerUpImage } from "./PrizeWheel";
 import { WHEEL_SPIN_MS } from "./wheel";
@@ -44,6 +45,8 @@ import {
   scrambleHandicap,
   type Entrant,
   playerTee,
+  playerTeam,
+  compactPhotos,
   teePar,
   teeSummary,
   applyCourseUpdates,
@@ -100,6 +103,10 @@ function download(data: unknown, name: string) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+const AvatarContext = React.createContext<{
+  photos: Record<string, string>;
+  players: Player[];
+}>({ photos: {}, players: [] });
 function App() {
   const [data, setData] = useState<Store>(loaded.data),
     [error, setError] = useState(loaded.error),
@@ -123,12 +130,14 @@ function App() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
       setData(next);
       setError("");
+      return true;
     } catch {
       setData(next);
       setError(
         loaded.error ||
           "Storage is full or unavailable. Your changes are in memory only. Export a backup now.",
       );
+      return false;
     }
   }
   function updateRound(next: Round) {
@@ -185,7 +194,9 @@ function App() {
     window.scrollTo(0, 0);
   };
   return (
-    <>
+    <AvatarContext.Provider
+      value={{ photos: data.photos ?? {}, players: data.players }}
+    >
       <header className="topbar">
         <button
           className="wordmark"
@@ -353,7 +364,12 @@ function App() {
               <div className="regulars">
                 {data.players.map((p, i) => (
                   <div className="regular" key={p.id}>
-                    <Avatar name={p.name} i={i} />
+                    <Avatar
+                      name={p.name}
+                      i={i}
+                      avatarId={p.avatarId}
+                      playerId={p.id}
+                    />
                     <div>
                       <strong>{p.name}</strong>
                       <small>
@@ -814,7 +830,7 @@ function App() {
           round={reveal.demo ? undefined : (round ?? undefined)}
         />
       )}
-    </>
+    </AvatarContext.Provider>
   );
 }
 function ExitRoundDialog({
@@ -899,10 +915,40 @@ function ExitRoundDialog({
     </dialog>
   );
 }
-function Avatar({ name, i = 0 }: { name: string; i?: number }) {
+function Avatar({
+  name,
+  i = 0,
+  avatarId,
+  playerId,
+  photo,
+}: {
+  name: string;
+  i?: number;
+  avatarId?: string;
+  playerId?: string;
+  photo?: string;
+}) {
+  const context = React.useContext(AvatarContext);
+  const profile = context.players.find((p) => p.id === playerId);
+  const id = profile ? profile.avatarId : avatarId;
+  const url =
+    photo ??
+    (id
+      ? Object.hasOwn(context.photos, id)
+        ? context.photos[id]
+        : undefined
+      : undefined);
+  const [failed, setFailed] = useState("");
   return (
-    <span className={`avatar tone-${i % 4}`}>
-      {name.charAt(0).toUpperCase()}
+    <span
+      className={`avatar tone-${i % 4}`}
+      aria-label={`${name || "Player"} avatar`}
+    >
+      {url && url !== failed ? (
+        <img src={url} alt="" onError={() => setFailed(url)} />
+      ) : (
+        name.charAt(0).toUpperCase() || "?"
+      )}
     </span>
   );
 }
@@ -978,7 +1024,9 @@ function Setup({
     !scrambleTeeMismatch;
 
   const team = (p: Player) =>
-    teams[p.id] || ["A", "B"][ps.findIndex((x) => x.id === p.id) % 2];
+    teamMode === "scramble" && scrambleSize === "one"
+      ? "A"
+      : teams[p.id] || ["A", "B"][ps.findIndex((x) => x.id === p.id) % 2];
   let invalid =
     ps.length < 2
       ? "Choose at least two players."
@@ -1326,7 +1374,10 @@ function Setup({
                 </p>
               )}
               {data.players.map((p, i) => (
-                <div className="setup-player" key={p.id}>
+                <div
+                  className={`setup-player ${teamMode !== "individual" && selected.includes(p.id) ? `team-${team(p)}` : ""}`}
+                  key={p.id}
+                >
                   <label className="player-check">
                     <input
                       type="checkbox"
@@ -1339,9 +1390,19 @@ function Setup({
                         )
                       }
                     />
-                    <Avatar name={p.name} i={i} />
+                    <Avatar
+                      name={p.name}
+                      i={i}
+                      avatarId={p.avatarId}
+                      playerId={p.id}
+                    />
                     <span>
                       <strong>{p.name}</strong>
+                      {teamMode !== "individual" && selected.includes(p.id) && (
+                        <span className={`team-badge team-${team(p)}`}>
+                          Team {team(p)}
+                        </span>
+                      )}
                       <small>HI {p.hi.toFixed(1)}</small>
                     </span>
                   </label>
@@ -1576,7 +1637,7 @@ function Play({
   }
   return (
     <>
-      <div className="play-layout">
+      <div className="play-layout focused-play">
         <div className="hole-panel">
           <div className="hole-landscape">
             <CourseArt small />
@@ -1640,7 +1701,12 @@ function Play({
               </p>
               {r.players.map((p, i) => (
                 <div className="pre-hole-player" key={p.id}>
-                  <Avatar name={p.name} i={i} />
+                  <Avatar
+                    name={p.name}
+                    i={i}
+                    avatarId={p.avatarId}
+                    playerId={p.id}
+                  />
                   <strong>{p.name}</strong>
                   <button
                     className="secondary compact"
@@ -1819,7 +1885,7 @@ function Play({
                     club = r.clubs[`${p.id}-${h}`];
                   return (
                     <div
-                      className={`player-score ${inventoryPlayer === p.id ? "inventory-open" : ""}`}
+                      className={`player-score ${r.game === "Battle Golf" ? "battle-card" : ""} ${playerTeam(r, p) ? `team-${playerTeam(r, p)}` : ""} ${inventoryPlayer === p.id ? "inventory-open" : ""}`}
                       key={p.id}
                     >
                       {inventoryPlayer === p.id ? (
@@ -1843,10 +1909,22 @@ function Play({
                       ) : (
                         <div className="scoring-face" key="scoring">
                           <div className="player-score-top">
-                            <Avatar name={p.name} i={i} />
+                            <Avatar
+                              name={p.name}
+                              i={i}
+                              avatarId={p.avatarId}
+                              playerId={p.id}
+                            />
                             <div className="player-name">
                               <div className="player-identity">
                                 <strong>{p.name}</strong>
+                                {playerTeam(r, p) && (
+                                  <span
+                                    className={`team-badge team-${playerTeam(r, p)}`}
+                                  >
+                                    Team {playerTeam(r, p)}
+                                  </span>
+                                )}
                                 {r.game === "Battle Golf" && (
                                   <button
                                     className="power-up-badges"
@@ -2124,87 +2202,6 @@ function Play({
             )}
           </p>
         </div>
-        <aside>
-          {r.game !== "Battle Golf" && (
-            <div className="panel mini-leaderboard">
-              <span className="eyebrow">A LITTLE FRIENDLY COMPETITION</span>
-              <h2>As it stands</h2>
-              {totals(r).map((p, i) => (
-                <div className="leader-row" key={p.id}>
-                  <span className="rank">
-                    {totals(r).findIndex((x) => x.value === p.value) + 1}
-                  </span>
-                  <Avatar
-                    name={p.name}
-                    i={r.players.findIndex((x) => x.id === p.id)}
-                  />
-                  <div>
-                    <strong>{p.name}</strong>
-                    <small>
-                      {p.played} holes{" "}
-                      {r.game === "Sixes" ? "scored" : "entered"} ·{" "}
-                      {playerTee(r, p).name}
-                    </small>
-                  </div>
-                  <b>
-                    {r.format === "Strokeplay" && r.game !== "Sixes"
-                      ? signed(p.value)
-                      : r.format === "Matchplay"
-                        ? p.value > 0
-                          ? `${p.value} up`
-                          : p.value === 0
-                            ? "AS"
-                            : `${-p.value} dn`
-                        : p.value}
-                    <small>
-                      {r.game === "Sixes"
-                        ? "Sixes pts"
-                        : r.game === "Wayneball"
-                          ? "Wayne pts"
-                          : r.format === "Stableford"
-                            ? "pts"
-                            : r.format === "Strokeplay"
-                              ? "net to par"
-                              : ""}
-                    </small>
-                  </b>
-                </div>
-              ))}
-              {(r.teamMode === "combined" || r.teamMode === "best-ball") && (
-                <div className="team-summary">
-                  {teamTotals(r).map((t) => (
-                    <p key={t.name}>
-                      <b>{t.name}</b>
-                      <strong>
-                        {r.format === "Strokeplay" && r.game !== "Sixes"
-                          ? signed(t.value)
-                          : t.value}{" "}
-                        {r.format === "Stableford" ? "pts" : "net to par"}
-                      </strong>
-                    </p>
-                  ))}
-                </div>
-              )}
-              <div className="scoring-tip">
-                {r.game === "Sixes"
-                  ? "6 points per hole · 4–2–0 · tied places share points"
-                  : r.format === "Stableford"
-                    ? "⚑ Net par = 2 points"
-                    : r.format === "Matchplay"
-                      ? "⚑ A conceded hole is a loss, never a gross score."
-                      : "⚑ Gross strokes − shots received = net score"}
-              </div>
-            </div>
-          )}
-          <div className="round-atmosphere">
-            <span>⛳</span>
-            <p>
-              Good shots.
-              <br />
-              Better company.
-            </p>
-          </div>
-        </aside>
       </div>
       {usingAward && (
         <UsePowerUpDialog
@@ -2392,7 +2389,10 @@ function Standings({ round: r, back }: { round: Round; back: () => void }) {
           <>
             <h3>Team standings · {r.teamMode}</h3>
             {teamTotals(r).map((t, i) => (
-              <div className="leader-row" key={t.name}>
+              <div
+                className={`leader-row team-${t.name === "Team A" ? "A" : "B"}`}
+                key={t.name}
+              >
                 <span>{i + 1}</span>
                 <strong>{t.name}</strong>
                 <b>
@@ -2410,16 +2410,27 @@ function Standings({ round: r, back }: { round: Round; back: () => void }) {
           </>
         )}
         {rows.map((p, i) => (
-          <div className={`leader-row ${i === 0 ? "leader" : ""}`} key={p.id}>
+          <div
+            className={`leader-row ${i === 0 ? "leader" : ""} ${playerTeam(r, p) ? `team-${playerTeam(r, p)}` : ""}`}
+            key={p.id}
+          >
             <span className="rank">
               {rows.findIndex((x) => x.value === p.value) + 1}
             </span>
             <Avatar
               name={p.name}
+              avatarId={p.avatarId}
+              playerId={p.id}
               i={r.players.findIndex((x) => x.id === p.id)}
             />
             <div>
               <strong>{p.name}</strong>
+              {p.members && <small>{p.members.join(" + ")}</small>}
+              {playerTeam(r, p) && (
+                <span className={`team-badge team-${playerTeam(r, p)}`}>
+                  Team {playerTeam(r, p)}
+                </span>
+              )}
               <small>
                 {p.played} holes · {playerTee(r, p).name} ·{" "}
                 {r.handicapNote.startsWith("Scratch")
@@ -2513,8 +2524,12 @@ function Scorecard({
               <th>Hole</th>
               {!mixed && <th>Par / SI</th>}
               {r.players.map((p) => (
-                <th key={p.id}>
+                <th
+                  key={p.id}
+                  className={playerTeam(r, p) ? `team-${playerTeam(r, p)}` : ""}
+                >
                   {p.name}
+                  {playerTeam(r, p) && <small>Team {playerTeam(r, p)}</small>}
                   <small>{playerTee(r, p).name}</small>
                 </th>
               ))}
@@ -2663,13 +2678,52 @@ function SettingsPage({
   notify,
 }: {
   data: Store;
-  save: (d: Store) => void;
+  save: (d: Store) => boolean;
   notify: (s: string) => void;
 }) {
   const [editing, setEditing] = useState<Player | null>(null),
     [courseEdit, setCourseEdit] = useState<Course | null>(null),
     [teeIndex, setTeeIndex] = useState(0),
     [importError, setImportError] = useState("");
+  const [pendingPhoto, setPendingPhoto] = useState<{
+    id: string;
+    data: string;
+  } | null>(null);
+  const [photoError, setPhotoError] = useState("");
+  const [photoLoading, setPhotoLoading] = useState(false);
+  const photoRequest = React.useRef(0);
+  React.useEffect(() => {
+    photoRequest.current++;
+    setPendingPhoto(null);
+    setPhotoError("");
+    setPhotoLoading(false);
+    return () => {
+      photoRequest.current++;
+    };
+  }, [editing?.id]);
+  async function choosePhoto(file: File) {
+    if (!editing) return;
+    const request = ++photoRequest.current,
+      id = editing.id;
+    setPhotoLoading(true);
+    setPhotoError("");
+    try {
+      const data = await preparePhoto(file);
+      if (request !== photoRequest.current) return;
+      const photoId = uid();
+      setPendingPhoto({ id: photoId, data });
+      setEditing((current) =>
+        current?.id === id ? { ...current, avatarId: photoId } : current,
+      );
+    } catch (error) {
+      if (request === photoRequest.current)
+        setPhotoError(
+          error instanceof Error ? error.message : "Could not open this photo.",
+        );
+    } finally {
+      if (request === photoRequest.current) setPhotoLoading(false);
+    }
+  }
   async function importFile(file: File | undefined, kind: "backup" | "course") {
     if (!file) return;
     try {
@@ -2682,7 +2736,10 @@ function SettingsPage({
           )
         ) {
           loaded.error = "";
-          save(applyCourseUpdates(parsed));
+          if (!save(applyCourseUpdates(parsed)))
+            throw Error(
+              "This backup could not be saved. Check available browser storage before trying again.",
+            );
           notify("Backup restored. Your rounds are ready.");
         }
       } else {
@@ -2725,14 +2782,27 @@ function SettingsPage({
       editing.hi > 54
     )
       return;
-    save({
-      ...data,
-      players: data.players.some((p) => p.id === editing.id)
-        ? data.players.map((p) =>
-            p.id === editing.id ? { ...editing, name: editing.name.trim() } : p,
-          )
-        : [...data.players, { ...editing, name: editing.name.trim() }],
-    });
+    const saved = save(
+      compactPhotos({
+        ...data,
+        ...(pendingPhoto && pendingPhoto.id === editing.avatarId
+          ? { photos: { ...data.photos, [pendingPhoto.id]: pendingPhoto.data } }
+          : {}),
+        players: data.players.some((p) => p.id === editing.id)
+          ? data.players.map((p) =>
+              p.id === editing.id
+                ? { ...editing, name: editing.name.trim() }
+                : p,
+            )
+          : [...data.players, { ...editing, name: editing.name.trim() }],
+      }),
+    );
+    if (!saved) {
+      setPhotoError(
+        "Could not save on this device. Storage may be full; remove the photo or export a backup to free space.",
+      );
+      return;
+    }
     setEditing(null);
     notify("Player saved. Past rounds keep their original details.");
   }
@@ -2768,7 +2838,12 @@ function SettingsPage({
           </div>
           {data.players.map((p, i) => (
             <div className="manage-row" key={p.id}>
-              <Avatar name={p.name} i={i} />
+              <Avatar
+                name={p.name}
+                i={i}
+                avatarId={p.avatarId}
+                playerId={p.id}
+              />
               <div>
                 <strong>{p.name}</strong>
                 <small>Handicap index {p.hi.toFixed(1)}</small>
@@ -2972,6 +3047,61 @@ function SettingsPage({
                 <X />
               </button>
             </div>
+            <div className="player-photo-editor">
+              <Avatar
+                name={editing.name}
+                avatarId={editing.avatarId}
+                photo={
+                  pendingPhoto && pendingPhoto.id === editing.avatarId
+                    ? pendingPhoto.data
+                    : undefined
+                }
+              />
+              <div>
+                <label className="secondary photo-picker">
+                  {photoLoading
+                    ? "Preparing photo…"
+                    : editing.avatarId
+                      ? "Change photo"
+                      : "Add photo"}
+                  <input
+                    className="sr-only"
+                    type="file"
+                    accept="image/*"
+                    aria-label="Player photo"
+                    disabled={photoLoading}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      e.target.value = "";
+                      if (file) void choosePhoto(file);
+                    }}
+                  />
+                </label>
+                {editing.avatarId && (
+                  <button
+                    type="button"
+                    className="text-link"
+                    disabled={photoLoading}
+                    onClick={() => {
+                      setEditing({ ...editing, avatarId: undefined });
+                      setPendingPhoto(null);
+                      setPhotoError("");
+                    }}
+                  >
+                    Remove photo
+                  </button>
+                )}
+              </div>
+            </div>
+            <p className="field-help">
+              Photos are cropped to a small square and stay on this device. Your
+              backup export includes them.
+            </p>
+            {photoError && (
+              <p className="validation" role="alert">
+                {photoError}
+              </p>
+            )}
             <label>
               Name
               <input
@@ -3001,7 +3131,7 @@ function SettingsPage({
             <p className="field-help">
               Use a negative number for a plus handicap, e.g. −2.4.
             </p>
-            <button className="primary" type="submit">
+            <button className="primary" type="submit" disabled={photoLoading}>
               Save player <Check size={18} />
             </button>
           </form>

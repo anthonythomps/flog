@@ -1,4 +1,5 @@
 import { drawPrize, isTierOdds, tierOdds, type TierOdds } from "./battleOdds";
+import { validPhoto } from "./photos";
 import powerUpData from "./data/power-ups.json";
 export type Format = "Stableford" | "Strokeplay" | "Matchplay";
 export type Game =
@@ -8,6 +9,7 @@ export interface Player {
   id: string;
   name: string;
   hi: number;
+  avatarId?: string;
 }
 export interface Hole {
   par: number;
@@ -93,6 +95,7 @@ export interface Store {
   rounds: Round[];
   demoAward: Award | null;
   demoAwards?: Award[];
+  photos?: Record<string, string>;
 }
 const pars = [4, 4, 3, 3, 3, 4, 3, 4, 3, 4, 3, 4, 4, 3, 5, 3, 4, 5];
 const sis = [10, 16, 6, 8, 14, 2, 18, 4, 12, 11, 7, 1, 17, 5, 13, 3, 15, 9];
@@ -662,7 +665,11 @@ export function validateStore(v: unknown): v is Store {
       !!p.name.trim() &&
       Number.isFinite(p.hi) &&
       p.hi >= -10 &&
-      p.hi <= 54;
+      p.hi <= 54 &&
+      (p.avatarId === undefined ||
+        (typeof p.avatarId === "string" &&
+          p.avatarId.length > 0 &&
+          p.avatarId.length <= 100));
     const award = (a: Award) =>
       a &&
       typeof a.id === "string" &&
@@ -704,6 +711,14 @@ export function validateStore(v: unknown): v is Store {
           (a.draw.tierOdds === null || isTierOdds(a.draw.tierOdds))));
     return (
       d.version === 1 &&
+      (d.photos === undefined ||
+        (!!d.photos &&
+          typeof d.photos === "object" &&
+          !Array.isArray(d.photos) &&
+          Object.entries(d.photos).every(
+            ([id, photo]) =>
+              id.length > 0 && id.length <= 100 && validPhoto(photo),
+          ))) &&
       (d.appliedUpdates === undefined ||
         (Array.isArray(d.appliedUpdates) &&
           d.appliedUpdates.every((x) => typeof x === "string"))) &&
@@ -1039,6 +1054,31 @@ export function resolvePowerChoice(
         : a.id === replaced?.id
           ? { ...a, discarded: true }
           : a,
+    ),
+  };
+}
+
+export function playerTeam(r: Round, p: Entrant): "A" | "B" | undefined {
+  if (r.teamMode === "individual") return undefined;
+  const team =
+    r.teams[p.id] ??
+    (p.id === "team-A" ? "A" : p.id === "team-B" ? "B" : undefined);
+  return team === "A" || team === "B" ? team : undefined;
+}
+
+export function compactPhotos(store: Store): Store {
+  if (!store.photos) return store;
+  const referenced = new Set<string>();
+  const visit = (p: Player | Entrant) => {
+    if (p.avatarId) referenced.add(p.avatarId);
+    if ("teamPlayers" in p) p.teamPlayers?.forEach(visit);
+  };
+  store.players.forEach(visit);
+  store.rounds.forEach((r) => r.players.forEach(visit));
+  return {
+    ...store,
+    photos: Object.fromEntries(
+      Object.entries(store.photos).filter(([id]) => referenced.has(id)),
     ),
   };
 }

@@ -149,3 +149,5 @@ For another static host, run `npm run build` and publish the contents of `dist/`
 Fonts are locally bundled Nunito and DM Sans via Fontsource, under the SIL Open Font License. Icons use Lucide. The supplied concept image is a reference only and is not displayed as a page background.
 
 Player profiles and saved rounds live only in browser local storage. New installs start with an empty player list. The repository and deployed app contain no default personal player records; automated tests use fictional fixtures. Do not commit exported personal backups.
+
+Optional player photos are cropped locally to 192×192 JPEG thumbnails and stored once in the local photo library; profiles and round snapshots store image IDs. Photos are included in full backup exports and restore. Team setup, scoring, standings and scorecards label Team A/Team B and use sage/blue backgrounds. The Play view keeps standings in the dedicated tab. Browser storage is suitable for this prototype but has limited capacity and can be cleared; exported backups remain important. For a larger app, move persistence behind a storage layer using IndexedDB or native storage, with optional backup/sync.

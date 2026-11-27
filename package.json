@@ -21,7 +21,8 @@
     "test:inventory": "node tests/inventory.mjs",
     "test:bonus": "node tests/bonus.mjs",
     "test:sixes": "node tests/sixes.mjs",
-    "test:local-players": "node tests/local-players.mjs"
+    "test:local-players": "node tests/local-players.mjs",
+    "test:appearance": "node tests/appearance.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.0",

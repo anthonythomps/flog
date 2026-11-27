@@ -38,6 +38,8 @@ import {
   STORAGE_KEY,
   type Round,
   playerTee,
+  playerTeam,
+  compactPhotos,
   handicapForTee,
   applyCourseUpdates,
   prizes,
@@ -926,4 +928,80 @@ test("new installations contain no player records and existing local profiles ar
   assert.equal(recovered.error, "");
   assert.deepEqual(recovered.data.players, local.players);
   assert.deepEqual(recovered.data.rounds, [r]);
+});
+
+test("optional player photos are saved once and survive round snapshots and backup restore", () => {
+  const photo = "data:image/jpeg;base64,/9j/";
+  const r = round();
+  r.players[0].avatarId = "photo-1";
+  const store = {
+    ...structuredClone(seed),
+    players: seed.players.map((p, i) =>
+      i === 0 ? { ...p, avatarId: "photo-1" } : p,
+    ),
+    photos: { "photo-1": photo },
+    rounds: [r],
+  };
+  assert.equal(validateStore(store), true);
+  assert.equal(JSON.stringify(store).split(photo).length - 1, 1);
+  const loaded = loadStore({ getItem: () => JSON.stringify(store) });
+  assert.equal(loaded.error, "");
+  assert.deepEqual(loaded.data.photos, store.photos);
+  assert.equal(loaded.data.rounds[0].players[0].avatarId, "photo-1");
+  assert.equal(
+    validateStore({
+      ...store,
+      photos: { "photo-1": "https://example.com/photo.jpg" },
+    }),
+    false,
+  );
+  assert.equal(
+    validateStore({
+      ...store,
+      photos: { "photo-1": "data:image/svg+xml;base64,PHN2Zy8+" },
+    }),
+    false,
+  );
+  assert.equal(
+    validateStore({
+      ...store,
+      photos: { "photo-1": "data:image/jpeg;base64," + "A".repeat(100001) },
+    }),
+    false,
+  );
+  assert.equal(
+    validateStore({
+      ...store,
+      players: [{ ...store.players[0], avatarId: 123 }],
+    }),
+    false,
+  );
+});
+test("team identity is explicit for combined, best-ball and scramble but absent in singles", () => {
+  const r = round();
+  assert.equal(playerTeam(r, r.players[0]), undefined);
+  for (const mode of ["combined", "best-ball", "scramble"] as const) {
+    r.teamMode = mode;
+    assert.equal(playerTeam(r, r.players[0]), "A");
+    assert.equal(playerTeam(r, r.players[1]), "B");
+  }
+  assert.equal(playerTeam(r, { ...r.players[0], id: "team-A" }), "A");
+  assert.equal(playerTeam(r, { ...r.players[0], id: "team-B" }), "B");
+});
+
+test("photo cleanup preserves profile and round references and drops unused images", () => {
+  const r = round();
+  r.players[0].avatarId = "old";
+  const data = {
+    ...structuredClone(seed),
+    players: seed.players.map((p, i) =>
+      i === 0 ? { ...p, avatarId: "current" } : p,
+    ),
+    rounds: [r],
+    photos: { old: "old", current: "current", unused: "unused" },
+  };
+  assert.deepEqual(compactPhotos(data).photos, {
+    old: "old",
+    current: "current",
+  });
 });
