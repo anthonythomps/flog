@@ -38,8 +38,13 @@ import {
   STORAGE_KEY,
   uid,
   courseHandicap,
-  playingHandicap,
   scrambleHandicap,
+  type Entrant,
+  playerTee,
+  teePar,
+  teeSummary,
+  applyCourseUpdates,
+  handicapForTee,
   received,
   points,
   totals,
@@ -57,6 +62,7 @@ import "@fontsource-variable/nunito";
 import "@fontsource-variable/dm-sans";
 import "./style.css";
 const loaded = loadStore(localStorage);
+
 const signed = (n: number) => (n === 0 ? "E" : n > 0 ? `+${n}` : `${n}`);
 function download(data: unknown, name: string) {
   const url = URL.createObjectURL(
@@ -374,7 +380,7 @@ function App() {
                 </span>
                 <h2>{round.course.replace(" Golf Club", "")}</h2>
                 <p>
-                  {round.tee.name} tees · {round.format}
+                  {teeSummary(round)} · {round.format}
                   {round.teamMode !== "individual"
                     ? ` · ${round.teamMode}`
                     : ""}
@@ -465,10 +471,32 @@ function App() {
             <details className="rules-note">
               <summary>Round rules & handicap snapshot</summary>
               <p>{round.handicapNote}</p>
+              {round.players.map((p) => (
+                <div className="snapshot-player" key={p.id}>
+                  <strong>
+                    {p.name}: {playerTee(round, p).name} tees
+                  </strong>
+                  <p>
+                    Par {teePar(playerTee(round, p))} ·{" "}
+                    {playerTee(round, p).category} · CR{" "}
+                    {playerTee(round, p).rating ?? "unverified"} / slope{" "}
+                    {playerTee(round, p).slope ?? "unverified"} · PH {p.ph}
+                    {p.parAdjustment
+                      ? ` (includes +${p.parAdjustment} mixed-tee adjustment)`
+                      : ""}
+                  </p>
+                  <p>{playerTee(round, p).source}</p>
+                  {p.teamPlayers?.map((member) => (
+                    <p key={member.id}>
+                      {member.name}: {member.tee?.name} · {member.tee?.category}{" "}
+                      · HI {member.hi}
+                    </p>
+                  ))}
+                </div>
+              ))}
               <p>
-                Par {round.tee.holes.reduce((s, h) => s + h.par, 0)} ·{" "}
-                {round.tee.category} rating category · {round.allowance}%
-                allowance. {round.tee.source}
+                {round.allowance}% allowance. Strokeplay standings compare net
+                scores against the same reference par ({teePar(round.tee)}).
               </p>
               <p>
                 Player, course and rule settings are saved with this round.
@@ -543,11 +571,26 @@ function App() {
                   const recordKey = (r: Round) =>
                     JSON.stringify([
                       r.course,
-                      r.tee.name,
-                      r.tee.category,
-                      r.tee.holes,
-                      r.tee.rating,
-                      r.tee.slope,
+                      playerTee(
+                        r,
+                        r.players.find((x) => x.id === p.id)!,
+                      ).name,
+                      playerTee(
+                        r,
+                        r.players.find((x) => x.id === p.id)!,
+                      ).category,
+                      playerTee(
+                        r,
+                        r.players.find((x) => x.id === p.id)!,
+                      ).holes,
+                      playerTee(
+                        r,
+                        r.players.find((x) => x.id === p.id)!,
+                      ).rating,
+                      playerTee(
+                        r,
+                        r.players.find((x) => x.id === p.id)!,
+                      ).slope,
                       r.format,
                       r.handicapNote,
                       r.allowance,
@@ -567,8 +610,14 @@ function App() {
                           const format = subset[0].format;
                           return (
                             <p key={g}>
-                              {subset[0].course} · {subset[0].tee.name} ·{" "}
-                              {format} ·{" "}
+                              {subset[0].course} ·{" "}
+                              {
+                                playerTee(
+                                  subset[0],
+                                  subset[0].players.find((x) => x.id === p.id)!,
+                                ).name
+                              }{" "}
+                              · {format} ·{" "}
                               {subset[0].handicapNote.startsWith("Scratch")
                                 ? "Scratch"
                                 : `${subset[0].allowance}% handicap`}
@@ -881,10 +930,13 @@ function Setup({
     [teamMode, setTeamMode] = useState<TeamMode>("individual"),
     [courseId, setCourse] = useState(data.courses[0].id),
     [teeId, setTee] = useState(data.courses[0].tees[0].id),
+    [playerTees, setPlayerTees] = useState<Record<string, string>>({}),
     [selected, setSelected] = useState(data.players.map((p) => p.id)),
-    [method, setMethod] = useState("scratch"),
+    [method, setMethod] = useState(
+      data.courses[0].tees[0].verified ? "rated" : "scratch",
+    ),
     [manual, setManual] = useState<Record<string, string>>({}),
-    [allowance, setAllowance] = useState(100),
+    [allowance, setAllowance] = useState(95),
     [teams, setTeams] = useState<Record<string, string>>({}),
     [agree, setAgree] = useState(false),
     [scrambleSize, setScrambleSize] = useState("two");
@@ -894,7 +946,24 @@ function Setup({
     .map((id) => data.players.find((p) => p.id === id)!)
     .filter(Boolean);
   const par = tee.holes.reduce((s, h) => s + h.par, 0);
-  const rated = tee.verified && tee.rating !== null && tee.slope !== null;
+  const selectedTee = (p: Player) =>
+    course.tees.find((t) => t.id === (playerTees[p.id] || tee.id)) || tee;
+  const mixedTees = new Set(ps.map((p) => selectedTee(p).id)).size > 1;
+  const referenceTee =
+    teamMode === "scramble"
+      ? tee
+      : [...ps.map(selectedTee)].sort((a, b) => teePar(a) - teePar(b))[0] ||
+        tee;
+  const scrambleTeeMismatch =
+    teamMode === "scramble" && ps.some((p) => selectedTee(p).id !== tee.id);
+  const rated =
+    ps.length > 0 &&
+    ps.every((p) => {
+      const t = selectedTee(p);
+      return t.verified && t.rating !== null && t.slope !== null;
+    }) &&
+    !scrambleTeeMismatch;
+
   const team = (p: Player) =>
     teams[p.id] || ["A", "B"][ps.findIndex((x) => x.id === p.id) % 2];
   let invalid =
@@ -921,24 +990,31 @@ function Setup({
                   )
                 ? "Enter an agreed playing handicap for every player (−10 to 54)."
                 : method === "rated" && !rated
-                  ? "Verify the course ratings in Settings first."
+                  ? scrambleTeeMismatch
+                    ? "Use scratch or group-agreed handicaps for a scramble with different driving and scoring tees."
+                    : "Verify every selected tee’s ratings in Settings first."
                   : game !== "Classic" && !agree
                     ? "Agree the displayed prototype rules to continue."
                     : "";
   function launch() {
     if (invalid) return;
-    let entrants = ps.map((p) => ({
-      ...p,
-      ph:
-        method === "scratch"
-          ? 0
-          : method === "manual"
-            ? Number(manual[p.id])
-            : playingHandicap(
-                courseHandicap(p.hi, tee.rating!, tee.slope!, par),
-                format === "Matchplay" ? 100 : allowance,
-              ),
-    }));
+    let entrants: Entrant[] = ps.map((p) => {
+      const t = selectedTee(p);
+      const handicap =
+        method === "rated"
+          ? handicapForTee(
+              p.hi,
+              t,
+              format,
+              allowance,
+              teamMode === "scramble" ? teePar(t) : teePar(referenceTee),
+            )
+          : {
+              ph: method === "scratch" ? 0 : Number(manual[p.id]),
+              parAdjustment: 0,
+            };
+      return { ...p, tee: structuredClone(t), ...handicap };
+    });
     const assignments = Object.fromEntries(ps.map((p) => [p.id, team(p)]));
     if (teamMode === "scramble") {
       const groups = scrambleSize === "one" ? ["A"] : ["A", "B"];
@@ -949,7 +1025,12 @@ function Setup({
             : entrants.filter((p) => assignments[p.id] === g);
         const hs = members.map((p) =>
           method === "rated"
-            ? courseHandicap(p.hi, tee.rating!, tee.slope!, par)
+            ? courseHandicap(
+                p.hi,
+                p.tee!.rating!,
+                p.tee!.slope!,
+                teePar(p.tee!),
+              )
             : p.ph,
         );
         return {
@@ -958,6 +1039,8 @@ function Setup({
           hi: 0,
           ph: scrambleHandicap(hs),
           members: members.map((p) => p.name),
+          tee: structuredClone(tee),
+          teamPlayers: members,
         };
       });
     }
@@ -969,7 +1052,7 @@ function Setup({
       format,
       teamMode,
       course: course.name,
-      tee: structuredClone(tee),
+      tee: structuredClone(referenceTee),
       players: entrants,
       teams: assignments,
       scores: Object.fromEntries(
@@ -981,8 +1064,9 @@ function Setup({
           ? "Scratch game: zero shots for everyone. No handicap inferred from Handicap Index."
           : method === "manual"
             ? "House game: playing handicaps explicitly agreed by the group, not calculated or verified WHS values."
-            : `WHS calculation: HI × slope / 113 + (course rating − par); ${format === "Matchplay" ? 100 : allowance}% applied before rounding. Matchplay uses difference from lowest playing handicap.`,
-      allowance: method === "rated" ? allowance : 100,
+            : `WHS calculation: HI × slope / 113 + (course rating − par); ${format === "Matchplay" ? 100 : allowance}% applied before rounding. Strokeplay and matchplay include any mixed-tee total-par adjustment. Matchplay uses difference from lowest playing handicap. Each player uses their own tee’s stroke indexes.`,
+      allowance:
+        method === "rated" ? (format === "Matchplay" ? 100 : allowance) : 100,
       clubs: {},
       wayne: {},
       awards: [],
@@ -1002,7 +1086,7 @@ function Setup({
         <div className="panel">
           <h2>You have a round on the go</h2>
           <p>
-            Resume it, or abandon it from its round rules before starting a new
+            Resume it, or choose Exit and delete round before starting a new
             one.
           </p>
           <button className="primary" onClick={resume}>
@@ -1025,7 +1109,7 @@ function Setup({
                       setGame(g);
                       setAgree(false);
                       setTeamMode("individual");
-                      setAllowance(100);
+                      setAllowance(95);
                       if (g === "Wayneball") setFormat("Stableford");
                     }}
                   >
@@ -1059,7 +1143,7 @@ function Setup({
                   onChange={(e) => {
                     setFormat(e.target.value as Format);
                     setTeamMode("individual");
-                    setAllowance(100);
+                    setAllowance(95);
                   }}
                 >
                   {["Stableford", "Strokeplay", "Matchplay"].map((f) => (
@@ -1082,7 +1166,10 @@ function Setup({
                     onChange={(e) => {
                       setTeamMode(e.target.value as TeamMode);
                       if (e.target.value === "best-ball") setAllowance(85);
-                      else setAllowance(100);
+                      else
+                        setAllowance(
+                          e.target.value === "individual" ? 95 : 100,
+                        );
                     }}
                   >
                     <option value="individual">Individuals</option>
@@ -1146,6 +1233,7 @@ function Setup({
                       data.courses.find((c) => c.id === e.target.value)!.tees[0]
                         .id,
                     );
+                    setPlayerTees({});
                     setMethod("scratch");
                   }}
                 >
@@ -1157,12 +1245,18 @@ function Setup({
                 </select>
               </label>
               <label>
-                Tees
+                {teamMode === "scramble"
+                  ? "Shared scoring tees"
+                  : "Default tees"}
                 <select
                   value={tee.id}
+                  aria-label={
+                    teamMode === "scramble"
+                      ? "Shared scoring tees"
+                      : "Default tees"
+                  }
                   onChange={(e) => {
                     setTee(e.target.value);
-                    setMethod("scratch");
                   }}
                 >
                   {course.tees.map((t) => (
@@ -1172,6 +1266,12 @@ function Setup({
                   ))}
                 </select>
               </label>
+              <p className="field-help">
+                Choose each player’s tees below.{" "}
+                {teamMode === "scramble"
+                  ? "Shared team scores use the scoring tees selected above."
+                  : "The default applies until you choose a player’s tees."}
+              </p>
               <div className="course-stats">
                 <span>
                   <b>18</b> holes
@@ -1221,10 +1321,30 @@ function Setup({
                       <small>HI {p.hi.toFixed(1)}</small>
                     </span>
                   </label>
+                  {selected.includes(p.id) && (
+                    <select
+                      aria-label={`${p.name} tees`}
+                      value={playerTees[p.id] ?? ""}
+                      onChange={(e) => {
+                        setPlayerTees({
+                          ...playerTees,
+                          [p.id]: e.target.value,
+                        });
+                      }}
+                    >
+                      <option value="">Default · {tee.name}</option>
+                      {course.tees.map((t) => (
+                        <option key={t.id} value={t.id}>
+                          {t.name} · {t.category}
+                        </option>
+                      ))}
+                    </select>
+                  )}
                   {teamMode !== "individual" &&
                     selected.includes(p.id) &&
                     !(teamMode === "scramble" && scrambleSize === "one") && (
                       <select
+                        className="team-select"
                         aria-label={`${p.name} team`}
                         value={team(p)}
                         onChange={(e) =>
@@ -1276,11 +1396,15 @@ function Setup({
               <Step n="04" title="Keep it fair" />
               {!rated && (
                 <div className="warning">
-                  <strong>Corrected layout ratings need verification</strong>
+                  <strong>
+                    {scrambleTeeMismatch
+                      ? "Mixed-tee scramble is a house game"
+                      : "Selected tee ratings need verification"}
+                  </strong>
                   <p>
-                    Hennerton’s published Yellow rating is 62.3 / 104 for par
-                    65. We cannot verify those ratings for the corrected par-66
-                    layout. No calculated handicap is presented.
+                    {scrambleTeeMismatch
+                      ? "Each player’s tee is saved, and shared team scores use the selected scoring tees. Use scratch or group-agreed handicaps for this combination."
+                      : "Every selected player’s tee needs verified ratings before handicaps can be calculated. Choose scratch or group-agreed handicaps, or update the tee ratings in Settings."}
                   </p>
                 </div>
               )}
@@ -1296,11 +1420,10 @@ function Setup({
                   <option value="manual">
                     Group-agreed handicaps · house game
                   </option>
-                  {rated && (
-                    <option value="rated">
-                      Calculate from verified course ratings
-                    </option>
-                  )}
+                  <option value="rated" disabled={!rated}>
+                    Calculate from verified course ratings
+                    {!rated ? " · unavailable" : ""}
+                  </option>
                 </select>
               </label>
               {method === "rated" &&
@@ -1312,18 +1435,21 @@ function Setup({
                       value={allowance}
                       onChange={(e) => setAllowance(Number(e.target.value))}
                     >
-                      {(teamMode === "best-ball" ? [85] : [100, 95]).map(
-                        (a) => (
-                          <option key={a} value={a}>
-                            {a}%
-                            {a === 100
-                              ? " · small-group choice"
-                              : a === 95
-                                ? " · standard singles competition"
-                                : " · four-ball"}
-                          </option>
-                        ),
-                      )}
+                      {(teamMode === "best-ball"
+                        ? [85]
+                        : teamMode === "combined"
+                          ? [100]
+                          : [95]
+                      ).map((a) => (
+                        <option key={a} value={a}>
+                          {a}%
+                          {a === 100
+                            ? " · combined team scores"
+                            : a === 95
+                              ? " · standard singles competition"
+                              : " · four-ball"}
+                        </option>
+                      ))}
                     </select>
                   </label>
                 )}
@@ -1356,9 +1482,12 @@ function Setup({
                 <p>
                   Course handicap = HI × slope / 113 + course rating − par. The
                   format allowance is applied before rounding. Singles matchplay
-                  uses 100% and the difference from the lowest handicap. A 100%
-                  allowance is offered for small-group singles; 95% is the
-                  standard competition allowance. Four-ball best ball uses 85%.
+                  uses 100% and the difference from the lowest handicap.
+                  GB&amp;I singles strokeplay and Stableford use 95%; four-ball
+                  best ball uses 85%. Calculations use each player’s chosen
+                  tees. Strokeplay and matchplay include any difference in total
+                  par after applying the allowance. Agreed manual handicaps
+                  should already include any mixed-tee adjustment.
                 </p>
                 <a
                   href="https://www.randa.org/en/roh/appendices/appendix-c"
@@ -1371,7 +1500,10 @@ function Setup({
             </section>
             <div className="start-summary">
               <p>
-                {ps.length} players · {format} · {tee.name} tees
+                {ps.length} players · {format} ·{" "}
+                {mixedTees
+                  ? "Mixed tees"
+                  : `${ps[0] ? selectedTee(ps[0]).name : tee.name} tees`}
               </p>
               <button className="primary" disabled={!!invalid} onClick={launch}>
                 Off to the first tee <ArrowUpRight size={20} />
@@ -1446,10 +1578,19 @@ function Play({
               </h1>
             </div>
             <div className="hole-details">
-              <b>Par {hole.par}</b>
-              <span>
-                SI {hole.si} · {hole.yards} yds
-              </span>
+              {teeSummary(r) === "Mixed tees" ? (
+                <>
+                  <b>Mixed tees</b>
+                  <span>Par & yards by player below</span>
+                </>
+              ) : (
+                <>
+                  <b>Par {hole.par}</b>
+                  <span>
+                    SI {hole.si} · {hole.yards} yds
+                  </span>
+                </>
+              )}
             </div>
           </div>
           <div className="progress-track">
@@ -1513,6 +1654,8 @@ function Play({
               <span>GROSS STROKES</span>
             </div>
             {r.players.map((p, i) => {
+              const tee = playerTee(r, p),
+                hole = tee.holes[h];
               const s = r.scores[p.id][h],
                 shots = received(r, p, h),
                 pts = points(s, hole.par, shots),
@@ -1527,6 +1670,10 @@ function Play({
                         {p.members
                           ? p.members.join(" + ")
                           : `HI ${p.hi.toFixed(1)} · ${r.handicapNote.startsWith("House") ? "agreed " : ""}PH ${p.ph}`}
+                      </small>
+                      <small className="tee-meta">
+                        {tee.name} · Par {hole.par} · SI {hole.si} ·{" "}
+                        {hole.yards} yds
                       </small>
                     </div>
                     <span className="shots-badge">
@@ -1756,7 +1903,9 @@ function Play({
                 />
                 <div>
                   <strong>{p.name}</strong>
-                  <small>{p.played} holes entered</small>
+                  <small>
+                    {p.played} holes entered · {playerTee(r, p).name}
+                  </small>
                 </div>
                 <b>
                   {r.format === "Strokeplay"
@@ -2003,7 +2152,7 @@ function Standings({ round: r, back }: { round: Round; back: () => void }) {
             <div>
               <strong>{p.name}</strong>
               <small>
-                {p.played} holes ·{" "}
+                {p.played} holes · {playerTee(r, p).name} ·{" "}
                 {r.handicapNote.startsWith("Scratch")
                   ? "Scratch"
                   : `PH ${p.ph}`}
@@ -2013,7 +2162,11 @@ function Standings({ round: r, back }: { round: Round; back: () => void }) {
                   {r.scores[p.id].reduce<number>(
                     (s, v, h) =>
                       s +
-                      (points(v, r.tee.holes[h].par, received(r, p, h)) || 0),
+                      (points(
+                        v,
+                        playerTee(r, p).holes[h].par,
+                        received(r, p, h),
+                      ) || 0),
                     0,
                   )}{" "}
                   normal Stableford pts
@@ -2063,6 +2216,7 @@ function Scorecard({
   round: Round;
   edit: (h: number) => void;
 }) {
+  const mixed = teeSummary(r) === "Mixed tees";
   return (
     <div className="panel scorecard-panel">
       <div className="section-heading">
@@ -2071,7 +2225,7 @@ function Scorecard({
           <h2>Your scorecard</h2>
         </div>
         <span className="pill">
-          Par {r.tee.holes.reduce((s, h) => s + h.par, 0)}
+          {mixed ? "Mixed tees" : `Par ${teePar(r.tee)}`}
         </span>
       </div>
       <p className="field-help">
@@ -2083,9 +2237,12 @@ function Scorecard({
           <thead>
             <tr>
               <th>Hole</th>
-              <th>Par / SI</th>
+              {!mixed && <th>Par / SI</th>}
               {r.players.map((p) => (
-                <th key={p.id}>{p.name}</th>
+                <th key={p.id}>
+                  {p.name}
+                  <small>{playerTee(r, p).name}</small>
+                </th>
               ))}
             </tr>
           </thead>
@@ -2098,12 +2255,15 @@ function Scorecard({
                       {h + 1}
                     </button>
                   </td>
-                  <td>
-                    {hole.par}
-                    <small>SI {hole.si}</small>
-                  </td>
+                  {!mixed && (
+                    <td>
+                      {hole.par}
+                      <small>SI {hole.si}</small>
+                    </td>
+                  )}
                   {r.players.map((p) => {
-                    const s = r.scores[p.id][h];
+                    const s = r.scores[p.id][h],
+                      playerHole = playerTee(r, p).holes[h];
                     return (
                       <td
                         className={s === null ? "blank-score" : ""}
@@ -2120,9 +2280,17 @@ function Scorecard({
                         </strong>
                         <small>
                           {r.format === "Stableford"
-                            ? `${points(s, hole.par, received(r, p, h)) ?? "—"} pts`
+                            ? `${points(s, playerHole.par, received(r, p, h)) ?? "—"} pts`
                             : `${received(r, p, h)} shots`}
                         </small>
+                        {mixed && (
+                          <>
+                            <small>
+                              Par {playerHole.par} · SI {playerHole.si}
+                            </small>
+                            <small>{playerHole.yards} yds</small>
+                          </>
+                        )}
                       </td>
                     );
                   })}
@@ -2130,11 +2298,13 @@ function Scorecard({
                 {(h === 8 || h === 17) && (
                   <tr className="subtotal">
                     <td>{h === 8 ? "OUT" : "IN"}</td>
-                    <td>
-                      {r.tee.holes
-                        .slice(h === 8 ? 0 : 9, h + 1)
-                        .reduce((s, x) => s + x.par, 0)}
-                    </td>
+                    {!mixed && (
+                      <td>
+                        {r.tee.holes
+                          .slice(h === 8 ? 0 : 9, h + 1)
+                          .reduce((s, x) => s + x.par, 0)}
+                      </td>
+                    )}
                     {r.players.map((p) => {
                       const slice = r.scores[p.id].slice(
                         h === 8 ? 0 : 9,
@@ -2148,6 +2318,12 @@ function Scorecard({
                                 0,
                               )
                             : "—"}
+                          <small>
+                            Par{" "}
+                            {playerTee(r, p)
+                              .holes.slice(h === 8 ? 0 : 9, h + 1)
+                              .reduce((sum, x) => sum + x.par, 0)}
+                          </small>
                         </td>
                       );
                     })}
@@ -2186,7 +2362,7 @@ function RoundList({
               · {r.format} · {r.game}
             </small>
             <small>
-              {r.players.map((p) => p.name).join(", ")} · {r.tee.name} tees
+              {r.players.map((p) => p.name).join(", ")} · {teeSummary(r)}
               {r.handicapNote.startsWith("House") ? " · agreed handicaps" : ""}
             </small>
           </span>
@@ -2228,7 +2404,7 @@ function SettingsPage({
           )
         ) {
           loaded.error = "";
-          save(parsed);
+          save(applyCourseUpdates(parsed));
           notify("Backup restored. Your rounds are ready.");
         }
       } else {
@@ -2466,8 +2642,9 @@ function SettingsPage({
             <p>
               Hennerton hole data was checked against the club scorecard on 27
               November 2026. Hole 18 is corrected to par 5 on White and Yellow
-              per Anthony. Published Yellow ratings describe par 65;
-              corrected-layout ratings remain unverified.
+              per Anthony. Anthony confirmed Yellow 62.3/104, White 63.2/106 and
+              Red 64.1/109 on 27 November 2026. Red uses the women’s rating
+              category.
             </p>
             <p>
               <a

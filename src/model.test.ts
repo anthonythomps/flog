@@ -20,6 +20,9 @@ import {
   holeReady,
   STORAGE_KEY,
   type Round,
+  playerTee,
+  handicapForTee,
+  applyCourseUpdates,
 } from "./model";
 function round(): Round {
   const ps = seed.players.map((p, i) => ({ ...p, ph: [10, 4, 20][i] }));
@@ -45,7 +48,7 @@ function round(): Round {
     rulesVersion: 1,
   };
 }
-test("Hennerton is par 66 on both tees, hole 18 is par 5 and all indexes unique", () => {
+test("Hennerton has confirmed Yellow, White and Red ratings, par 66 and unique stroke indexes", () => {
   for (const tee of seed.courses[0].tees) {
     assert.equal(
       tee.holes.reduce((s, h) => s + h.par, 0),
@@ -53,8 +56,16 @@ test("Hennerton is par 66 on both tees, hole 18 is par 5 and all indexes unique"
     );
     assert.equal(tee.holes[17].par, 5);
     assert.equal(new Set(tee.holes.map((h) => h.si)).size, 18);
-    assert.equal(tee.verified, false);
-    assert.equal(tee.rating, null);
+    assert.equal(tee.verified, true);
+    assert.deepEqual(
+      [tee.rating, tee.slope],
+      (
+        { yellow: [62.3, 104], white: [63.2, 106], red: [64.1, 109] } as Record<
+          string,
+          number[]
+        >
+      )[tee.id],
+    );
   }
 });
 test("WHS course and playing handicaps use slope, CR minus par, allowance before rounding", () => {
@@ -195,4 +206,77 @@ test("scramble applies weights in handicap order before final rounding", () => {
   assert.equal(scrambleHandicap([40, 10, 30, 20]), 15);
   assert.equal(scrambleHandicap([9.8, 19.9]), 6);
   assert.throws(() => scrambleHandicap([1, 2, 3]));
+});
+
+test("each player gets their selected tee's rating, allowance, par and stroke index", () => {
+  const r = round();
+  r.players[0].tee = structuredClone(seed.courses[0].tees[1]);
+  r.players[0].tee.holes[0].par = 5;
+  r.players[0].tee.holes[0].si = 18;
+  r.players[1].tee = structuredClone(seed.courses[0].tees[0]);
+  r.scores.anthony[0] = 5;
+  r.scores.nick[0] = 5;
+  assert.equal(received(r, r.players[0], 0), 0);
+  assert.equal(holeValue(r, r.players[0], 0), 2);
+  assert.equal(holeValue(r, r.players[1], 0), 1);
+  assert.deepEqual(
+    handicapForTee(14.9, seed.courses[0].tees[0], "Stableford", 95),
+    { ph: 10, parAdjustment: 0 },
+  );
+  assert.deepEqual(
+    handicapForTee(8.3, seed.courses[0].tees[1], "Stableford", 95),
+    { ph: 5, parAdjustment: 0 },
+  );
+  assert.deepEqual(
+    handicapForTee(18.8, seed.courses[0].tees[2], "Stableford", 95),
+    { ph: 15, parAdjustment: 0 },
+  );
+  const higherPar = structuredClone(seed.courses[0].tees[0]);
+  higherPar.holes[0].par = 5;
+  assert.deepEqual(handicapForTee(14.9, higherPar, "Strokeplay", 95, 66), {
+    ph: 10,
+    parAdjustment: 1,
+  });
+  assert.deepEqual(handicapForTee(14.9, higherPar, "Matchplay", 95, 66), {
+    ph: 10,
+    parAdjustment: 1,
+  });
+  assert.equal(playerTee(r, r.players[2]), r.tee);
+});
+test("existing course data receives confirmed ratings and Red tees once without rewriting rounds", () => {
+  const old = structuredClone(seed);
+  delete old.appliedUpdates;
+  old.courses[0].tees = old.courses[0].tees
+    .slice(0, 2)
+    .map((t) => ({ ...t, rating: null, slope: null, verified: false }));
+  const r = round();
+  r.tee = structuredClone(old.courses[0].tees[0]);
+  old.rounds = [r];
+  const original = JSON.stringify(r);
+  const upgraded = loadStore({ getItem: () => JSON.stringify(old) });
+  assert.equal(upgraded.error, "");
+  assert.equal(upgraded.data.courses[0].tees.length, 3);
+  assert.equal(upgraded.data.courses[0].tees[0].rating, 62.3);
+  assert.equal(upgraded.data.courses[0].tees[1].slope, 106);
+  assert.equal(upgraded.data.courses[0].tees[2].category, "Women");
+  assert.equal(JSON.stringify(upgraded.data.rounds[0]), original);
+  upgraded.data.courses[0].tees[0].rating = 63;
+  assert.equal(applyCourseUpdates(upgraded.data).courses[0].tees[0].rating, 63);
+  assert.equal(validateStore(upgraded.data), true);
+});
+test("mixed-tee snapshots, including team participants, survive refresh and reject malformed tees", () => {
+  const data = structuredClone(seed),
+    r = round();
+  r.players.forEach(
+    (p, i) => (p.tee = structuredClone(seed.courses[0].tees[i])),
+  );
+  data.rounds = [r];
+  assert.deepEqual(
+    loadStore({
+      getItem: () => JSON.stringify(data),
+    }).data.rounds[0].players.map((p) => p.tee?.id),
+    ["yellow", "white", "red"],
+  );
+  r.players[0].tee!.holes.pop();
+  assert.equal(validateStore(data), false);
 });

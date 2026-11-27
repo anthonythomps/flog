@@ -37,11 +37,15 @@ The interface labels Battle Golf as a house-rule demo. Each of the seven prizes 
 
 Hole rows were checked on 27 November 2026 against the [club scorecard](https://www.hennertongolfclub.co.uk/course/scorecard/). Anthony's correction makes hole 18 par 5 on Yellow and White, total par 66. The app sums row yardages instead of copying potentially inconsistent published totals.
 
-The [club handicap tables](https://www.hennertongolfclub.co.uk/course/course-handicap-tables/) link to a [Yellow table](https://www.hennertongolfclub.co.uk/files/671/_downloads/New_handicaps_-_Yellow_Tees.pdf) specifying Men's Yellow, par 65, course rating 62.3, slope 104, effective 4 April 2024. Applicability to the corrected par-66 layout is unverified; the White table could not be fetched during verification. Neither tee is seeded with a verified rating, and no Handicap Index is simply rounded into an allowance.
+Anthony confirmed the corrected-layout ratings on 27 November 2026: **Yellow (Men) 62.3 / 104**, **White (Men) 63.2 / 106**, and **Red (Women) 64.1 / 109**. All are marked verified in course settings. The Red rating category is explicit; a different category needs its own verified rating. Existing browsers receive these course updates once, including the Red scorecard, without modifying saved round snapshots or overriding later course edits. Published source tables remain available from the [club](https://www.hennertongolfclub.co.uk/course/course-handicap-tables/).
 
-For Hennerton, choose scratch (zero shots) or enter explicitly group-agreed playing handicaps. These house games remain distinct from comparable player records. A course editor can enter ratings, category and source, then explicitly verify that they apply to the exact layout. Only then does calculated-handicap setup become available.
+Choose tees beside each player during setup. Each entrant snapshots their tee, rating category, par, stroke indexes and yardages; handicap calculations, shots and Stableford points use that snapshot. The default tee selector is a convenience for players without an override. Older rounds without individual tee snapshots continue to use their original shared tee.
 
-The engine uses `HI × slope / 113 + (course rating − par)`, applying the format allowance before rounding. Small-group singles offer 100% or the usual 95% competition allowance; best ball uses 85%. Singles matchplay uses 100% and strokes relative to the lowest playing handicap. Scramble uses weighted unrounded course handicaps: 35%/15% for two players; 25%/20%/15%/10% for four, in ascending handicap order. When manually entering scramble handicaps, enter group-agreed **course handicaps** before team weights. See [R&A Appendix C](https://www.randa.org/en/roh/appendices/appendix-c), [England Golf guidance](https://static.whsplatform.englandgolf.org/clubs/1000-1/uploads/downloads/whs/2024-update/handicapping-guidance-2024-update-version-26.pdf) and the [USGA allowance table](https://www.usga.org/content/dam/usga/pdf/Handicap-Allowances-detailed.pdf).
+The engine uses `HI × slope / 113 + (course rating − par)`, applying the format allowance before rounding. GB&I singles strokeplay and Stableford use **95%**, including small fields; four-ball best ball uses **85%**. Singles matchplay uses **100%** and strokes relative to the lowest playing handicap. For calculated strokeplay and matchplay, differences in total tee par are added after the allowance; Stableford needs no additional par adjustment. Manual playing handicaps are final group-agreed values and must already include any mixed-tee adjustment. Strokeplay standings compare net scores to one reference par across the group.
+
+Scramble uses weighted unrounded course handicaps: 35%/15% for two players; 25%/20%/15%/10% for four, in ascending handicap order. When manually entering scramble handicaps, enter group-agreed **course handicaps** before team weights. Individual driving tees are saved with team participants; shared team scores use the explicitly chosen scoring tees. Scrambles with different driving and scoring tees are labelled house games and require scratch or group-agreed handicaps.
+
+See [England Golf GB&I guidance](https://static.whsplatform.englandgolf.org/clubs/1000-1/uploads/downloads/whs/2024-update/handicapping-guidance-2024-update-version-26.pdf) and [R&A Appendix C](https://www.randa.org/en/roh/appendices/appendix-c).
 
 This app does not register or submit handicap rounds. Course, player and rule snapshots prevent Settings edits from changing past results.
 
@@ -58,6 +62,7 @@ npm test
 npm run build
 npm run test:browser
 npm run test:journeys
+npm run test:tees
 node tests/offline.mjs
 ```
 

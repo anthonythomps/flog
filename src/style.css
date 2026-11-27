@@ -2622,3 +2622,54 @@ td small {
 .exit-round-dialog .delete-round-button:hover {
   background: #efdbcd;
 }
+
+.setup-player {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 132px;
+  gap: 10px;
+  padding: 13px 0;
+}
+.setup-player > select {
+  width: 132px;
+  min-height: 44px;
+  font-size: 12px;
+}
+.setup-player .team-select {
+  grid-column: 2;
+}
+.player-name .tee-meta {
+  color: #697b5e;
+  margin-top: 3px;
+  font-size: 10px;
+  line-height: 1.5;
+}
+.snapshot-player {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  margin-top: 12px;
+}
+.scorecard-panel th small {
+  display: block;
+  font-size: 10px;
+  margin-top: 3px;
+}
+@media (max-width: 360px) {
+  .setup-player {
+    grid-template-columns: minmax(0, 1fr) 119px;
+    gap: 6px;
+  }
+  .setup-player > select {
+    width: 119px;
+    padding-left: 8px;
+  }
+  .player-check {
+    gap: 7px;
+  }
+  .player-check .avatar {
+    width: 32px;
+    height: 32px;
+  }
+  .player-check strong {
+    font-size: 12px;
+  }
+}

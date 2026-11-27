@@ -15,6 +15,7 @@ const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
 await page.goto("http://localhost:5173", { waitUntil: "networkidle" });
 await page.getByRole("button", { name: "Start a round", exact: true }).click();
+await page.getByLabel("Handicap basis").selectOption("scratch");
 await page.getByRole("button", { name: "Off to the first tee" }).click();
 for (let h = 0; h < 18; h++) {
   for (const name of ["Anthony", "Nick", "Rich"])

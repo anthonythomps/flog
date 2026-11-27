@@ -29,6 +29,9 @@ export interface Course {
 export type Score = number | "pickup" | "conceded" | null;
 export interface Entrant extends Player {
   ph: number;
+  tee?: Tee;
+  parAdjustment?: number;
+  teamPlayers?: Entrant[];
   members?: string[];
 }
 export interface Award {
@@ -64,6 +67,7 @@ export interface Round {
 }
 export interface Store {
   version: 1;
+  appliedUpdates?: string[];
   players: Player[];
   courses: Course[];
   rounds: Round[];
@@ -79,8 +83,32 @@ const yellow = [
   325, 213, 161, 102, 110, 242, 109, 256, 116, 224, 165, 392, 246, 175, 450,
   175, 306, 433,
 ];
+const red = [
+  317, 207, 150, 99, 94, 211, 94, 245, 115, 220, 153, 386, 242, 169, 442, 152,
+  280, 430,
+];
+const ratingUpdate = "hennerton-tee-ratings-2026-11-27";
+const confirmedRatings: Record<
+  string,
+  { rating: number; slope: number; category: string }
+> = {
+  yellow: { rating: 62.3, slope: 104, category: "Men" },
+  white: { rating: 63.2, slope: 106, category: "Men" },
+  red: { rating: 64.1, slope: 109, category: "Women" },
+};
+function confirmedTee(tee: Tee): Tee {
+  const ratings = confirmedRatings[tee.id];
+  if (!ratings) return tee;
+  return {
+    ...tee,
+    ...ratings,
+    verified: true,
+    source: `CR ${ratings.rating} / slope ${ratings.slope}, ${ratings.category} category, confirmed by Anthony on 27 November 2026 for Hennerton ${tee.name} (par 66). Hole data from the club scorecard; Yellow and White hole 18 corrected to par 5.`,
+  };
+}
 export const seed: Store = {
   version: 1,
+  appliedUpdates: [ratingUpdate],
   players: [
     { id: "anthony", name: "Anthony", hi: 14.9 },
     { id: "nick", name: "Nick", hi: 8.3 },
@@ -93,21 +121,23 @@ export const seed: Store = {
       tees: [
         ["yellow", "Yellow", yellow],
         ["white", "White", white],
-      ].map(([id, name, ys]) => ({
-        id: id as string,
-        name: name as string,
-        category: "Men",
-        holes: (ys as number[]).map((yards, i) => ({
-          par: pars[i],
-          si: sis[i],
-          yards,
-        })),
-        rating: null,
-        slope: null,
-        verified: false,
-        source:
-          "Club scorecard; hole 18 corrected to par 5 by Anthony. Published Yellow table: CR 62.3 / slope 104, par 65 (4 April 2024). Ratings for corrected par-66 layout not verified.",
-      })),
+        ["red", "Red", red],
+      ].map(([id, name, ys]) =>
+        confirmedTee({
+          id: id as string,
+          name: name as string,
+          category: "Men",
+          holes: (ys as number[]).map((yards, i) => ({
+            par: pars[i],
+            si: sis[i],
+            yards,
+          })),
+          rating: null,
+          slope: null,
+          verified: false,
+          source: "Club scorecard",
+        }),
+      ),
     },
   ],
   rounds: [],
@@ -159,12 +189,47 @@ export function points(score: Score, par: number, received: number) {
 export function received(r: Round, p: Entrant, h: number) {
   const base =
     r.format === "Matchplay" ? Math.min(...r.players.map((x) => x.ph)) : 0;
-  return shots(p.ph - base, r.tee.holes[h].si);
+  return shots(p.ph - base, playerTee(r, p).holes[h].si);
+}
+export const teePar = (tee: Tee) =>
+  tee.holes.reduce((sum, h) => sum + h.par, 0);
+export const playerTee = (r: Round, p: Entrant): Tee => p.tee ?? r.tee;
+export function handicapForTee(
+  hi: number,
+  tee: Tee,
+  format: Format,
+  allowance: number,
+  referencePar = teePar(tee),
+) {
+  if (!tee.verified || tee.rating === null || tee.slope === null)
+    throw Error("Verified tee ratings are required");
+  const parAdjustment =
+    format === "Stableford" ? 0 : teePar(tee) - referencePar;
+  return {
+    ph:
+      playingHandicap(
+        courseHandicap(hi, tee.rating, tee.slope, teePar(tee)),
+        format === "Matchplay" ? 100 : allowance,
+      ) + parAdjustment,
+    parAdjustment,
+  };
+}
+export function teeSummary(r: Round) {
+  const names = [
+    ...new Set(
+      r.players.map(
+        (p) => `${playerTee(r, p).name} · ${playerTee(r, p).category}`,
+      ),
+    ),
+  ];
+  return names.length > 1
+    ? "Mixed tees"
+    : `${playerTee(r, r.players[0]).name} tees`;
 }
 export function holeValue(r: Round, p: Entrant, h: number): number | null {
   const s = r.scores[p.id][h];
   if (r.format === "Stableford")
-    return points(s, r.tee.holes[h].par, received(r, p, h));
+    return points(s, playerTee(r, p).holes[h].par, received(r, p, h));
   return typeof s === "number"
     ? s - received(r, p, h)
     : s === "conceded"
@@ -191,7 +256,11 @@ export function waynePoints(r: Round, p: Entrant, h: number) {
   const leader = r.players[h % 3];
   const choice = r.wayne[h];
   const pts = (x: Entrant) =>
-    points(r.scores[x.id][h], r.tee.holes[h].par, received(r, x, h)) || 0;
+    points(
+      r.scores[x.id][h],
+      playerTee(r, x).holes[h].par,
+      received(r, x, h),
+    ) || 0;
   if (choice === "solo")
     return p.id === leader.id
       ? pts(p) * 2
@@ -377,6 +446,9 @@ export function validateStore(v: unknown): v is Store {
       a.hole < 18;
     return (
       d.version === 1 &&
+      (d.appliedUpdates === undefined ||
+        (Array.isArray(d.appliedUpdates) &&
+          d.appliedUpdates.every((x) => typeof x === "string"))) &&
       Array.isArray(d.players) &&
       d.players.every(player) &&
       new Set(d.players.map((p) => p.id)).size === d.players.length &&
@@ -414,7 +486,22 @@ export function validateStore(v: unknown): v is Store {
           r.players.length > 0 &&
           r.players.every(
             (p) =>
-              player(p) && Number.isInteger(p.ph) && p.ph >= -20 && p.ph <= 200,
+              player(p) &&
+              Number.isInteger(p.ph) &&
+              p.ph >= -20 &&
+              p.ph <= 200 &&
+              (p.tee === undefined || validTee(p.tee)) &&
+              (p.parAdjustment === undefined ||
+                (Number.isInteger(p.parAdjustment) && p.parAdjustment >= 0)) &&
+              (p.teamPlayers === undefined ||
+                (Array.isArray(p.teamPlayers) &&
+                  p.teamPlayers.every(
+                    (member) =>
+                      player(member) &&
+                      member.tee !== undefined &&
+                      validTee(member.tee) &&
+                      Number.isInteger(member.ph),
+                  ))),
           ) &&
           validTee(r.tee) &&
           r.scores &&
@@ -475,6 +562,21 @@ export function validTee(t: Tee) {
       (Number.isInteger(t.slope) && t.slope >= 55 && t.slope <= 155))
   );
 }
+export function applyCourseUpdates(data: Store): Store {
+  if (data.appliedUpdates?.includes(ratingUpdate)) return data;
+  return {
+    ...data,
+    appliedUpdates: [...(data.appliedUpdates ?? []), ratingUpdate],
+    courses: data.courses.map((c) => {
+      if (c.id !== "hennerton") return c;
+      const tees = c.tees.map(confirmedTee);
+      const seeded = seed.courses[0].tees;
+      for (const tee of seeded)
+        if (!tees.some((t) => t.id === tee.id)) tees.push(structuredClone(tee));
+      return { ...c, tees };
+    }),
+  };
+}
 export function loadStore(storage: Pick<Storage, "getItem">): {
   data: Store;
   error: string;
@@ -484,7 +586,7 @@ export function loadStore(storage: Pick<Storage, "getItem">): {
     if (!raw) return { data: structuredClone(seed), error: "" };
     const data = JSON.parse(raw);
     if (!validateStore(data)) throw Error();
-    return { data, error: "" };
+    return { data: applyCourseUpdates(data), error: "" };
   } catch {
     return {
       data: structuredClone(seed),
