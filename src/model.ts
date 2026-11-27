@@ -54,6 +54,10 @@ export interface Award {
   targetPlayer?: string;
   usedOnHole?: number;
   draw?: { pool: PowerUp[]; tierOdds: TierOdds | null };
+  earnedBy?: string;
+  transferredFrom?: string;
+  blockedBy?: string;
+  selectedClub?: string;
 }
 export interface Round {
   id: string;
@@ -348,7 +352,7 @@ export interface PowerUp {
   id: string;
   name: string;
   symbol: string;
-  tier: "Basic" | "Enhanced" | "Legendary";
+  tier: "Common" | "Rare" | "Legendary";
   duration: "One use" | "One hole" | "Rest of round";
   rule: string;
   target?: "opponent" | "tee-shot";
@@ -378,7 +382,7 @@ function isPowerUp(value: unknown): value is PowerUp {
       (k) =>
         typeof p[k as keyof PowerUp] === "string" && !!p[k as "name"].trim(),
     ) &&
-    ["Basic", "Enhanced", "Legendary"].includes(p.tier) &&
+    ["Common", "Rare", "Legendary"].includes(p.tier) &&
     ["One use", "One hole", "Rest of round"].includes(p.duration) &&
     (p.target === undefined || ["opponent", "tee-shot"].includes(p.target)) &&
     (p.image === undefined ||
@@ -389,7 +393,7 @@ function isPowerUp(value: unknown): value is PowerUp {
 export function readPowerUps(data: unknown): PowerUp[] {
   if (!Array.isArray(data) || !data.length || !data.every(isPowerUp))
     throw Error(
-      "Invalid power-ups.json: each entry needs a unique id, name, symbol, tier (Basic/Enhanced/Legendary), duration (One use/One hole/Rest of round), and rule. Optional target: opponent or tee-shot. Optional image: a local power-ups/ SVG, PNG, WebP or JPEG file.",
+      "Invalid power-ups.json: each entry needs a unique id, name, symbol, tier (Common/Rare/Legendary), duration (One use/One hole/Rest of round), and rule. Optional target: opponent or tee-shot. Optional image: a local power-ups/ SVG, PNG, WebP or JPEG file.",
     );
   if (new Set(data.map((p) => p.id)).size !== data.length)
     throw Error("Duplicate power-up id in power-ups.json.");
@@ -407,16 +411,23 @@ export function prizeForAward(
       id: id ?? "archived-prize",
       name: "Archived power-up",
       symbol: "✦",
-      tier: "Basic",
+      tier: "Common",
       duration: "One use",
       rule: "This power-up is no longer in the catalogue.",
     }
   );
 }
+export interface PowerUseOptions {
+  selectedAward?: string;
+  selectedPrize?: string;
+  club?: string;
+  blockAward?: string;
+}
 export function usePowerUp(
   round: Round,
   awardId: string,
   targetPlayer?: string,
+  options: PowerUseOptions = {},
 ): Round {
   const award = round.awards.find((a) => a.id === awardId);
   if (
@@ -439,6 +450,89 @@ export function usePowerUp(
     )
   )
     throw Error("Choose an eligible player.");
+  if (["pick-2", "no-thanks"].includes(prize.id))
+    throw Error("Use this power-up when its option is offered.");
+  const spent = {
+    ...award,
+    used: true,
+    usedOnHole: round.hole,
+    ...(prize.target ? { targetPlayer } : {}),
+  };
+  if (options.blockAward) {
+    const defence = round.awards.find((a) => a.id === options.blockAward);
+    if (
+      !prize.target ||
+      prize.target !== "opponent" ||
+      !defence ||
+      defence.player !== targetPlayer ||
+      prizeForAward(defence).id !== "no-thanks" ||
+      !usableAward(defence)
+    )
+      throw Error("No eligible blocking power-up.");
+    return {
+      ...round,
+      awards: round.awards.map((a) =>
+        a.id === award.id
+          ? { ...spent, blockedBy: defence.id }
+          : a.id === defence.id
+            ? {
+                ...a,
+                used: true,
+                usedOnHole: round.hole,
+                targetPlayer: award.player,
+              }
+            : a,
+      ),
+    };
+  }
+  if (prize.id === "ill-take-that") {
+    const stolen = stealableAwards(round, award).find(
+      (a) => a.id === options.selectedAward && a.player === targetPlayer,
+    );
+    if (!stolen) throw Error("Choose an available power-up to steal.");
+    return {
+      ...round,
+      awards: round.awards.map((a) =>
+        a.id === award.id
+          ? spent
+          : a.id === stolen.id
+            ? {
+                ...a,
+                earnedBy: a.earnedBy ?? a.player,
+                transferredFrom: a.player,
+                player: award.player,
+              }
+            : a,
+      ),
+    };
+  }
+  if (prize.id === "you-decide") {
+    const chosen = eligiblePowerUps(award.player, round.awards).find(
+      (p) => p.id === options.selectedPrize,
+    );
+    if (!chosen) throw Error("Choose an eligible power-up.");
+    const gained: Award = {
+      id: uid(),
+      player: award.player,
+      key: `choice-${award.id}`,
+      hole: round.hole,
+      prize: prizes.findIndex((p) => p.id === chosen.id),
+      prizeId: chosen.id,
+      powerUp: structuredClone(chosen),
+      revealed: true,
+      used: false,
+      expired: false,
+    };
+    return {
+      ...round,
+      awards: [
+        ...round.awards.map((a) => (a.id === award.id ? spent : a)),
+        gained,
+      ],
+    };
+  }
+  if (prize.id === "im-the-caddy" && !clubs.includes(options.club ?? ""))
+    throw Error("Choose a club.");
   return {
     ...round,
     awards: round.awards.map((a) =>
@@ -447,6 +541,9 @@ export function usePowerUp(
             ...a,
             used: true,
             usedOnHole: round.hole,
+            ...(prize.id === "im-the-caddy"
+              ? { selectedClub: options.club }
+              : {}),
             ...(prize.target ? { targetPlayer } : {}),
           }
         : a,
@@ -472,7 +569,9 @@ export function eligiblePowerUps(
   catalogue: readonly PowerUp[] = prizes,
 ): PowerUp[] {
   const owned = new Set(
-    awards.filter((a) => a.player === player).map((a) => prizeForAward(a).id),
+    awards
+      .filter((a) => a.player === player || a.earnedBy === player)
+      .map((a) => prizeForAward(a).id),
   );
   return catalogue.filter(
     (p) => p.duration !== "Rest of round" || !owned.has(p.id),
@@ -514,7 +613,8 @@ export function spinKeys(r: Round, p: Entrant) {
     if (val !== best) keys.push(`loss-${h}`);
   }
   return keys.filter(
-    (key) => !r.awards.some((a) => a.player === p.id && a.key === key),
+    (key) =>
+      !r.awards.some((a) => (a.earnedBy ?? a.player) === p.id && a.key === key),
   );
 }
 export const STORAGE_KEY = "flog.local.v1";
@@ -536,6 +636,9 @@ export function validateStore(v: unknown): v is Store {
       typeof a.id === "string" &&
       typeof a.player === "string" &&
       typeof a.key === "string" &&
+      [a.earnedBy, a.transferredFrom, a.blockedBy, a.selectedClub].every(
+        (v) => v === undefined || typeof v === "string",
+      ) &&
       Number.isInteger(a.prize) &&
       a.prize >= 0 &&
       (a.powerUp !== undefined
@@ -739,7 +842,7 @@ export function loadStore(storage: Pick<Storage, "getItem">): {
   try {
     const raw = storage.getItem(STORAGE_KEY);
     if (!raw) return { data: structuredClone(seed), error: "" };
-    const data = JSON.parse(raw);
+    const data = migrateBattleTiers(JSON.parse(raw));
     if (!validateStore(data)) throw Error();
     return { data: applyCourseUpdates(data), error: "" };
   } catch {
@@ -749,4 +852,73 @@ export function loadStore(storage: Pick<Storage, "getItem">): {
         "Saved data could not be read. It has not been overwritten. Download the recovery file before resetting.",
     };
   }
+}
+
+export function migrateBattleTiers(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(migrateBattleTiers);
+  if (!value || typeof value !== "object") return value;
+  return Object.fromEntries(
+    Object.entries(value).map(([key, item]) => [
+      key === "Basic" ? "Common" : key === "Enhanced" ? "Rare" : key,
+      key === "tier" && item === "Basic"
+        ? "Common"
+        : key === "tier" && item === "Enhanced"
+          ? "Rare"
+          : migrateBattleTiers(item),
+    ]),
+  );
+}
+
+export const usableAward = (a: Award) => a.revealed && !a.used && !a.expired;
+export function stealableAwards(r: Round, thief: Award) {
+  return r.awards.filter(
+    (a) =>
+      a.player !== thief.player &&
+      usableAward(a) &&
+      (prizeForAward(a).duration !== "Rest of round" ||
+        !r.awards.some(
+          (owned) =>
+            (owned.player === thief.player ||
+              owned.earnedBy === thief.player) &&
+            prizeForAward(owned).id === prizeForAward(a).id,
+        )),
+  );
+}
+export function spinForPlayer(
+  r: Round,
+  player: string,
+  key: string,
+  pickTwoId?: string,
+): { round: Round; awards: Award[] } {
+  if (
+    !["active", "paused"].includes(r.status) ||
+    !r.players.some((p) => p.id === player) ||
+    !spinKeys(
+      r,
+      r.players.find((p) => p.id === player)!,
+    ).includes(key) ||
+    (key.startsWith("loss-") && Number(key.slice(5)) >= r.hole)
+  )
+    throw Error("This spin is not available.");
+  let awards = [...r.awards];
+  if (pickTwoId) {
+    const bonus = awards.find(
+      (a) =>
+        a.id === pickTwoId &&
+        a.player === player &&
+        usableAward(a) &&
+        prizeForAward(a).id === "pick-2",
+    );
+    if (!bonus) throw Error("Pick 2 is not available.");
+    awards = awards.map((a) =>
+      a.id === bonus.id ? { ...a, used: true, usedOnHole: r.hole } : a,
+    );
+  }
+  const gained: Award[] = [];
+  for (const drawKey of pickTwoId ? [key, `bonus-${pickTwoId}`] : [key]) {
+    const a = newAward(player, drawKey, r.hole, awards);
+    awards.push(a);
+    gained.push(a);
+  }
+  return { round: { ...r, awards }, awards: gained };
 }

@@ -117,7 +117,7 @@ export function PrizeWheel({
             className="wheel-disc"
             viewBox="0 0 360 360"
             role="img"
-            aria-label={`Prize wheel with ${items.length} illustrated power-ups. ${oddsLabel(shares)}. Segment size matches chance. Basic is sage, Enhanced is blue and Legendary is gold.`}
+            aria-label={`Prize wheel with ${items.length} illustrated power-ups. ${oddsLabel(shares)}. Segment size matches chance. Common is grey, Rare is green and Legendary is gold.`}
           >
             <g
               className="wheel-rotor"
@@ -225,7 +225,7 @@ export function PrizeWheel({
       <div className="wheel-legend" aria-label="Tier odds">
         {tiers.map((t) => (
           <span className={t.toLowerCase()} key={t}>
-            {t === "Basic" ? "●" : t === "Enhanced" ? "✦" : "✹"} {t}{" "}
+            {t === "Common" ? "●" : t === "Rare" ? "✦" : "✹"} {t}{" "}
             <b>{percent(shares[t])}</b>
           </span>
         ))}

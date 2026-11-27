@@ -72,7 +72,7 @@ try {
   );
   const shares = await slices.evaluateAll((nodes) =>
     Object.fromEntries(
-      ["Basic", "Enhanced", "Legendary"].map((t) => [
+      ["Common", "Rare", "Legendary"].map((t) => [
         t,
         nodes
           .filter((n) => n.dataset.tier === t)

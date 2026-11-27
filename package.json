@@ -16,7 +16,8 @@
     "test:battle": "node tests/battle.mjs",
     "test:wheel": "node tests/wheel.mjs",
     "test:odds": "node tests/odds.mjs",
-    "test:tidy": "node tests/tidy.mjs"
+    "test:tidy": "node tests/tidy.mjs",
+    "test:powers": "node tests/powers.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.0",

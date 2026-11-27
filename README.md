@@ -31,7 +31,9 @@ The preview normally uses http://localhost:4173. An iPhone on the same Wi-Fi can
 - Wayneball supports random/manual player order, rotating leaders, constrained solo/partner choices, normal Stableford totals and Wayneball totals. A solo leader doubles their score while the other two share their combined points. With a partner, both partners share their combined points and the lone player doubles their points. Overall ties are shared.
 - Battle Golf has individual underlying scoring, scheduled spins on holes 1/7/13, spins for every beaten player, locked scored holes, durable prize awards, pre-hole spins, tappable player inventories and an original animated prize reveal. Lost-hole spins are collected before the next hole, and starting a hole is saved across refreshes. The standalone Home demo allows repeated demonstration spins.
 
-The interface labels Battle Golf as a house-rule demo. New draws use 65% Basic, 25% Enhanced and 10% Legendary. Prizes within a tier share its chance equally. Once a player wins a round-long prize, it is removed from that player’s pool for the rest of the round; other players can still win it. One-use prizes can repeat. Round-long effects activate on award, one-use effects are marked used manually, and one-hole effects expire when leaving that hole. Gross scores are edited explicitly. “That's Good” is reveal-only pending agreement on timing. Tee Up retains the scoring tee and handicap. Battle teams and multi-player matchplay are not offered. Next hole locks Battle scores and records loss spins in one action, so later score edits cannot invalidate awarded spins. Finishing the round also locks the final scores. Final house rules for timing, restrictions and forward-tee ratings remain open.
+The interface labels Battle Golf as a house-rule demo. New draws use 65% Common, 25% Rare and 10% Legendary. Prizes within a tier share its chance equally. Once a player wins a round-long prize, it is removed from that player’s pool for the rest of the round; other players can still win it. One-use prizes can repeat. Round-long effects activate on award, one-use effects are marked used manually, and one-hole effects expire when leaving that hole. Gross scores are edited explicitly. “That's Good” is reveal-only pending agreement on timing. Tee Up retains the scoring tee and handicap. Battle teams and multi-player matchplay are not offered. Next hole locks Battle scores and records loss spins in one action, so later score edits cannot invalidate awarded spins. Finishing the round also locks the final scores. Final house rules for timing, restrictions and forward-tee ratings remain open.
+
+Pick 2 is offered before a player’s spin; using it consumes the card and saves both draws together. Both prizes are kept and revealed in sequence. I’ll take that transfers an unused or active round-long power without granting another scheduled spin to its former owner. A player with No thanks can block an opponent-targeted power in the use dialog; both one-use cards are spent and the effect is cancelled. You decide grants the selected power immediately, respecting round-long ownership limits. I’m the caddy records the chosen club for the opponent’s next shot. Chuck it is marked used when played on the course. Existing saved rounds and backup imports migrate Basic/Enhanced tiers to Common/Rare while preserving their saved draw odds.
 
 ## Adding Battle Golf power-ups
 
@@ -43,7 +45,7 @@ Edit [`src/data/power-ups.json`](src/data/power-ups.json). Duplicate an entry, a
   "name": "Reverse Mulligan",
   "symbol": "↺",
   "image": "power-ups/reverse-mulligan.svg",
-  "tier": "Enhanced",
+  "tier": "Rare",
   "duration": "One use",
   "rule": "Choose another player and make them replay one shot.",
   "target": "opponent"
@@ -51,7 +53,7 @@ Edit [`src/data/power-ups.json`](src/data/power-ups.json). Duplicate an entry, a
 ```
 
 - `id`: unique lowercase words separated by hyphens. Keep existing IDs unchanged.
-- `tier`: `Basic`, `Enhanced` or `Legendary`.
+- `tier`: `Common`, `Rare` or `Legendary`.
 - `duration`: `One use`, `One hole` or `Rest of round`. Round-long awards activate automatically; other awards can be marked used.
 - `target` is optional: `opponent` prompts for another player; `tee-shot` offers every player's tee-shot position. Omit it for a power-up without a target.
 - `rule`: the on-course instruction, displayed in the reveal and inventory.
@@ -59,13 +61,13 @@ Edit [`src/data/power-ups.json`](src/data/power-ups.json). Duplicate an entry, a
 
 The catalogue includes Reverse Mulligan, Bigger Holes, Pick me! and That's My Ball. Bigger Holes counts a ball finishing within a putter length as holed for the rest of the round. Reverse Mulligan and Pick me! record the chosen other player; That's My Ball records the chosen tee-shot position after everyone has driven.
 
-New entries automatically join the prize pool, rotating wheel, reveal and inventory. Each of the current 11 prizes has its own original SVG illustration. The wheel displays artwork and names on tier-coloured segments: Basic sage, Enhanced blue and Legendary gold, with text labels as well as colour. It rotates for 4.6 seconds, decelerates and lands the pre-saved award beneath the pointer. Skipping or refreshing cannot reroll it; reduced-motion preferences produce a quick reveal. All artwork is bundled for offline use.
+New entries automatically join the prize pool, rotating wheel, reveal and inventory. Each of the current 17 prizes has its own original SVG illustration. The wheel displays artwork and names on tier-coloured segments: Common grey, Rare green and Legendary gold, with text labels as well as colour. It rotates for 4.6 seconds, decelerates and lands the pre-saved award beneath the pointer. Skipping or refreshing cannot reroll it; reduced-motion preferences produce a quick reveal. All artwork is bundled for offline use.
 
 These are physical on-course effects; the scorer still enters the resulting gross strokes. An effect that changes automatic scoring needs corresponding scoring code. Saved awards contain a stable ID and a snapshot of the rule, so reordering or editing the catalogue does not alter them. Older numeric awards are upgraded using a fixed ID mapping. `npm test` catches invalid catalogue fields and duplicate IDs before deployment.
 
 ## Battle Golf odds and wheel sizing
 
-Tier probabilities live in [`src/data/battle-odds.json`](src/data/battle-odds.json): Basic 65%, Enhanced 25%, Legendary 10%. Keep all three percentages positive and totalling 100. The actual draw and wheel segment angles use the same probability calculation, with equal chances among currently eligible prizes within each tier. Each prize appears once; common prizes get larger segments. Rare, narrow segments use radial names and compact artwork, with a full-size preview below the pointer.
+Tier probabilities live in [`src/data/battle-odds.json`](src/data/battle-odds.json): Common 65%, Rare 25%, Legendary 10%. Keep all three percentages positive and totalling 100. The actual draw and wheel segment angles use the same probability calculation, with equal chances among currently eligible prizes within each tier. Each prize appears once; common prizes get larger segments. Rare, narrow segments use radial names and compact artwork, with a full-size preview below the pointer.
 
 Round-long prizes are limited to one of each per player per round. An award removes that prize from that player's future pool immediately, even before its reveal. The remaining prizes in the same tier split the tier’s unchanged share. If a custom catalogue has no eligible prizes left in a tier, its chance is redistributed proportionally across the remaining tiers and the wheel shows those actual percentages. A fully exhausted pool disables further spins. Consumable prizes remain eligible.
 

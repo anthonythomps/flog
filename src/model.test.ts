@@ -43,6 +43,8 @@ import {
   prizeForAward,
   readPowerUps,
   usePowerUp,
+  spinForPlayer,
+  stealableAwards,
   defaultTee,
 } from "./model";
 function round(): Round {
@@ -312,10 +314,10 @@ test("Yellow is the actual initial tee even when a course lists White first", ()
 test("catalogue JSON has all four new prizes with the agreed tiers, durations and targets", () => {
   assert.ok(prizes.length >= 11);
   for (const [id, tier, duration, target] of [
-    ["reverse-mulligan", "Enhanced", "One use", "opponent"],
+    ["reverse-mulligan", "Rare", "One use", "opponent"],
     ["bigger-holes", "Legendary", "Rest of round", undefined],
-    ["pick-me", "Basic", "One use", "opponent"],
-    ["thats-my-ball", "Enhanced", "One use", "tee-shot"],
+    ["pick-me", "Common", "One use", "opponent"],
+    ["thats-my-ball", "Rare", "One use", "tee-shot"],
   ]) {
     const p = prizes.find((x) => x.id === id)!;
     assert.ok(p);
@@ -430,7 +432,7 @@ test("catalogue includes distinct locally bundled illustrations and valid image 
 test("tier probabilities and visible segment areas both total 65/25/10", () => {
   const chances = prizeChances(prizes);
   assert.ok(Math.abs(chances.reduce((a, b) => a + b, 0) - 1) < 1e-12);
-  for (const tier of ["Basic", "Enhanced", "Legendary"] as const) {
+  for (const tier of ["Common", "Rare", "Legendary"] as const) {
     const sum = prizes.reduce(
       (a, p, i) => a + (p.tier === tier ? chances[i] : 0),
       0,
@@ -448,12 +450,12 @@ test("tier probabilities and visible segment areas both total 65/25/10", () => {
     );
     assert.equal(wheelIndex(wheelLanding(i, segments), segments), i);
   });
-  const counts = { Basic: 0, Enhanced: 0, Legendary: 0 };
+  const counts = { Common: 0, Rare: 0, Legendary: 0 };
   for (let i = 0; i < 12000; i++)
     counts[drawPrize(prizes, (i + 0.5) / 12000).tier]++;
-  assert.deepEqual(counts, { Basic: 7800, Enhanced: 3000, Legendary: 1200 });
-  assert.equal(isTierOdds({ Basic: 65, Enhanced: 25, Legendary: 10 }), true);
-  assert.equal(isTierOdds({ Basic: 65, Enhanced: 25, Legendary: 20 }), false);
+  assert.deepEqual(counts, { Common: 7800, Rare: 3000, Legendary: 1200 });
+  assert.equal(isTierOdds({ Common: 65, Rare: 25, Legendary: 10 }), true);
+  assert.equal(isTierOdds({ Common: 65, Rare: 25, Legendary: 20 }), false);
 });
 test("round-long prizes leave only their owners pool, while consumables can repeat", () => {
   const owned = prizes
@@ -472,7 +474,7 @@ test("round-long prizes leave only their owners pool, while consumables can repe
     false,
   );
   assert.equal(eligiblePowerUps("nick", owned).length, prizes.length);
-  for (const t of ["Basic", "Enhanced", "Legendary"] as const)
+  for (const t of ["Common", "Rare", "Legendary"] as const)
     assert.ok(Math.abs(tierShares(pool)[t] - tierOdds[t]) < 1e-10);
   const mulligan = {
     ...newAward("anthony", "mulligan", 0),
@@ -510,13 +512,14 @@ test("saved draw pool and odds remain stable when the live catalogue or ownershi
   const archivedShares = tierShares(wheelPrizes(old), wheelOdds(old));
   assert.ok(
     Math.abs(
-      archivedShares.Basic -
-        (prizes.filter((p) => p.tier === "Basic").length / prizes.length) * 100,
+      archivedShares.Common -
+        (prizes.filter((p) => p.tier === "Common").length / prizes.length) *
+          100,
     ) < 1e-10,
   );
-  const onlyBasic = prizes.filter((p) => p.tier === "Basic");
-  assert.equal(tierShares(onlyBasic).Basic, 100);
-  assert.equal(tierShares(onlyBasic).Legendary, 0);
+  const onlyCommon = prizes.filter((p) => p.tier === "Common");
+  assert.ok(Math.abs(tierShares(onlyCommon).Common - 100) < 1e-10);
+  assert.equal(tierShares(onlyCommon).Legendary, 0);
 });
 
 test("Wayneball updates solo and shared pair points before all scores arrive", () => {
@@ -553,4 +556,114 @@ test("Battle Golf pre-hole progress survives recovery and validates hole indexes
   assert.deepEqual(recovered.data.rounds[0].startedHoles, [0, 6]);
   r.startedHoles = [18];
   assert.equal(validateStore(store), false);
+});
+
+function power(id: string, player = "anthony", key = `fixture-${id}`) {
+  const a = newAward(player, key, 0);
+  const p = prizes.find((p) => p.id === id)!;
+  return {
+    ...a,
+    prizeId: id,
+    prize: prizes.indexOf(p),
+    powerUp: structuredClone(p),
+    draw: undefined,
+    revealed: true,
+  };
+}
+test("legacy saved tier names migrate with snapshot odds and recover normally", () => {
+  const r = round();
+  r.awards = [power("reverse-mulligan")];
+  r.awards[0].draw = {
+    pool: structuredClone(prizes),
+    tierOdds: { ...tierOdds },
+  };
+  const old = JSON.stringify({ ...structuredClone(seed), rounds: [r] })
+    .replaceAll('"Common"', '"Basic"')
+    .replaceAll('"Rare"', '"Enhanced"');
+  const loaded = loadStore({ getItem: () => old });
+  assert.equal(loaded.error, "");
+  assert.equal(prizeForAward(loaded.data.rounds[0].awards[0]).tier, "Rare");
+  assert.deepEqual(loaded.data.rounds[0].awards[0].draw!.tierOdds, tierOdds);
+});
+test("stealing moves a usable award without recreating the original owner's spin", () => {
+  let r = round();
+  r.game = "Battle Golf";
+  r.awards = [power("ill-take-that"), power("tee-up", "nick", "scheduled-0")];
+  const [thief, stolen] = r.awards;
+  assert.equal(stealableAwards(r, thief).length, 1);
+  r = usePowerUp(r, thief.id, "nick", { selectedAward: stolen.id });
+  assert.equal(r.awards.find((a) => a.id === stolen.id)!.player, "anthony");
+  assert.equal(r.awards.find((a) => a.id === stolen.id)!.earnedBy, "nick");
+  assert.equal(spinKeys(r, r.players[1]).includes("scheduled-0"), false);
+  for (const p of ["anthony", "nick"])
+    assert.equal(
+      eligiblePowerUps(p, r.awards).some((p) => p.id === "tee-up"),
+      false,
+    );
+  assert.throws(() =>
+    usePowerUp(r, thief.id, "nick", { selectedAward: stolen.id }),
+  );
+  const restored = loadStore({
+    getItem: () => JSON.stringify({ ...structuredClone(seed), rounds: [r] }),
+  });
+  assert.equal(restored.error, "");
+  assert.equal(restored.data.rounds[0].awards[1].transferredFrom, "nick");
+});
+test("No thanks consumes both powers and blocks theft or a targeted effect", () => {
+  for (const id of ["ill-take-that", "reverse-mulligan", "im-the-caddy"]) {
+    const r = round();
+    r.awards = [
+      power(id),
+      power("no-thanks", "nick"),
+      power("mulligan", "nick"),
+    ];
+    const next = usePowerUp(r, r.awards[0].id, "nick", {
+      blockAward: r.awards[1].id,
+      selectedAward: r.awards[2].id,
+    });
+    assert.equal(next.awards[0].blockedBy, r.awards[1].id);
+    assert.equal(next.awards[0].used, true);
+    assert.equal(next.awards[1].used, true);
+    assert.equal(next.awards[2].player, "nick");
+    assert.throws(() =>
+      usePowerUp(r, r.awards[0].id, "rich", { blockAward: r.awards[1].id }),
+    );
+  }
+});
+test("You decide grants a chosen eligible award and the caddy records a club", () => {
+  let r = round();
+  r.awards = [power("you-decide"), power("im-the-caddy"), power("tee-up")];
+  assert.throws(() =>
+    usePowerUp(r, r.awards[0].id, undefined, { selectedPrize: "tee-up" }),
+  );
+  r = usePowerUp(r, r.awards[0].id, undefined, {
+    selectedPrize: "bigger-holes",
+  });
+  assert.equal(prizeForAward(r.awards.at(-1)!).id, "bigger-holes");
+  assert.equal(r.awards.at(-1)!.revealed, true);
+  assert.throws(() => usePowerUp(r, r.awards[1].id, "nick"));
+  r = usePowerUp(r, r.awards[1].id, "nick", { club: "Putter" });
+  assert.equal(r.awards[1].selectedClub, "Putter");
+});
+test("Pick 2 consumes once at spin time, saves two draws and never rerolls on recovery", () => {
+  const r = round();
+  r.game = "Battle Golf";
+  r.awards = [power("pick-2")];
+  assert.throws(() => usePowerUp(r, r.awards[0].id));
+  const draw = spinForPlayer(r, "anthony", "scheduled-0", r.awards[0].id);
+  assert.equal(draw.awards.length, 2);
+  assert.equal(draw.round.awards.length, 3);
+  assert.equal(draw.round.awards[0].used, true);
+  assert.throws(() => spinForPlayer(draw.round, "anthony", "scheduled-0"));
+  const saved = loadStore({
+    getItem: () =>
+      JSON.stringify({ ...structuredClone(seed), rounds: [draw.round] }),
+  });
+  assert.equal(saved.error, "");
+  assert.deepEqual(
+    saved.data.rounds[0].awards.map((a) => a.id),
+    draw.round.awards.map((a) => a.id),
+  );
+  assert.throws(() => spinForPlayer(r, "nick", "scheduled-0", r.awards[0].id));
+  assert.equal(spinForPlayer(r, "anthony", "scheduled-0").awards.length, 1);
 });

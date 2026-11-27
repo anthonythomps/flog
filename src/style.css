@@ -1594,14 +1594,6 @@ td small {
   flex-shrink: 0;
   color: #7c9560;
 }
-.Enhanced {
-  background: #e0e9e6 !important;
-  color: #5c7c77 !important;
-}
-.Legendary {
-  background: #f5e7b6 !important;
-  color: #ac893f !important;
-}
 .demo-layout {
   display: grid;
   grid-template-columns: 1.1fr 1fr;
@@ -2563,18 +2555,6 @@ td small {
   stroke-width: 1.8;
   stroke-linejoin: round;
 }
-.wheel-slice.basic > path,
-.wheel-slice.basic > circle {
-  fill: #dbe6c3;
-}
-.wheel-slice.enhanced > path,
-.wheel-slice.enhanced > circle {
-  fill: #d5e4e2;
-}
-.wheel-slice.legendary > path,
-.wheel-slice.legendary > circle {
-  fill: #f5dfa0;
-}
 .wheel-slice.is-winner > path,
 .wheel-slice.is-winner > circle {
   stroke: #697f50;
@@ -2680,13 +2660,13 @@ td small {
   font-size: 10px;
   font-weight: 650;
 }
-.wheel-tier.basic {
-  background: #e1e9d1;
-  color: #627c4b;
+.wheel-tier.common {
+  background: #e3e4e1;
+  color: #626961;
 }
-.wheel-tier.enhanced {
-  background: #e0eae8;
-  color: #5d7e79;
+.wheel-tier.rare {
+  background: #d8e9ca;
+  color: #426b3d;
 }
 .wheel-tier.legendary {
   background: #f3e3ae;
@@ -2701,11 +2681,11 @@ td small {
   margin-top: 8px;
   color: #8a927e;
 }
-.wheel-legend .basic {
-  color: #758d5a;
+.wheel-legend .common {
+  color: #626961;
 }
-.wheel-legend .enhanced {
-  color: #64847f;
+.wheel-legend .rare {
+  color: #426b3d;
 }
 .wheel-legend .legendary {
   color: #a18646;
@@ -2890,12 +2870,6 @@ td small {
   height: 29px;
   background: #dce7cf;
 }
-.power-up-badges .Enhanced {
-  background: #dce6ed;
-}
-.power-up-badges .Legendary {
-  background: #f1dfa9;
-}
 .power-up-badges img {
   width: 100%;
   height: 100%;
@@ -2966,4 +2940,64 @@ td small {
 }
 .player-identity .power-up-badges {
   flex: 1 1 auto;
+}
+
+/* Rarity is shared by cards, inventory and the weighted wheel. */
+.Common {
+  background: #e3e4e1 !important;
+  color: #626961 !important;
+}
+.Rare {
+  background: #d8e9ca !important;
+  color: #426b3d !important;
+}
+.Legendary {
+  background: #f3df9d !important;
+  color: #977222 !important;
+}
+.wheel-slice.common > path,
+.wheel-slice.common > circle {
+  fill: #e3e4e1;
+}
+.wheel-slice.rare > path,
+.wheel-slice.rare > circle {
+  fill: #bad4a2;
+}
+.wheel-slice.legendary > path,
+.wheel-slice.legendary > circle {
+  fill: #ecd17e;
+}
+.pre-hole-player {
+  flex-wrap: wrap;
+}
+.pick-two-option {
+  flex-basis: 100%;
+  background: #edf3e6;
+  border-radius: 14px;
+  padding: 12px;
+  margin: 0;
+  min-height: 48px;
+}
+.chosen-power {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px;
+  border-radius: 16px;
+}
+.chosen-power img {
+  width: 64px;
+  height: 64px;
+}
+.chosen-power p {
+  font-size: 13px;
+}
+.block-option {
+  background: #f0eee3;
+  padding: 14px;
+  border-radius: 14px;
+}
+.power-status {
+  color: #946548 !important;
+  font-weight: 800;
 }

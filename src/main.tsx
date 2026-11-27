@@ -47,8 +47,13 @@ import {
   teePar,
   teeSummary,
   applyCourseUpdates,
+  migrateBattleTiers,
   defaultTee,
   usePowerUp,
+  spinForPlayer,
+  usableAward,
+  stealableAwards,
+  type PowerUseOptions,
   prizeForAward,
   handicapForTee,
   received,
@@ -162,7 +167,11 @@ function App() {
         ...round,
         awards: round.awards.map((x) => (x.id === a.id ? a : x)),
       });
-    setReveal(null);
+    const next =
+      !reveal.demo && round
+        ? round.awards.find((x) => x.id !== a.id && !x.revealed)
+        : null;
+    setReveal(next ? { award: next, demo: false } : null);
   }
   const navigate = (p: string) => {
     setPage(p);
@@ -446,7 +455,6 @@ function App() {
               <Play
                 round={round}
                 update={updateRound}
-                award={(a) => award(a, false)}
                 showAward={(a) => setReveal({ award: a, demo: false })}
                 finish={() => {
                   if (
@@ -782,7 +790,13 @@ function App() {
           }}
         />
       )}
-      {reveal && <Reveal award={reveal.award} close={closeReveal} />}
+      {reveal && (
+        <Reveal
+          key={reveal.award.id}
+          award={reveal.award}
+          close={closeReveal}
+        />
+      )}
     </>
   );
 }
@@ -1468,13 +1482,11 @@ function Step({ n, title }: { n: string; title: string }) {
 function Play({
   round: r,
   update,
-  award,
   showAward,
   finish,
 }: {
   round: Round;
   update: (r: Round) => void;
-  award: (a: Award) => void;
   showAward: (a: Award) => void;
   finish: () => void;
 }) {
@@ -1484,6 +1496,7 @@ function Play({
   const ready = holeReady(r, h);
   const [confirmFinish, setConfirmFinish] = useState(false);
   const [usingAward, setUsingAward] = useState<Award | null>(null);
+  const [pickTwo, setPickTwo] = useState<Record<string, string>>({});
   const [inventoryPlayer, setInventoryPlayer] = useState<string | null>(null);
   const started =
     r.startedHoles?.includes(h) ??
@@ -1578,15 +1591,51 @@ function Play({
                   <button
                     className="secondary compact"
                     disabled={!pendingKeys(p).length}
-                    onClick={() =>
-                      award(newAward(p.id, pendingKeys(p)[0], h, r.awards))
-                    }
+                    onClick={() => {
+                      const result = spinForPlayer(
+                        r,
+                        p.id,
+                        pendingKeys(p)[0],
+                        pickTwo[p.id] || undefined,
+                      );
+                      update(result.round);
+                      setPickTwo({ ...pickTwo, [p.id]: "" });
+                      showAward(result.awards[0]);
+                    }}
                   >
                     <Sparkles size={16} />
                     {pendingKeys(p).length
                       ? `Spin (${pendingKeys(p).length})`
                       : "Ready"}
                   </button>
+                  {pendingKeys(p).length > 0 &&
+                    r.awards.some(
+                      (a) =>
+                        a.player === p.id &&
+                        usableAward(a) &&
+                        prizeForAward(a).id === "pick-2",
+                    ) && (
+                      <label className="check-label pick-two-option">
+                        <input
+                          type="checkbox"
+                          checked={!!pickTwo[p.id]}
+                          onChange={(e) =>
+                            setPickTwo({
+                              ...pickTwo,
+                              [p.id]: e.target.checked
+                                ? r.awards.find(
+                                    (a) =>
+                                      a.player === p.id &&
+                                      usableAward(a) &&
+                                      prizeForAward(a).id === "pick-2",
+                                  )!.id
+                                : "",
+                            })
+                          }
+                        />
+                        Use Pick 2 · keep both spins
+                      </label>
+                    )}
                 </div>
               ))}
               {pendingReveals.map((a) => (
@@ -2057,8 +2106,8 @@ function Play({
           round={r}
           award={usingAward}
           close={() => setUsingAward(null)}
-          apply={(target) => {
-            update(usePowerUp(r, usingAward.id, target));
+          apply={(target, options) => {
+            update(usePowerUp(r, usingAward.id, target, options));
             setUsingAward(null);
           }}
         />
@@ -2132,6 +2181,22 @@ function BattleInventory({
                         : prize.duration}
                 </small>
                 <small className="inventory-rule">{prize.rule}</small>
+                {a.blockedBy && (
+                  <small className="power-status">Blocked by No thanks</small>
+                )}
+                {a.selectedClub && <small>Club chosen: {a.selectedClub}</small>}
+                {a.transferredFrom && (
+                  <small>
+                    Stolen from{" "}
+                    {r.players.find((p) => p.id === a.transferredFrom)?.name}
+                  </small>
+                )}
+                {prize.id === "pick-2" && !a.used && (
+                  <small>Choose “Use Pick 2” before your next spin.</small>
+                )}
+                {prize.id === "no-thanks" && !a.used && (
+                  <small>Offered when another player targets you.</small>
+                )}
                 {a.used && a.targetPlayer && (
                   <small>
                     {prize.target === "tee-shot" ? "Position: " : "Player: "}
@@ -2151,7 +2216,7 @@ function BattleInventory({
                 prize.duration !== "Rest of round" &&
                 !a.used &&
                 !readonly &&
-                prize.id !== "thats-good" &&
+                !["thats-good", "pick-2", "no-thanks"].includes(prize.id) &&
                 !a.expired && (
                   <button className="text-link" onClick={() => use(a)}>
                     Use
@@ -2486,7 +2551,7 @@ function SettingsPage({
   async function importFile(file: File | undefined, kind: "backup" | "course") {
     if (!file) return;
     try {
-      const parsed = JSON.parse(await file.text());
+      const parsed = migrateBattleTiers(JSON.parse(await file.text()));
       if (kind === "backup") {
         if (!validateStore(parsed)) throw Error("Not a valid FLOG backup.");
         if (
@@ -3034,12 +3099,28 @@ function UsePowerUpDialog({
   round: Round;
   award: Award;
   close: () => void;
-  apply: (target?: string) => void;
+  apply: (target?: string, options?: PowerUseOptions) => void;
 }) {
   const dialog = React.useRef<HTMLDialogElement>(null);
   const prize = prizeForAward(award),
     owner = round.players.find((p) => p.id === award.player)!;
   const [target, setTarget] = useState("");
+  const [selectedAward, setSelectedAward] = useState("");
+  const [selectedPrize, setSelectedPrize] = useState("");
+  const [club, setClub] = useState("");
+  const [blocking, setBlocking] = useState(false);
+  const defence = round.awards.find(
+    (a) =>
+      a.player === target &&
+      usableAward(a) &&
+      prizeForAward(a).id === "no-thanks",
+  );
+  const available = stealableAwards(round, award).filter(
+    (a) => a.player === target,
+  );
+  const chosen = eligiblePowerUps(award.player, round.awards).find(
+    (p) => p.id === selectedPrize,
+  );
   React.useEffect(() => {
     dialog.current?.showModal();
   }, []);
@@ -3082,7 +3163,11 @@ function UsePowerUpDialog({
           <select
             autoFocus
             value={target}
-            onChange={(e) => setTarget(e.target.value)}
+            onChange={(e) => {
+              setTarget(e.target.value);
+              setSelectedAward("");
+              setBlocking(false);
+            }}
           >
             <option value="" disabled>
               Choose a player
@@ -3096,14 +3181,102 @@ function UsePowerUpDialog({
           </select>
         </label>
       )}
+      {prize.id === "ill-take-that" && target && (
+        <label>
+          Power-up to steal
+          <select
+            value={selectedAward}
+            onChange={(e) => setSelectedAward(e.target.value)}
+          >
+            <option value="">Choose a power-up</option>
+            {available.map((a) => (
+              <option value={a.id} key={a.id}>
+                {prizeForAward(a).name} · {prizeForAward(a).tier}
+              </option>
+            ))}
+          </select>
+          {!available.length && (
+            <small>No eligible power-ups held by this player.</small>
+          )}
+        </label>
+      )}
+      {prize.id === "you-decide" && (
+        <>
+          <label>
+            Choose your power-up
+            <select
+              value={selectedPrize}
+              onChange={(e) => setSelectedPrize(e.target.value)}
+            >
+              <option value="">Choose a power-up</option>
+              {eligiblePowerUps(award.player, round.awards).map((p) => (
+                <option value={p.id} key={p.id}>
+                  {p.name} · {p.tier}
+                </option>
+              ))}
+            </select>
+          </label>
+          {chosen && (
+            <div className={`chosen-power ${chosen.tier}`}>
+              <PowerUpImage prize={chosen} />
+              <p>
+                <strong>{chosen.name}</strong>
+                <br />
+                {chosen.rule}
+              </p>
+            </div>
+          )}
+        </>
+      )}
+      {prize.id === "im-the-caddy" && (
+        <label>
+          Club for their next shot
+          <select value={club} onChange={(e) => setClub(e.target.value)}>
+            <option value="">Choose a club</option>
+            {clubs.map((c) => (
+              <option key={c}>{c}</option>
+            ))}
+          </select>
+        </label>
+      )}
+      {defence && prize.target === "opponent" && (
+        <label className="check-label block-option">
+          <input
+            type="checkbox"
+            checked={blocking}
+            onChange={(e) => setBlocking(e.target.checked)}
+          />
+          {round.players.find((p) => p.id === target)?.name} uses No thanks to
+          block this power-up
+        </label>
+      )}
+      {blocking && (
+        <p className="field-help">
+          Both one-use powers will be spent. The targeted effect will not
+          happen.
+        </p>
+      )}
       <p className="field-help">
         Mark this power-up as used when you play it. Enter your resulting gross
         score as usual.
       </p>
       <button
         className="primary"
-        disabled={!!prize.target && !target}
-        onClick={() => apply(target || undefined)}
+        disabled={
+          (!!prize.target && !target) ||
+          (!blocking &&
+            ((prize.id === "ill-take-that" && !selectedAward) ||
+              (prize.id === "you-decide" && !selectedPrize) ||
+              (prize.id === "im-the-caddy" && !club)))
+        }
+        onClick={() =>
+          apply(target || undefined, {
+            selectedAward,
+            selectedPrize,
+            club,
+            ...(blocking ? { blockAward: defence!.id } : {}),
+          })
+        }
       >
         Use power-up <Check size={18} />
       </button>

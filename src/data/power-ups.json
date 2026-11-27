@@ -3,7 +3,7 @@
     "id": "mulligan",
     "name": "Mulligan",
     "symbol": "↶",
-    "tier": "Basic",
+    "tier": "Common",
     "duration": "One use",
     "rule": "Re-hit a shot.",
     "image": "power-ups/mulligan.svg"
@@ -12,7 +12,7 @@
     "id": "one-man-scramble",
     "name": "1 Man Scramble",
     "symbol": "⛳",
-    "tier": "Enhanced",
+    "tier": "Rare",
     "duration": "One hole",
     "rule": "Play this hole as a two-ball scramble.",
     "image": "power-ups/one-man-scramble.svg"
@@ -30,7 +30,7 @@
     "id": "thats-good",
     "name": "That’s Good",
     "symbol": "✓",
-    "tier": "Basic",
+    "tier": "Common",
     "duration": "One use",
     "rule": "On the green, record two putts. Timing needs agreement; demo only.",
     "image": "power-ups/thats-good.svg"
@@ -39,7 +39,7 @@
     "id": "tee-up",
     "name": "Tee Up",
     "symbol": "⚑",
-    "tier": "Basic",
+    "tier": "Common",
     "duration": "Rest of round",
     "rule": "Play from the furthest-forward tee. Scoring tees and handicap stay fixed; house-rule demo.",
     "image": "power-ups/tee-up.svg"
@@ -48,7 +48,7 @@
     "id": "bunker-immunity",
     "name": "Bunker Immunity",
     "symbol": "⬟",
-    "tier": "Enhanced",
+    "tier": "Rare",
     "duration": "Rest of round",
     "rule": "Move out of a bunker, no nearer the hole.",
     "image": "power-ups/bunker-immunity.svg"
@@ -66,7 +66,7 @@
     "id": "reverse-mulligan",
     "name": "Reverse Mulligan",
     "symbol": "↺",
-    "tier": "Enhanced",
+    "tier": "Rare",
     "duration": "One use",
     "rule": "Choose another player and make them replay one shot.",
     "target": "opponent",
@@ -85,7 +85,7 @@
     "id": "pick-me",
     "name": "Pick me!",
     "symbol": "☞",
-    "tier": "Basic",
+    "tier": "Common",
     "duration": "One use",
     "rule": "Choose another player to play one of your shots for you.",
     "target": "opponent",
@@ -95,10 +95,66 @@
     "id": "thats-my-ball",
     "name": "That’s My Ball",
     "symbol": "◎",
-    "tier": "Enhanced",
+    "tier": "Rare",
     "duration": "One use",
     "rule": "After everyone has played their tee shot, choose any player’s tee-shot position for your second shot.",
     "target": "tee-shot",
     "image": "power-ups/thats-my-ball.svg"
+  },
+  {
+    "id": "ill-take-that",
+    "name": "I’ll take that",
+    "symbol": "✦",
+    "tier": "Legendary",
+    "duration": "One use",
+    "rule": "Steal an unused power-up or an active round-long power from another player.",
+    "image": "power-ups/ill-take-that.svg",
+    "target": "opponent"
+  },
+  {
+    "id": "no-thanks",
+    "name": "No thanks",
+    "symbol": "✦",
+    "tier": "Common",
+    "duration": "One use",
+    "rule": "Block a power-up used on you. Offered when another player targets you.",
+    "image": "power-ups/no-thanks.svg"
+  },
+  {
+    "id": "pick-2",
+    "name": "Pick 2",
+    "symbol": "✦",
+    "tier": "Rare",
+    "duration": "One use",
+    "rule": "Before your next spin, use this to spin twice and keep both power-ups.",
+    "image": "power-ups/pick-2.svg"
+  },
+  {
+    "id": "chuck-it",
+    "name": "Chuck it",
+    "symbol": "✦",
+    "tier": "Common",
+    "duration": "One use",
+    "rule": "Before you hit your shot, pick up your ball and throw it.",
+    "image": "power-ups/chuck-it.svg"
+  },
+  {
+    "id": "im-the-caddy",
+    "name": "I’m the caddy",
+    "symbol": "✦",
+    "tier": "Common",
+    "duration": "One use",
+    "rule": "Choose the club your opponent must use for their next shot.",
+    "image": "power-ups/im-the-caddy.svg",
+    "target": "opponent"
+  },
+  {
+    "id": "you-decide",
+    "name": "You decide",
+    "symbol": "✦",
+    "tier": "Legendary",
+    "duration": "One use",
+    "rule": "Choose any eligible power-up and add it to your own inventory.",
+    "image": "power-ups/you-decide.svg"
   }
 ]

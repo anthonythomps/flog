@@ -1,7 +1,7 @@
 import oddsData from "./data/battle-odds.json";
-export type Tier = "Basic" | "Enhanced" | "Legendary";
+export type Tier = "Common" | "Rare" | "Legendary";
 export type TierOdds = Record<Tier, number>;
-export const tiers: Tier[] = ["Basic", "Enhanced", "Legendary"];
+export const tiers: Tier[] = ["Common", "Rare", "Legendary"];
 export function isTierOdds(value: unknown): value is TierOdds {
   if (!value || typeof value !== "object") return false;
   const odds = value as TierOdds;
@@ -12,7 +12,7 @@ export function isTierOdds(value: unknown): value is TierOdds {
 }
 if (!isTierOdds(oddsData))
   throw Error(
-    "battle-odds.json must contain positive Basic, Enhanced and Legendary percentages totalling 100.",
+    "battle-odds.json must contain positive Common, Rare and Legendary percentages totalling 100.",
   );
 export const tierOdds: TierOdds = oddsData;
 export function prizeChances<T extends { tier: Tier }>(
