@@ -72,7 +72,7 @@ Scoring tests cover handicap rounding and allocation (including plus handicaps a
 
 ## Static hosting
 
-The GitHub repository is [anthonythomps/flog](https://github.com/anthonythomps/flog). The workflow in `.github/workflows/pages.yml` installs dependencies, runs scoring/recovery tests, builds the production site and publishes only `dist/` to GitHub Pages on every push to `main`. It can also be run manually.
+The GitHub repository is [anthonythomps/flog](https://github.com/anthonythomps/flog). The workflow in `.github/workflows/pages.yml` installs dependencies, runs scoring/recovery tests, builds the production site and publishes only `dist/` to GitHub Pages on every push to `main`. The build and upload finish in a separate job before deployment starts, following [GitHub’s deployment guidance](https://github.com/actions/deploy-pages#usage). It can also be run manually.
 
 To enable publishing:
 
