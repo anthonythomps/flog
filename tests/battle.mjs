@@ -109,20 +109,22 @@ try {
   await page
     .getByRole("button", { name: "Anthony power-ups", exact: true })
     .click();
-  assert.match(
+  assert.equal(await inventory.locator(".inventory-item").count(), 1);
+  assert.equal(
     await inventory
       .locator(".inventory-item")
-      .filter({ hasText: "Reverse Mulligan" })
-      .innerText(),
-    /Player: Nick/,
+      .filter({ hasText: "Bigger Holes" })
+      .count(),
+    1,
   );
-  assert.match(
-    await inventory
-      .locator(".inventory-item")
-      .filter({ hasText: "That’s My Ball" })
-      .innerText(),
-    /Position: Anthony/,
-  );
+  for (const name of ["Reverse Mulligan", "Pick me!", "That’s My Ball"])
+    assert.equal(
+      await inventory
+        .locator(".inventory-item")
+        .filter({ hasText: name })
+        .count(),
+      0,
+    );
   const data = await page.evaluate(() =>
     JSON.parse(localStorage.getItem("flog.local.v1")),
   );

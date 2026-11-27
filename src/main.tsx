@@ -2171,89 +2171,88 @@ function BattleInventory({
   use: (a: Award) => void;
 }) {
   const readonly = r.status === "complete" || r.status === "abandoned";
+  const groups = inventoryGroups(
+    r.awards.filter((a) => a.player === p.id && !a.used),
+  );
   return (
     <div className="inventory-player">
-      {!r.awards.some((a) => a.player === p.id) && (
+      {groups.length === 0 && (
         <p>
-          No power-ups yet. Your next spin is waiting before a scheduled hole or
-          after a lost hole.
+          No power-ups in your bag. Your next spin is waiting before a scheduled
+          hole or after a lost hole.
         </p>
       )}
       <p className="inventory-capacity">
         {inventoryCount(p.id, r.awards)} / {POWER_UP_LIMIT} power-ups · copies
         count toward the limit
       </p>
-      {inventoryGroups(r.awards.filter((a) => a.player === p.id)).map(
-        (group) => {
-          const a = group[0];
-          const prize = prizeForAward(a);
-          return (
-            <div className="inventory-item" key={a.id}>
-              <span className={`prize-symbol ${prize.tier}`}>
-                <PowerUpImage prize={prize} />
-                {group.length > 1 && (
-                  <b className="power-count">×{group.length}</b>
-                )}
-              </span>
-              <div>
-                <strong>
-                  {prize.name}
-                  {group.length > 1 ? ` ×${group.length}` : ""}
-                </strong>
+      {groups.map((group) => {
+        const a = group[0];
+        const prize = prizeForAward(a);
+        return (
+          <div className="inventory-item" key={a.id}>
+            <span className={`prize-symbol ${prize.tier}`}>
+              <PowerUpImage prize={prize} />
+              {group.length > 1 && (
+                <b className="power-count">×{group.length}</b>
+              )}
+            </span>
+            <div>
+              <strong>
+                {prize.name}
+                {group.length > 1 ? ` ×${group.length}` : ""}
+              </strong>
+              <small>
+                {prize.tier} ·{" "}
+                {prize.duration === "Rest of round"
+                  ? "Active for round"
+                  : prize.duration}
+              </small>
+              <small className="inventory-rule">{prize.rule}</small>
+              {a.blockedBy && (
+                <small className="power-status">Blocked by No thanks</small>
+              )}
+              {a.selectedClub && <small>Club chosen: {a.selectedClub}</small>}
+              {a.transferredFrom && (
                 <small>
-                  {prize.tier} ·{" "}
-                  {prize.duration === "Rest of round"
-                    ? "Active for round"
-                    : a.used
-                      ? "Used"
-                      : prize.duration}
+                  Stolen from{" "}
+                  {r.players.find((p) => p.id === a.transferredFrom)?.name}
                 </small>
-                <small className="inventory-rule">{prize.rule}</small>
-                {a.blockedBy && (
-                  <small className="power-status">Blocked by No thanks</small>
-                )}
-                {a.selectedClub && <small>Club chosen: {a.selectedClub}</small>}
-                {a.transferredFrom && (
-                  <small>
-                    Stolen from{" "}
-                    {r.players.find((p) => p.id === a.transferredFrom)?.name}
-                  </small>
-                )}
-                {prize.id === "pick-2" && !a.used && (
-                  <small>Choose “Use Pick 2” before your next spin.</small>
-                )}
-                {prize.id === "no-thanks" && !a.used && (
-                  <small>Offered when another player targets you.</small>
-                )}
-                {a.used && a.targetPlayer && (
-                  <small>
-                    {prize.target === "tee-shot" ? "Position: " : "Player: "}
-                    {r.players.find((x) => x.id === a.targetPlayer)?.name ??
-                      "Saved player"}
-                    {a.usedOnHole !== undefined
-                      ? ` · Hole ${a.usedOnHole + 1}`
-                      : ""}
-                  </small>
-                )}
-              </div>
-              {!a.revealed ? (
-                <button className="text-link" onClick={() => showAward(a)}>
-                  Reveal
-                </button>
-              ) : (
-                prize.duration !== "Rest of round" &&
-                !a.used &&
-                !readonly &&
-                !["thats-good", "pick-2", "no-thanks"].includes(prize.id) && (
-                  <button className="text-link" onClick={() => use(a)}>
-                    Use
-                  </button>
-                )
+              )}
+              {prize.id === "pick-2" && !a.used && (
+                <small>Choose “Use Pick 2” before your next spin.</small>
+              )}
+              {prize.id === "no-thanks" && !a.used && (
+                <small>Offered when another player targets you.</small>
+              )}
+              {a.used && a.targetPlayer && (
+                <small>
+                  {prize.target === "tee-shot" ? "Position: " : "Player: "}
+                  {r.players.find((x) => x.id === a.targetPlayer)?.name ??
+                    "Saved player"}
+                  {a.usedOnHole !== undefined
+                    ? ` · Hole ${a.usedOnHole + 1}`
+                    : ""}
+                </small>
               )}
             </div>
-          );
-        },
-      )}
+            {!a.revealed ? (
+              <button className="text-link" onClick={() => showAward(a)}>
+                Reveal
+              </button>
+            ) : (
+              prize.duration !== "Rest of round" &&
+              !a.used &&
+              !readonly &&
+              !["thats-good", "pick-2", "no-thanks"].includes(prize.id) && (
+                <button className="text-link" onClick={() => use(a)}>
+                  Use
+                </button>
+              )
+            )}
+          </div>
+        );
+      })}
       <p className="field-help">
         Round-long powers stay active. “That’s Good” is reveal-only until its
         rule is agreed.

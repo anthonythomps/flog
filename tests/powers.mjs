@@ -80,7 +80,17 @@ try {
   await dialog
     .getByRole("button", { name: "Use power-up", exact: true })
     .click();
-  await inv.getByText("Blocked by No thanks", { exact: true }).waitFor();
+  const blocked = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem("flog.local.v1")).rounds[0].awards.find(
+      (a) => a.id === "fixture-0",
+    ),
+  );
+  assert.equal(blocked.blockedBy, "fixture-7");
+  const thefts = inv
+    .locator(".inventory-item")
+    .filter({ hasText: "I’ll take that" });
+  assert.equal(await thefts.count(), 1);
+  assert.doesNotMatch(await thefts.innerText(), /×2/);
   await use("I’ll take that");
   await dialog.getByLabel("Choose another player").selectOption("nick");
   await dialog.getByLabel("Power-up to steal").selectOption("fixture-6");
@@ -88,13 +98,34 @@ try {
     .getByRole("button", { name: "Use power-up", exact: true })
     .click();
   await inv.getByText("Stolen from Nick", { exact: true }).waitFor();
+  assert.equal(
+    await inv
+      .locator(".inventory-item")
+      .filter({ hasText: "I’ll take that" })
+      .count(),
+    0,
+  );
   await use("I’m the caddy");
   await dialog.getByLabel("Choose another player").selectOption("nick");
   await dialog.getByLabel("Club for their next shot").selectOption("Putter");
   await dialog
     .getByRole("button", { name: "Use power-up", exact: true })
     .click();
-  await inv.getByText("Club chosen: Putter", { exact: true }).waitFor();
+  assert.equal(
+    await inv
+      .locator(".inventory-item")
+      .filter({ hasText: "I’m the caddy" })
+      .count(),
+    0,
+  );
+  await page
+    .getByRole("button", { name: "Nick power-ups", exact: true })
+    .click();
+  await inv.getByText(/No power-ups in your bag/).waitFor();
+  assert.equal(await inv.locator(".inventory-item").count(), 0);
+  await page
+    .getByRole("button", { name: "Anthony power-ups", exact: true })
+    .click();
   await use("You decide");
   await dialog.getByLabel("Choose your power-up").selectOption("bigger-holes");
   await page.setViewportSize({ width: 320, height: 740 });
