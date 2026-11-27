@@ -1,6 +1,15 @@
 import React, { useEffect, useState } from "react";
 import { type Award, type PowerUp, prizes, prizeForAward } from "./model";
-import { WHEEL_SPIN_MS, wheelPrizes, wheelLanding, wheelIndex } from "./wheel";
+import { tierShares, percent, oddsLabel, tiers } from "./battleOdds";
+import {
+  WHEEL_SPIN_MS,
+  wheelPrizes,
+  wheelLanding,
+  wheelIndex,
+  wheelSegments,
+  wheelOdds,
+  type WheelSegment,
+} from "./wheel";
 function artUrl(p: PowerUp) {
   return `${import.meta.env.BASE_URL}${p.image ?? prizes.find((x) => x.id === p.id)?.image ?? "power-ups/mystery.svg"}`;
 }
@@ -34,24 +43,29 @@ function labelLines(name: string) {
   if (line) lines.push(line);
   return lines;
 }
-function sector(index: number, count: number) {
-  const a = ((index - 0.5) * 2 * Math.PI) / count,
-    b = ((index + 0.5) * 2 * Math.PI) / count,
+function sector(segment: WheelSegment) {
+  const a = (segment.start * Math.PI) / 180,
+    b = (segment.end * Math.PI) / 180,
     r = 165;
-  return `M 180 180 L ${180 + r * Math.sin(a)} ${180 - r * Math.cos(a)} A ${r} ${r} 0 ${count === 1 ? 1 : 0} 1 ${180 + r * Math.sin(b)} ${180 - r * Math.cos(b)} Z`;
+  return `M180 180 L${180 + r * Math.sin(a)} ${180 - r * Math.cos(a)} A${r} ${r} 0 ${segment.end - segment.start > 180 ? 1 : 0} 1 ${180 + r * Math.sin(b)} ${180 - r * Math.cos(b)} Z`;
 }
 export function PrizeWheel({
   award,
   spinning,
+  pool = prizes,
 }: {
   award: Award | null;
   spinning: boolean;
+  pool?: readonly PowerUp[];
 }) {
-  const items = wheelPrizes(award);
+  const items = wheelPrizes(award, pool);
+  const odds = wheelOdds(award),
+    segments = wheelSegments(items, odds),
+    shares = tierShares(items, odds);
   const winner = award
     ? items.findIndex((p) => p.id === prizeForAward(award).id)
     : 0;
-  const landing = wheelLanding(winner, items.length);
+  const landing = wheelLanding(winner, segments);
   const [rotation, setRotation] = useState(spinning ? 0 : landing);
   useEffect(() => {
     if (!spinning || matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -71,7 +85,7 @@ export function PrizeWheel({
   }, [spinning, landing, award?.id]);
   // A skipped reveal must render the saved landing immediately, before effects run.
   const displayRotation = spinning ? rotation : landing;
-  const current = items[wheelIndex(displayRotation, items.length)];
+  const current = items[wheelIndex(displayRotation, segments)];
   const tierClass = current.tier.toLowerCase();
   return (
     <div
@@ -103,45 +117,72 @@ export function PrizeWheel({
             className="wheel-disc"
             viewBox="0 0 360 360"
             role="img"
-            aria-label={`Prize wheel with ${items.length} illustrated power-ups. Basic is sage, Enhanced is blue and Legendary is gold.`}
+            aria-label={`Prize wheel with ${items.length} illustrated power-ups. ${oddsLabel(shares)}. Segment size matches chance. Basic is sage, Enhanced is blue and Legendary is gold.`}
           >
             <g
               className="wheel-rotor"
               style={{ transform: `rotate(${displayRotation}deg)` }}
             >
-              {items.map((p, i) => (
-                <g
-                  key={p.id}
-                  className={`wheel-slice ${p.tier.toLowerCase()} ${!spinning && award && p.id === prizeForAward(award).id ? "is-winner" : ""}`}
-                  data-prize-id={p.id}
-                >
-                  {items.length === 1 ? (
-                    <circle cx="180" cy="180" r="165" />
-                  ) : (
-                    <path d={sector(i, items.length)} />
-                  )}
-                  <g transform={`rotate(${(i * 360) / items.length} 180 180)`}>
-                    <image
-                      href={artUrl(p)}
-                      x="158"
-                      y="63"
-                      width="44"
-                      height="44"
-                    />
-                    <text
-                      x="180"
-                      y={37 - (labelLines(p.name).length - 1) * 5}
-                      textAnchor="middle"
-                    >
-                      {labelLines(p.name).map((line, n) => (
-                        <tspan key={n} x="180" dy={n === 0 ? 0 : 11}>
-                          {line}
-                        </tspan>
-                      ))}
-                    </text>
+              {items.map((p, i) => {
+                const segment = segments[i],
+                  narrow = segment.end - segment.start < 20;
+                const size = narrow
+                  ? 18
+                  : Math.min(
+                      48,
+                      (((segment.end - segment.start) * Math.PI) / 180) *
+                        95 *
+                        0.8,
+                    );
+                return (
+                  <g
+                    key={p.id}
+                    className={`wheel-slice ${p.tier.toLowerCase()} ${!spinning && award && p.id === prizeForAward(award).id ? "is-winner" : ""}`}
+                    data-prize-id={p.id}
+                    data-chance={segment.chance}
+                    data-tier={p.tier}
+                    data-start={segment.start}
+                    data-end={segment.end}
+                  >
+                    {items.length === 1 ? (
+                      <circle cx="180" cy="180" r="165" />
+                    ) : (
+                      <path d={sector(segment)} />
+                    )}
+                    <g transform={`rotate(${segment.center} 180 180)`}>
+                      <image
+                        href={artUrl(p)}
+                        x={180 - size / 2}
+                        y={narrow ? 103 : 85 - size / 2}
+                        width={size}
+                        height={size}
+                      />
+                      {narrow ? (
+                        <text
+                          transform="translate(180 26) rotate(90)"
+                          textAnchor="start"
+                          textLength={Math.min(p.name.length * 5, 65)}
+                          lengthAdjust="spacingAndGlyphs"
+                        >
+                          <tspan>{p.name}</tspan>
+                        </text>
+                      ) : (
+                        <text
+                          x="180"
+                          y={37 - (labelLines(p.name).length - 1) * 5}
+                          textAnchor="middle"
+                        >
+                          {labelLines(p.name).map((line, n) => (
+                            <tspan key={n} x="180" dy={n === 0 ? 0 : 11}>
+                              {line}
+                            </tspan>
+                          ))}
+                        </text>
+                      )}
+                    </g>
                   </g>
-                </g>
-              ))}
+                );
+              })}
             </g>
             <circle className="wheel-hub-ring" cx="180" cy="180" r="56" />
             <circle className="wheel-hub" cx="180" cy="180" r="50" />
@@ -181,11 +222,19 @@ export function PrizeWheel({
           </li>
         ))}
       </ul>
-      <div className="wheel-legend" aria-hidden="true">
-        <span className="basic">● Basic</span>
-        <span className="enhanced">✦ Enhanced</span>
-        <span className="legendary">✹ Legendary</span>
+      <div className="wheel-legend" aria-label="Tier odds">
+        {tiers.map((t) => (
+          <span className={t.toLowerCase()} key={t}>
+            {t === "Basic" ? "●" : t === "Enhanced" ? "✦" : "✹"} {t}{" "}
+            <b>{percent(shares[t])}</b>
+          </span>
+        ))}
       </div>
+      <p className="wheel-odds-note">
+        {award && !award.draw?.tierOdds
+          ? "Saved prize · legacy wheel"
+          : "Bigger segments mean a better chance."}
+      </p>
     </div>
   );
 }

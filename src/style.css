@@ -2813,3 +2813,28 @@ td small {
     margin-top: 12px;
   }
 }
+
+.wheel-legend b {
+  font-weight: 750;
+}
+.wheel-odds-note {
+  font-size: 9px !important;
+  color: #8a927e;
+  line-height: 1.5 !important;
+  text-align: center;
+  margin: 7px 0 0 !important;
+}
+.reset-demo {
+  margin: 10px auto 0;
+  font-size: 11px;
+  text-decoration: underline;
+}
+@media (max-width: 360px) {
+  .wheel-legend {
+    gap: 7px;
+    font-size: 8px;
+  }
+  .wheel-odds-note {
+    font-size: 8px !important;
+  }
+}

@@ -25,6 +25,7 @@ import {
 import { CourseArt, TrophyArt } from "./Art";
 import { PrizeWheel, PowerUpImage } from "./PrizeWheel";
 import { WHEEL_SPIN_MS } from "./wheel";
+import { prizeChances, percent, oddsLabel } from "./battleOdds";
 import {
   type Store,
   type Round,
@@ -57,6 +58,8 @@ import {
   holeReady,
   prizes,
   newAward,
+  eligiblePowerUps,
+  demoHistory,
   spinKeys,
   clubs,
   wayneRemaining,
@@ -98,6 +101,8 @@ function App() {
     (r) => r.status === "active" || r.status === "paused",
   );
   const round = data.rounds.find((r) => r.id === roundId);
+  const demoPool = eligiblePowerUps("demo", demoHistory(data));
+  const demoChances = prizeChances(demoPool);
   function save(next: Store) {
     try {
       if (loaded.error && error) throw Error("recovery");
@@ -136,14 +141,20 @@ function App() {
     window.scrollTo(0, 0);
   }
   function award(a: Award, demo: boolean) {
-    if (demo) save({ ...data, demoAward: a });
+    if (demo)
+      save({ ...data, demoAward: a, demoAwards: [...demoHistory(data), a] });
     else if (round) updateRound({ ...round, awards: [...round.awards, a] });
     setReveal({ award: a, demo });
   }
   function closeReveal() {
     if (!reveal) return;
     const a = { ...reveal.award, revealed: true };
-    if (reveal.demo) save({ ...data, demoAward: a });
+    if (reveal.demo)
+      save({
+        ...data,
+        demoAward: a,
+        demoAwards: demoHistory(data).map((x) => (x.id === a.id ? a : x)),
+      });
     else if (round)
       updateRound({
         ...round,
@@ -514,12 +525,14 @@ function App() {
               )}
               {round.game === "Battle Golf" && (
                 <p>
-                  Demo draw: equal chance of each of {prizes.length} prizes.
-                  Duplicates are allowed. Rest-of-round awards activate on
-                  award; repeated effects do not stack. Base tees and handicaps
-                  stay fixed. “That’s Good” is reveal-only while its
-                  interpretation is unresolved. No automatic changes to gross
-                  scores.
+                  {oddsLabel()}. Prizes share their tier’s chance equally.
+                  Round-long prizes are removed from their owner’s wheel after
+                  award. Previous awards retain the odds saved with their spin.
+                  Consumable prizes can repeat. Rest-of-round awards activate on
+                  award and cannot be won twice by the same player. Base tees
+                  and handicaps stay fixed. “That’s Good” is reveal-only while
+                  its interpretation is unresolved. No automatic changes to
+                  gross scores.
                 </p>
               )}
               {round.status !== "complete" && round.status !== "abandoned" && (
@@ -700,23 +713,39 @@ function App() {
             <div className="demo-layout">
               <div className="panel demo-panel">
                 <span className="pill butter">INTERACTIVE DEMO</span>
-                <PrizeWheel award={data.demoAward} spinning={false} />
+                {demoPool.length ? (
+                  <PrizeWheel award={null} spinning={false} pool={demoPool} />
+                ) : (
+                  <div className="panel empty">
+                    <Sparkles />
+                    <h3>Every power-up collected</h3>
+                    <p>Reset the demo for a fresh wheel.</p>
+                  </div>
+                )}
                 <h2>
-                  {data.demoAward
-                    ? "A lucky little advantage."
+                  {data.demoAward?.revealed
+                    ? `Last spin: ${prizeForAward(data.demoAward).name}`
                     : "Your luck is about to turn."}
                 </h2>
                 <p>
-                  {data.demoAward
+                  {data.demoAward?.revealed
                     ? prizeForAward(data.demoAward).rule
-                    : `${prizes.length} power-ups. One very satisfying spin.`}
+                    : `${demoPool.length} available power-ups. One very satisfying spin.`}
                 </p>
                 <button
                   className="primary"
+                  disabled={
+                    !demoPool.length &&
+                    (!data.demoAward || data.demoAward.revealed)
+                  }
                   onClick={() => {
                     if (data.demoAward && !data.demoAward.revealed)
                       setReveal({ award: data.demoAward, demo: true });
-                    else award(newAward("demo", "demo", 0), true);
+                    else
+                      award(
+                        newAward("demo", "demo", 0, demoHistory(data)),
+                        true,
+                      );
                   }}
                 >
                   <Sparkles size={18} />
@@ -724,7 +753,17 @@ function App() {
                     ? "Reveal saved prize"
                     : "Give it a spin"}
                 </button>
-                <small>The prize is saved before the animation begins.</small>
+                <small>Round-long prizes leave your wheel once won.</small>
+                {demoHistory(data).length > 0 && (
+                  <button
+                    className="quiet reset-demo"
+                    onClick={() =>
+                      save({ ...data, demoAward: null, demoAwards: [] })
+                    }
+                  >
+                    Reset demo
+                  </button>
+                )}
               </div>
               <div className="panel">
                 <h3>A twist in the tale</h3>
@@ -738,10 +777,10 @@ function App() {
                   in your bag until needed.
                 </p>
                 <p className="warning">
-                  Prototype rules: equal prize odds and non-stacking duplicates.
-                  Effect timing and forward-tee interactions still need
-                  agreement. Battle scoring is available as a labelled
-                  house-rule demo.
+                  {oddsLabel()}. Prizes within each tier share its chance
+                  equally. Round-long prizes can only be won once per player,
+                  per round, and are removed from their wheel. Battle Golf
+                  remains a house-rule demo.
                 </p>
                 <div className="prize-list">
                   {prizes.map((p) => (
@@ -752,7 +791,10 @@ function App() {
                       <div>
                         <strong>{p.name}</strong>
                         <small>
-                          {p.tier} · {p.duration}
+                          {p.tier} ·{" "}
+                          {demoPool.some((x) => x.id === p.id)
+                            ? `${percent((demoChances[demoPool.findIndex((x) => x.id === p.id)] ?? 0) * 100)} chance · ${p.duration}`
+                            : "Already won · removed from wheel"}
                         </small>
                       </div>
                     </div>
@@ -1215,7 +1257,7 @@ function Setup({
                       ? `Spin once per player per hole. Use that club for the entire hole, including putting. Prototype fixed bag: ${clubs.join(", ")}.`
                       : game === "Wayneball"
                         ? "Player order below rotates the leader each hole. Each leader has 3 solo choices and 2 choices per partner. A pair both receive their combined Stableford points; the lone player doubles their own points. Overall ties are shared."
-                        : `Demo: scheduled and loss spins, ${prizes.length} equally likely prizes, automatic round-long activation, non-stacking duplicates, fixed base tees and handicaps. One-use effects are recorded manually; “That’s Good” is reveal-only until timing is agreed.`}
+                        : `Demo: scheduled and loss spins, ${oddsLabel()}, equal chances within each tier, one of each round-long prize per player, automatic round-long activation, non-stacking duplicates, fixed base tees and handicaps. One-use effects are recorded manually; “That’s Good” is reveal-only until timing is agreed.`}
                   </p>
                   <label className="check-label">
                     <input
@@ -1966,7 +2008,8 @@ function Play({
               <h2>Your lucky breaks</h2>
               <p>
                 Scheduled spins and beaten-hole spins. Every award is saved
-                before its reveal.
+                before its reveal. Round-long prizes you already own leave your
+                wheel.
               </p>
               {r.players.map((p) => {
                 const keys = spinKeys(r, p);
@@ -1976,8 +2019,14 @@ function Play({
                       <strong>{p.name}</strong>
                       <button
                         className="secondary compact"
-                        disabled={readonly || !keys.length}
-                        onClick={() => award(newAward(p.id, keys[0], h))}
+                        disabled={
+                          readonly ||
+                          !keys.length ||
+                          !eligiblePowerUps(p.id, r.awards).length
+                        }
+                        onClick={() =>
+                          award(newAward(p.id, keys[0], h, r.awards))
+                        }
                       >
                         <Sparkles size={15} />
                         Spin ({keys.length})
@@ -2657,8 +2706,8 @@ function SettingsPage({
           </p>
           <p>
             One Club uses a fixed prototype bag with no putter exception. Battle
-            Golf effect timing, duplicates and Tee Up still need final house
-            rules. Handicap submission is outside this prototype.
+            Golf effect timing and Tee Up still need final house rules. Handicap
+            submission is outside this prototype.
           </p>
           <details className="rules-note">
             <summary>Course sources & verification</summary>

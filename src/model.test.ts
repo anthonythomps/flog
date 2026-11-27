@@ -1,7 +1,20 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
-import { wheelPrizes, wheelLanding, wheelIndex } from "./wheel";
+import {
+  wheelPrizes,
+  wheelLanding,
+  wheelIndex,
+  wheelSegments,
+  wheelOdds,
+} from "./wheel";
+import {
+  prizeChances,
+  drawPrize,
+  tierShares,
+  tierOdds,
+  isTierOdds,
+} from "./battleOdds";
 import {
   seed,
   courseHandicap,
@@ -17,6 +30,7 @@ import {
   wayneRemaining,
   spinKeys,
   newAward,
+  eligiblePowerUps,
   loadStore,
   validateStore,
   holeReady,
@@ -388,7 +402,7 @@ test("wheel always lands the saved award at the pointer across catalogue sizes",
   const award = newAward("anthony", "wheel", 0);
   const selected = prizeForAward(award);
   const withoutSaved = prizes.filter((p) => p.id !== selected.id).reverse();
-  const items = wheelPrizes(award, withoutSaved);
+  const items = wheelPrizes({ ...award, draw: undefined }, withoutSaved);
   assert.equal(items.at(-1)!.id, selected.id);
   assert.equal(
     wheelIndex(wheelLanding(items.length - 1, items.length), items.length),
@@ -411,4 +425,96 @@ test("catalogue includes distinct locally bundled illustrations and valid image 
     () => readPowerUps([{ ...prizes[0], image: "../../private.svg" }]),
     /Invalid/,
   );
+});
+
+test("tier probabilities and visible segment areas both total 65/25/10", () => {
+  const chances = prizeChances(prizes);
+  assert.ok(Math.abs(chances.reduce((a, b) => a + b, 0) - 1) < 1e-12);
+  for (const tier of ["Basic", "Enhanced", "Legendary"] as const) {
+    const sum = prizes.reduce(
+      (a, p, i) => a + (p.tier === tier ? chances[i] : 0),
+      0,
+    );
+    assert.ok(Math.abs(sum * 100 - tierOdds[tier]) < 1e-10);
+  }
+  const segments = wheelSegments(prizes);
+  assert.ok(
+    Math.abs(segments.reduce((a, s) => a + s.end - s.start, 0) - 360) < 1e-10,
+  );
+  prizes.forEach((p, i) => {
+    assert.ok(
+      Math.abs((segments[i].end - segments[i].start) / 360 - chances[i]) <
+        1e-12,
+    );
+    assert.equal(wheelIndex(wheelLanding(i, segments), segments), i);
+  });
+  const counts = { Basic: 0, Enhanced: 0, Legendary: 0 };
+  for (let i = 0; i < 12000; i++)
+    counts[drawPrize(prizes, (i + 0.5) / 12000).tier]++;
+  assert.deepEqual(counts, { Basic: 7800, Enhanced: 3000, Legendary: 1200 });
+  assert.equal(isTierOdds({ Basic: 65, Enhanced: 25, Legendary: 10 }), true);
+  assert.equal(isTierOdds({ Basic: 65, Enhanced: 25, Legendary: 20 }), false);
+});
+test("round-long prizes leave only their owners pool, while consumables can repeat", () => {
+  const owned = prizes
+    .filter((p) => p.duration === "Rest of round")
+    .map((p, i) => ({
+      ...newAward("anthony", "fixture-" + p.id, 0),
+      prize: prizes.findIndex((x) => x.id === p.id),
+      prizeId: p.id,
+      powerUp: structuredClone(p),
+    }));
+  const r = round();
+  r.awards = owned;
+  const pool = eligiblePowerUps("anthony", owned);
+  assert.equal(
+    pool.some((p) => p.duration === "Rest of round"),
+    false,
+  );
+  assert.equal(eligiblePowerUps("nick", owned).length, prizes.length);
+  for (const t of ["Basic", "Enhanced", "Legendary"] as const)
+    assert.ok(Math.abs(tierShares(pool)[t] - tierOdds[t]) < 1e-10);
+  const mulligan = {
+    ...newAward("anthony", "mulligan", 0),
+    prizeId: "mulligan",
+    powerUp: structuredClone(prizes.find((p) => p.id === "mulligan")!),
+  };
+  assert.ok(
+    eligiblePowerUps("anthony", [...owned, mulligan]).some(
+      (p) => p.id === "mulligan",
+    ),
+  );
+  const saved = newAward("anthony", "scheduled-6", 6, owned);
+  assert.equal(
+    saved.draw!.pool.some((p) => p.duration === "Rest of round"),
+    false,
+  );
+  assert.equal(saved.draw!.pool.length, pool.length);
+  assert.deepEqual(saved.draw!.tierOdds, tierOdds);
+  const data = structuredClone(seed);
+  data.rounds = [r];
+  const recovered = loadStore({ getItem: () => JSON.stringify(data) }).data;
+  assert.deepEqual(
+    eligiblePowerUps("anthony", recovered.rounds[0].awards).map((p) => p.id),
+    pool.map((p) => p.id),
+  );
+  assert.throws(() => drawPrize([]), /No eligible/);
+});
+test("saved draw pool and odds remain stable when the live catalogue or ownership changes", () => {
+  const a = newAward("anthony", "test", 0);
+  const items = wheelPrizes(a, []);
+  assert.deepEqual(items, a.draw!.pool);
+  assert.deepEqual(wheelOdds(a), tierOdds);
+  const old = { ...a, draw: undefined };
+  assert.equal(wheelOdds(old), null);
+  const archivedShares = tierShares(wheelPrizes(old), wheelOdds(old));
+  assert.ok(
+    Math.abs(
+      archivedShares.Basic -
+        (prizes.filter((p) => p.tier === "Basic").length / prizes.length) * 100,
+    ) < 1e-10,
+  );
+  const onlyBasic = prizes.filter((p) => p.tier === "Basic");
+  assert.equal(tierShares(onlyBasic).Basic, 100);
+  assert.equal(tierShares(onlyBasic).Legendary, 0);
 });

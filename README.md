@@ -31,7 +31,7 @@ The preview normally uses http://localhost:4173. An iPhone on the same Wi-Fi can
 - Wayneball supports random/manual player order, rotating leaders, constrained solo/partner choices, normal Stableford totals and Wayneball totals. A solo leader doubles their score while the other two share their combined points. With a partner, both partners share their combined points and the lone player doubles their points. Overall ties are shared.
 - Battle Golf has individual underlying scoring, scheduled spins on holes 1/7/13, spins for every beaten player, locked scored holes, durable prize awards, inventory and an original animated prize reveal. The standalone Home demo allows repeated demonstration spins.
 
-The interface labels Battle Golf as a house-rule demo. Each catalogue prize has equal probability; duplicate round-long effects do not stack. Round-long effects activate on award, one-use effects are marked used manually, and one-hole effects expire when leaving that hole. Gross scores are edited explicitly. “That's Good” is reveal-only pending agreement on timing. Tee Up retains the scoring tee and handicap. Battle teams and multi-player matchplay are not offered. Battle holes lock after scoring so score edits cannot invalidate previously awarded spins. Final house rules for timing, restrictions, duplicate draws, prize probabilities and forward-tee ratings remain open.
+The interface labels Battle Golf as a house-rule demo. New draws use 65% Basic, 25% Enhanced and 10% Legendary. Prizes within a tier share its chance equally. Once a player wins a round-long prize, it is removed from that player’s pool for the rest of the round; other players can still win it. One-use prizes can repeat. Round-long effects activate on award, one-use effects are marked used manually, and one-hole effects expire when leaving that hole. Gross scores are edited explicitly. “That's Good” is reveal-only pending agreement on timing. Tee Up retains the scoring tee and handicap. Battle teams and multi-player matchplay are not offered. Battle holes lock after scoring so score edits cannot invalidate previously awarded spins. Final house rules for timing, restrictions and forward-tee ratings remain open.
 
 ## Adding Battle Golf power-ups
 
@@ -62,6 +62,14 @@ The catalogue includes Reverse Mulligan, Bigger Holes, Pick me! and That's My Ba
 New entries automatically join the prize pool, rotating wheel, reveal and inventory. Each of the current 11 prizes has its own original SVG illustration. The wheel displays artwork and names on tier-coloured segments: Basic sage, Enhanced blue and Legendary gold, with text labels as well as colour. It rotates for 4.6 seconds, decelerates and lands the pre-saved award beneath the pointer. Skipping or refreshing cannot reroll it; reduced-motion preferences produce a quick reveal. All artwork is bundled for offline use.
 
 These are physical on-course effects; the scorer still enters the resulting gross strokes. An effect that changes automatic scoring needs corresponding scoring code. Saved awards contain a stable ID and a snapshot of the rule, so reordering or editing the catalogue does not alter them. Older numeric awards are upgraded using a fixed ID mapping. `npm test` catches invalid catalogue fields and duplicate IDs before deployment.
+
+## Battle Golf odds and wheel sizing
+
+Tier probabilities live in [`src/data/battle-odds.json`](src/data/battle-odds.json): Basic 65%, Enhanced 25%, Legendary 10%. Keep all three percentages positive and totalling 100. The actual draw and wheel segment angles use the same probability calculation, with equal chances among currently eligible prizes within each tier. Each prize appears once; common prizes get larger segments. Rare, narrow segments use radial names and compact artwork, with a full-size preview below the pointer.
+
+Round-long prizes are limited to one of each per player per round. An award removes that prize from that player's future pool immediately, even before its reveal. The remaining prizes in the same tier split the tier’s unchanged share. If a custom catalogue has no eligible prizes left in a tier, its chance is redistributed proportionally across the remaining tiers and the wheel shows those actual percentages. A fully exhausted pool disables further spins. Consumable prizes remain eligible.
+
+Each award snapshots its eligible prize pool, tier odds and chosen prize before animation. Refreshes and later catalogue changes do not alter a saved spin. Older awards without an odds snapshot use a labelled equal-segment legacy wheel and keep their saved prize. The standalone demo tracks its own saved collection; Reset demo clears only that collection.
 
 ## Hennerton and handicaps
 
@@ -95,6 +103,7 @@ npm run test:journeys
 npm run test:tees
 npm run test:battle
 npm run test:wheel
+npm run test:odds
 node tests/offline.mjs
 ```
 

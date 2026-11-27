@@ -1,3 +1,4 @@
+import { drawPrize, isTierOdds, tierOdds, type TierOdds } from "./battleOdds";
 import powerUpData from "./data/power-ups.json";
 export type Format = "Stableford" | "Strokeplay" | "Matchplay";
 export type Game = "Classic" | "One Club" | "Wayneball" | "Battle Golf";
@@ -52,6 +53,7 @@ export interface Award {
   powerUp?: PowerUp;
   targetPlayer?: string;
   usedOnHole?: number;
+  draw?: { pool: PowerUp[]; tierOdds: TierOdds | null };
 }
 export interface Round {
   id: string;
@@ -81,6 +83,7 @@ export interface Store {
   courses: Course[];
   rounds: Round[];
   demoAward: Award | null;
+  demoAwards?: Award[];
 }
 const pars = [4, 4, 3, 3, 3, 4, 3, 4, 3, 4, 3, 4, 4, 3, 5, 3, 4, 5];
 const sis = [10, 16, 6, 8, 14, 2, 18, 4, 12, 11, 7, 1, 17, 5, 13, 3, 15, 9];
@@ -452,16 +455,38 @@ export const clubs = [
   "Sand wedge",
   "Putter",
 ];
-export function newAward(player: string, key: string, hole: number): Award {
-  const index = Math.floor(Math.random() * prizes.length);
+export function eligiblePowerUps(
+  player: string,
+  awards: readonly Award[],
+  catalogue: readonly PowerUp[] = prizes,
+): PowerUp[] {
+  const owned = new Set(
+    awards.filter((a) => a.player === player).map((a) => prizeForAward(a).id),
+  );
+  return catalogue.filter(
+    (p) => p.duration !== "Rest of round" || !owned.has(p.id),
+  );
+}
+export function demoHistory(data: Store): Award[] {
+  return data.demoAwards ?? (data.demoAward ? [data.demoAward] : []);
+}
+export function newAward(
+  player: string,
+  key: string,
+  hole: number,
+  previousAwards: readonly Award[] = [],
+): Award {
+  const pool = eligiblePowerUps(player, previousAwards);
+  const prize = drawPrize(pool);
   return {
     id: uid(),
     player,
     key,
     hole,
-    prize: index,
-    prizeId: prizes[index].id,
-    powerUp: structuredClone(prizes[index]),
+    prize: prizes.findIndex((p) => p.id === prize.id),
+    prizeId: prize.id,
+    powerUp: structuredClone(prize),
+    draw: { pool: structuredClone(pool), tierOdds: { ...tierOdds } },
     revealed: false,
     used: false,
     expired: false,
@@ -516,7 +541,18 @@ export function validateStore(v: unknown): v is Store {
           a.usedOnHole < 18)) &&
       Number.isInteger(a.hole) &&
       a.hole >= 0 &&
-      a.hole < 18;
+      a.hole < 18 &&
+      (a.draw === undefined ||
+        (a.draw &&
+          Array.isArray(a.draw.pool) &&
+          a.draw.pool.length > 0 &&
+          a.draw.pool.every(isPowerUp) &&
+          new Set(a.draw.pool.map((p) => p.id)).size === a.draw.pool.length &&
+          a.draw.pool.some(
+            (p) =>
+              p.id === (a.powerUp?.id ?? a.prizeId ?? legacyPrizeIds[a.prize]),
+          ) &&
+          (a.draw.tierOdds === null || isTierOdds(a.draw.tierOdds))));
     return (
       d.version === 1 &&
       (d.appliedUpdates === undefined ||
@@ -536,6 +572,8 @@ export function validateStore(v: unknown): v is Store {
           c.tees.every(validTee),
       ) &&
       (d.demoAward === null || award(d.demoAward)) &&
+      (d.demoAwards === undefined ||
+        (Array.isArray(d.demoAwards) && d.demoAwards.every(award))) &&
       Array.isArray(d.rounds) &&
       d.rounds.every(
         (r) =>
@@ -636,24 +674,34 @@ export function validTee(t: Tee) {
   );
 }
 export function applyCourseUpdates(data: Store): Store {
-  const hydrate = (a: Award): Award =>
-    a.powerUp
+  const hydrate = (a: Award): Award => {
+    const powerUp = prizeForAward(a);
+    return a.powerUp && a.draw
       ? a
       : {
           ...a,
-          prizeId: prizeForAward(a).id,
-          powerUp: structuredClone(prizeForAward(a)),
+          prizeId: powerUp.id,
+          powerUp: structuredClone(powerUp),
+          draw: a.draw ?? {
+            pool: prizes.some((p) => p.id === powerUp.id)
+              ? prizes.map((p) =>
+                  structuredClone(p.id === powerUp.id ? powerUp : p),
+                )
+              : [...structuredClone(prizes), structuredClone(powerUp)],
+            tierOdds: null,
+          },
         };
+  };
   data = {
     ...data,
     rounds: data.rounds.map((r) =>
-      r.awards.some((a) => !a.powerUp)
+      r.awards.some((a) => !a.powerUp || !a.draw)
         ? { ...r, awards: r.awards.map(hydrate) }
         : r,
     ),
     demoAward: data.demoAward ? hydrate(data.demoAward) : null,
+    ...(data.demoAwards ? { demoAwards: data.demoAwards.map(hydrate) } : {}),
   };
-
   if (data.appliedUpdates?.includes(ratingUpdate)) return data;
   return {
     ...data,
