@@ -717,10 +717,10 @@
             "yards": 96
           }
         ],
-        "rating": 51.1,
-        "slope": 70,
-        "verified": false,
-        "source": "Hole data and ratings from supplied golfdata-gb-eng-ashbury-golf-club-ashbury-willows-18.csv. Distances converted from metres to nearest yard; approximate due to source rounding. UNVERIFIED: CSV course/slope ratings differ from the club published scorecard; retained as supplied pending confirmation. Verified ratings apply must remain off: https://www.manorandashburyresorts.co.uk/wp-content/uploads/2023/07/Willows-Scorecard-2023.pdf. Checked 27 November 2026."
+        "rating": 72,
+        "slope": 125,
+        "verified": true,
+        "source": "Hole data from supplied golfdata-gb-eng-ashbury-golf-club-ashbury-willows-18.csv. Distances converted from metres to nearest yard; approximate due to source rounding. Club published course/slope ratings approved by the group on 27 November 2026 for use with this course data: https://www.manorandashburyresorts.co.uk/wp-content/uploads/2023/07/Willows-Scorecard-2023.pdf. Published Yellow rating 72 / slope 125 used by group approval; supplied White/Red tee name and par-54 hole data retained."
       }
     ]
   },
@@ -824,10 +824,10 @@
             "yards": 514
           }
         ],
-        "rating": 70.4,
-        "slope": 120,
-        "verified": false,
-        "source": "Hole data and ratings from supplied golfdata-gb-eng-ashbury-golf-club-ashbury-pines-18.csv. Distances converted from metres to nearest yard; approximate due to source rounding. UNVERIFIED: CSV course/slope ratings differ from the club published scorecard; retained as supplied pending confirmation. Verified ratings apply must remain off: https://www.manorandashburyresorts.co.uk/wp-content/uploads/2023/07/Pines-Scorecard-2023.pdf. Checked 27 November 2026."
+        "rating": 71.1,
+        "slope": 128,
+        "verified": true,
+        "source": "Hole data from supplied golfdata-gb-eng-ashbury-golf-club-ashbury-pines-18.csv. Distances converted from metres to nearest yard; approximate due to source rounding. Club published course/slope ratings approved by the group on 27 November 2026 for use with this course data: https://www.manorandashburyresorts.co.uk/wp-content/uploads/2023/07/Pines-Scorecard-2023.pdf."
       },
       {
         "id": "yellow",
@@ -925,10 +925,10 @@
             "yards": 489
           }
         ],
-        "rating": 69.2,
-        "slope": 117,
-        "verified": false,
-        "source": "Hole data and ratings from supplied golfdata-gb-eng-ashbury-golf-club-ashbury-pines-18.csv. Distances converted from metres to nearest yard; approximate due to source rounding. UNVERIFIED: CSV course/slope ratings differ from the club published scorecard; retained as supplied pending confirmation. Verified ratings apply must remain off: https://www.manorandashburyresorts.co.uk/wp-content/uploads/2023/07/Pines-Scorecard-2023.pdf. Checked 27 November 2026."
+        "rating": 69.7,
+        "slope": 125,
+        "verified": true,
+        "source": "Hole data from supplied golfdata-gb-eng-ashbury-golf-club-ashbury-pines-18.csv. Distances converted from metres to nearest yard; approximate due to source rounding. Club published course/slope ratings approved by the group on 27 November 2026 for use with this course data: https://www.manorandashburyresorts.co.uk/wp-content/uploads/2023/07/Pines-Scorecard-2023.pdf."
       },
       {
         "id": "red",
@@ -1026,10 +1026,10 @@
             "yards": 406
           }
         ],
-        "rating": 70.8,
-        "slope": 118,
-        "verified": false,
-        "source": "Hole data and ratings from supplied golfdata-gb-eng-ashbury-golf-club-ashbury-pines-18.csv. Distances converted from metres to nearest yard; approximate due to source rounding. UNVERIFIED: CSV course/slope ratings differ from the club published scorecard; retained as supplied pending confirmation. Verified ratings apply must remain off: https://www.manorandashburyresorts.co.uk/wp-content/uploads/2023/07/Pines-Scorecard-2023.pdf. Checked 27 November 2026."
+        "rating": 71.3,
+        "slope": 126,
+        "verified": true,
+        "source": "Hole data from supplied golfdata-gb-eng-ashbury-golf-club-ashbury-pines-18.csv. Distances converted from metres to nearest yard; approximate due to source rounding. Club published course/slope ratings approved by the group on 27 November 2026 for use with this course data: https://www.manorandashburyresorts.co.uk/wp-content/uploads/2023/07/Pines-Scorecard-2023.pdf."
       }
     ]
   },
@@ -1133,10 +1133,10 @@
             "yards": 195
           }
         ],
-        "rating": 65.9,
-        "slope": 103,
-        "verified": false,
-        "source": "Hole data and ratings from supplied golfdata-gb-eng-ashbury-golf-club-ashbury-oakwood-18.csv. Distances converted from metres to nearest yard; approximate due to source rounding. UNVERIFIED: CSV course/slope ratings differ from the club published scorecard; retained as supplied pending confirmation. Verified ratings apply must remain off: https://www.manorandashburyresorts.co.uk/wp-content/uploads/2023/07/Oakwood-Scorecard-2023.pdf. Checked 27 November 2026."
+        "rating": 66.8,
+        "slope": 117,
+        "verified": true,
+        "source": "Hole data from supplied golfdata-gb-eng-ashbury-golf-club-ashbury-oakwood-18.csv. Distances converted from metres to nearest yard; approximate due to source rounding. Club published course/slope ratings approved by the group on 27 November 2026 for use with this course data: https://www.manorandashburyresorts.co.uk/wp-content/uploads/2023/07/Oakwood-Scorecard-2023.pdf."
       },
       {
         "id": "yellow",
@@ -1234,10 +1234,10 @@
             "yards": 185
           }
         ],
-        "rating": 64.9,
-        "slope": 102,
-        "verified": false,
-        "source": "Hole data and ratings from supplied golfdata-gb-eng-ashbury-golf-club-ashbury-oakwood-18.csv. Distances converted from metres to nearest yard; approximate due to source rounding. UNVERIFIED: CSV course/slope ratings differ from the club published scorecard; retained as supplied pending confirmation. Verified ratings apply must remain off: https://www.manorandashburyresorts.co.uk/wp-content/uploads/2023/07/Oakwood-Scorecard-2023.pdf. Checked 27 November 2026."
+        "rating": 65.8,
+        "slope": 115,
+        "verified": true,
+        "source": "Hole data from supplied golfdata-gb-eng-ashbury-golf-club-ashbury-oakwood-18.csv. Distances converted from metres to nearest yard; approximate due to source rounding. Club published course/slope ratings approved by the group on 27 November 2026 for use with this course data: https://www.manorandashburyresorts.co.uk/wp-content/uploads/2023/07/Oakwood-Scorecard-2023.pdf."
       }
     ]
   },

@@ -103,7 +103,11 @@ try {
     .getByRole("navigation", { name: "Main navigation" })
     .getByRole("button", { name: "Settings", exact: true })
     .click();
-  await page.getByRole("button", { name: "Edit", exact: true }).last().click();
+  await page
+    .locator(".manage-row")
+    .filter({ hasText: "Hennerton Golf Club" })
+    .getByRole("button", { name: "Edit", exact: true })
+    .click();
   await page.getByRole("button", { name: "White", exact: true }).click();
   assert.equal(
     await page.getByLabel("Course rating", { exact: true }).inputValue(),

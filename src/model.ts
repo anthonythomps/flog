@@ -101,9 +101,13 @@ export interface Store {
 }
 export const courseCatalogue = readCourseCatalogue(courseData);
 const ratingUpdate = "hennerton-tee-ratings-2026-11-27";
-function confirmedTee(tee: Tee): Tee {
+const ashburyRatingUpdate = "ashbury-published-ratings-approved-2026-11-27";
+const ashburyRatingCourses = ["pines", "oakwood", "willows"].map(
+  (name) => `gb-eng-ashbury-golf-club-ashbury-${name}-18`,
+);
+function confirmedTee(tee: Tee, courseId = "hennerton"): Tee {
   const approved = courseCatalogue
-    .find((c) => c.id === "hennerton")
+    .find((c) => c.id === courseId)
     ?.tees.find((t) => t.id === tee.id);
   return approved
     ? {
@@ -118,7 +122,7 @@ function confirmedTee(tee: Tee): Tee {
 }
 export const seed: Store = {
   version: 1,
-  appliedUpdates: [ratingUpdate],
+  appliedUpdates: [ratingUpdate, ashburyRatingUpdate],
   players: [],
   courses: structuredClone(courseCatalogue),
   rounds: [],
@@ -863,13 +867,24 @@ export function applyCourseUpdates(data: Store): Store {
     demoAward: data.demoAward ? hydrate(data.demoAward) : null,
     ...(data.demoAwards ? { demoAwards: data.demoAwards.map(hydrate) } : {}),
   };
+  if (!data.appliedUpdates?.includes(ashburyRatingUpdate)) {
+    data = {
+      ...data,
+      appliedUpdates: [...(data.appliedUpdates ?? []), ashburyRatingUpdate],
+      courses: data.courses.map((c) =>
+        ashburyRatingCourses.includes(c.id)
+          ? { ...c, tees: c.tees.map((t) => confirmedTee(t, c.id)) }
+          : c,
+      ),
+    };
+  }
   if (data.appliedUpdates?.includes(ratingUpdate)) return data;
   return {
     ...data,
     appliedUpdates: [...(data.appliedUpdates ?? []), ratingUpdate],
     courses: data.courses.map((c) => {
       if (c.id !== "hennerton") return c;
-      const tees = c.tees.map(confirmedTee);
+      const tees = c.tees.map((t) => confirmedTee(t));
       const seeded =
         courseCatalogue.find((c) => c.id === "hennerton")?.tees ?? [];
       for (const tee of seeded)

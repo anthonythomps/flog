@@ -1255,3 +1255,56 @@ test("new shared course IDs appear without overwriting local course edits or rou
   );
   assert.deepEqual(loaded.data.rounds[0].tee, r.tee);
 });
+
+test("approved Ashbury ratings update existing local tees once and preserve round snapshots", () => {
+  const expected: Record<string, Record<string, [number, number]>> = {
+    pines: { white: [71.1, 128], yellow: [69.7, 125], red: [71.3, 126] },
+    oakwood: { white: [66.8, 117], yellow: [65.8, 115] },
+    willows: { "white/red": [72, 125] },
+  };
+  const old = structuredClone(seed);
+  old.appliedUpdates = ["hennerton-tee-ratings-2026-11-27"];
+  for (const [name, tees] of Object.entries(expected)) {
+    const c = old.courses.find(
+      (c) => c.id === `gb-eng-ashbury-golf-club-ashbury-${name}-18`,
+    )!;
+    for (const t of c.tees) {
+      assert.deepEqual([t.rating, t.slope], tees[t.id]);
+      assert.equal(t.verified, true);
+      t.rating = 60;
+      t.slope = 100;
+      t.verified = false;
+    }
+  }
+  const course = old.courses.find((c) => c.id.endsWith("pines-18"))!;
+  course.name = "My Pines name";
+  course.tees[0].holes[0].yards = 432;
+  const r = round();
+  r.course = course.name;
+  r.tee = structuredClone(course.tees[0]);
+  old.rounds = [r];
+  const originalRound = JSON.stringify(r);
+  const result = loadStore({ getItem: () => JSON.stringify(old) });
+  assert.equal(result.error, "");
+  for (const [name, tees] of Object.entries(expected)) {
+    const c = result.data.courses.find(
+      (c) => c.id === `gb-eng-ashbury-golf-club-ashbury-${name}-18`,
+    )!;
+    for (const t of c.tees) {
+      assert.deepEqual([t.rating, t.slope], tees[t.id]);
+      assert.equal(t.verified, true);
+      assert.ok(Number.isFinite(handicapForTee(15, t, "Stableford", 95).ph));
+    }
+  }
+  const updated = result.data.courses.find((c) => c.id === course.id)!;
+  assert.equal(updated.name, "My Pines name");
+  assert.equal(updated.tees[0].holes[0].yards, 432);
+  assert.equal(JSON.stringify(result.data.rounds[0]), originalRound);
+  updated.tees[0].rating = 69;
+  assert.equal(
+    applyCourseUpdates(result.data).courses.find((c) => c.id === course.id)!
+      .tees[0].rating,
+    69,
+  );
+  assert.equal(validateStore(result.data), true);
+});
