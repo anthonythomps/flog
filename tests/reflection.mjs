@@ -153,6 +153,17 @@ try {
     awards.filter((a) => a.prizeId === "return-to-sender" && !a.used).length,
     0,
   );
+  await page.getByRole("button", { name: "Activity", exact: true }).click();
+  await page
+    .getByText("Sam reflected Alex’s I’m the caddy", { exact: true })
+    .waitFor();
+  await page
+    .getByText("Sam reflected Alex’s I’ll take that", { exact: true })
+    .waitFor();
+  await page
+    .getByText("Sam stole Mulligan from Alex", { exact: true })
+    .waitFor();
+  assert.equal(await page.locator(".activity-reflect").count(), 2);
   assert.deepEqual(errors, []);
   console.log(
     "PASS: Rare reaction-only inventory, duplicate count, exclusive defence choice, reflected club/theft, 320px layout and refresh recovery.",

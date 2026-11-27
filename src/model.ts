@@ -67,6 +67,24 @@ export interface Award {
   selectedClub?: string;
   usedBy?: string;
 }
+export interface BattleEvent {
+  id: string;
+  at: string;
+  hole: number;
+  kind:
+    | "round"
+    | "spin"
+    | "award"
+    | "use"
+    | "block"
+    | "reflect"
+    | "steal"
+    | "bag"
+    | "hole";
+  description: string;
+  detail?: string;
+  powerUp?: PowerUp;
+}
 export interface Round {
   id: string;
   created: string;
@@ -88,6 +106,7 @@ export interface Round {
   settled: number[];
   startedHoles?: number[];
   bonusSpins?: boolean;
+  activity?: BattleEvent[];
   rulesVersion: 1;
 }
 export interface Store {
@@ -865,6 +884,35 @@ export function validateStore(v: unknown): v is Store {
           ) &&
           Array.isArray(r.awards) &&
           r.awards.every(award) &&
+          (r.activity === undefined ||
+            (Array.isArray(r.activity) &&
+              new Set(r.activity.map((e) => e.id)).size === r.activity.length &&
+              r.activity.every(
+                (e) =>
+                  e &&
+                  typeof e.id === "string" &&
+                  !!e.id &&
+                  typeof e.at === "string" &&
+                  Number.isFinite(Date.parse(e.at)) &&
+                  Number.isInteger(e.hole) &&
+                  e.hole >= 0 &&
+                  e.hole < 18 &&
+                  [
+                    "round",
+                    "spin",
+                    "award",
+                    "use",
+                    "block",
+                    "reflect",
+                    "steal",
+                    "bag",
+                    "hole",
+                  ].includes(e.kind) &&
+                  typeof e.description === "string" &&
+                  !!e.description.trim() &&
+                  (e.detail === undefined || typeof e.detail === "string") &&
+                  (e.powerUp === undefined || isPowerUp(e.powerUp)),
+              ))) &&
           (r.bonusSpins === undefined || typeof r.bonusSpins === "boolean") &&
           (r.startedHoles === undefined ||
             (Array.isArray(r.startedHoles) &&

@@ -81,6 +81,38 @@ try {
     true,
   );
   await page.getByRole("button", { name: "Home", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Start new round", exact: true })
+    .click();
+  await page.getByRole("button", { name: /Battle Golf Power/ }).click();
+  await page
+    .getByRole("checkbox", { name: "Bonus spins", exact: true })
+    .uncheck();
+  await page.getByRole("button", { name: "Off to the first tee" }).click();
+  await page.getByRole("button", { name: "Start hole 1", exact: true }).click();
+  for (const name of ["Alex", "Sam", "Taylor"])
+    await page.getByRole("button", { name: `Set ${name} to par` }).click();
+  await page.getByRole("button", { name: "Next hole", exact: true }).click();
+  await page.getByRole("button", { name: "Activity", exact: true }).click();
+  await page
+    .getByRole("heading", { name: "Hole 1 locked", exact: true })
+    .waitFor();
+  const activity = await page.evaluate(
+    () => JSON.parse(localStorage.getItem("flog.local.v1")).rounds[0].activity,
+  );
+  await page.reload();
+  await page.getByRole("button", { name: /Continue round/ }).click();
+  await page.getByRole("button", { name: "Activity", exact: true }).click();
+  assert.deepEqual(
+    await page.evaluate(
+      () =>
+        JSON.parse(localStorage.getItem("flog.local.v1")).rounds[0].activity,
+    ),
+    activity,
+  );
+  await page
+    .getByRole("heading", { name: "Hole 1 locked", exact: true })
+    .waitFor();
   await openWheelPreview(page);
   await page.waitForFunction(() =>
     [...document.querySelectorAll("img.power-up-image")].every(
@@ -94,7 +126,7 @@ try {
   });
   assert.deepEqual(errors, []);
   console.log(
-    "PASS: production /flog/ subpath, complete shell and local fonts cached on first visit, offline reload, round recovery and wheel illustrations.",
+    "PASS: production /flog/ subpath, complete shell and local fonts cached on first visit, offline reload, round/activity recovery and wheel illustrations.",
   );
 } finally {
   await browser.close();

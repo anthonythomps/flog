@@ -1,3 +1,4 @@
+import { recordBattleActivity } from "./activity";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
@@ -1461,4 +1462,192 @@ test("team Return to sender protects either teammate and sends effects to the ac
       true,
     );
   }
+});
+
+test("Battle activity hides spin prizes until revealed and never duplicates after refresh or score edits", () => {
+  const r = round();
+  r.game = "Battle Golf";
+  let logged = recordBattleActivity(undefined, r, "2026-11-27T10:00:00Z");
+  assert.equal(logged.activity!.length, 1);
+  const spin = spinForPlayer(logged, "alex", "scheduled-0");
+  logged = recordBattleActivity(logged, spin.round, "2026-11-27T10:01:00Z");
+  const hidden = logged.activity!.at(-1)!;
+  assert.equal(hidden.kind, "spin");
+  assert.equal(hidden.powerUp, undefined);
+  assert.doesNotMatch(
+    hidden.description,
+    new RegExp(prizeForAward(spin.awards[0]).name),
+  );
+  logged = recordBattleActivity(
+    logged,
+    { ...logged, awards: logged.awards.map((a) => ({ ...a, revealed: true })) },
+    "2026-11-27T10:02:00Z",
+  );
+  assert.equal(
+    logged.activity!.at(-1)!.powerUp!.name,
+    prizeForAward(spin.awards[0]).name,
+  );
+  const count = logged.activity!.length;
+  logged = recordBattleActivity(logged, {
+    ...logged,
+    scores: { ...logged.scores, alex: [4, ...logged.scores.alex.slice(1)] },
+  });
+  assert.equal(logged.activity!.length, count);
+  const restored = loadStore({
+    getItem: () =>
+      JSON.stringify({ ...structuredClone(seed), rounds: [logged] }),
+  });
+  assert.equal(restored.error, "");
+  assert.deepEqual(restored.data.rounds[0].activity, logged.activity);
+  assert.deepEqual(
+    recordBattleActivity(restored.data.rounds[0], restored.data.rounds[0])
+      .activity,
+    logged.activity,
+  );
+});
+
+test("Battle activity names actual attackers and defenders for blocks, reflections and team theft", () => {
+  for (const defence of ["no-thanks", "return-to-sender"]) {
+    let r = teamBattleRound();
+    r.activity = [];
+    r.awards = [power("im-the-caddy", "team-A"), power(defence, "team-B")];
+    const next = usePowerUp(r, r.awards[0].id, "morgan", {
+      actor: "taylor",
+      club: "Putter",
+      ...(defence === "no-thanks"
+        ? { blockAward: r.awards[1].id }
+        : { reflectAward: r.awards[1].id }),
+    });
+    r = recordBattleActivity(r, next);
+    assert.equal(r.activity!.length, 1);
+    assert.match(r.activity![0].description, /Morgan \(Team B\)/);
+    assert.match(r.activity![0].description, /Taylor \(Team A\)/);
+    assert.equal(
+      r.activity![0].kind,
+      defence === "no-thanks" ? "block" : "reflect",
+    );
+    if (defence === "return-to-sender")
+      assert.match(r.activity![0].detail!, /Putter/);
+  }
+  let r = teamBattleRound();
+  r.activity = [];
+  r.awards = [
+    power("ill-take-that", "team-A"),
+    power("return-to-sender", "team-B"),
+    power("mulligan", "team-A"),
+  ];
+  const next = usePowerUp(r, r.awards[0].id, "morgan", {
+    actor: "alex",
+    reflectAward: r.awards[1].id,
+    selectedAward: r.awards[2].id,
+  });
+  r = recordBattleActivity(r, next);
+  assert.deepEqual(
+    r.activity!.map((e) => e.kind),
+    ["reflect", "steal"],
+  );
+  assert.match(
+    r.activity![1].description,
+    /Morgan \(Team B\) stole Mulligan from Team A/,
+  );
+});
+
+test("Battle activity records Pick 2, chosen powers and six-slot bag decisions", () => {
+  let r = round();
+  r.game = "Battle Golf";
+  r.activity = [];
+  r.awards = [power("pick-2")];
+  const spin = spinForPlayer(r, "alex", "scheduled-0", r.awards[0].id);
+  const next = recordBattleActivity(r, spin.round);
+  assert.deepEqual(
+    next.activity!.map((e) => e.kind),
+    ["use", "spin", "spin"],
+  );
+  assert.match(next.activity!.at(-1)!.detail!, /Pick 2/);
+  r.awards = [power("you-decide")];
+  const chosen = recordBattleActivity(
+    r,
+    usePowerUp(r, r.awards[0].id, undefined, { selectedPrize: "mulligan" }),
+  );
+  assert.match(chosen.activity!.at(-1)!.description, /Alex chose Mulligan/);
+  r.awards = Array.from({ length: 6 }, (_, i) =>
+    power("mulligan", "alex", `slot-${i}`),
+  );
+  const pending = power("reverse-mulligan");
+  pending.pendingChoice = true;
+  pending.revealed = false;
+  r.awards.push(pending);
+  const replaced = recordBattleActivity(
+    r,
+    resolvePowerChoice(r, pending.id, r.awards[0].id),
+  );
+  assert.match(replaced.activity!.at(-1)!.detail!, /Replaced Mulligan/);
+  assert.equal(
+    replaced.activity!.filter((e) =>
+      e.description.includes("discarded Mulligan"),
+    ).length,
+    0,
+  );
+  const discarded = recordBattleActivity(r, resolvePowerChoice(r, pending.id));
+  assert.match(
+    discarded.activity!.at(-1)!.description,
+    /Alex discarded Reverse Mulligan/,
+  );
+});
+
+test("Battle activity records loss-spin reasons at hole lock and keeps past entries immutable", () => {
+  let r = round();
+  r.game = "Battle Golf";
+  r.activity = [];
+  r.players.forEach((p) => {
+    p.ph = 0;
+  });
+  r.scores.alex[0] = 4;
+  r.scores.sam[0] = 5;
+  r.scores.taylor[0] = 5;
+  let next = recordBattleActivity(r, { ...r, hole: 1, settled: [0] });
+  assert.equal(next.activity![0].hole, 0);
+  assert.match(next.activity![0].detail!, /Sam and Taylor earned loss spins/);
+  const entry = structuredClone(next.activity![0]);
+  next.players[1].name = "Renamed later";
+  next = recordBattleActivity(next, { ...next, hole: 0 });
+  assert.deepEqual(next.activity![0], entry);
+  r.scores.sam[0] = 4;
+  r.scores.taylor[0] = 4;
+  const tied = recordBattleActivity(r, { ...r, hole: 1, settled: [0] });
+  assert.equal(tied.activity![0].detail, "No loss spins awarded.");
+});
+
+test("legacy rounds begin logging without inventing earlier actions; activity validates and survives backups", () => {
+  const r = round();
+  r.game = "Battle Golf";
+  r.hole = 3;
+  r.awards = [power("mulligan")];
+  const next = recordBattleActivity(r, usePowerUp(r, r.awards[0].id));
+  assert.deepEqual(
+    next.activity!.map((e) => e.kind),
+    ["round", "use"],
+  );
+  assert.match(next.activity![0].detail!, /Earlier actions/);
+  assert.equal(next.activity![1].hole, 3);
+  const data = { ...structuredClone(seed), rounds: [next] };
+  assert.equal(validateStore(data), true);
+  const backup = JSON.parse(JSON.stringify(data));
+  assert.deepEqual(
+    loadStore({ getItem: () => JSON.stringify(backup) }).data.rounds[0]
+      .activity,
+    next.activity,
+  );
+  for (const invalid of [
+    { hole: 18 },
+    { at: "invalid" },
+    { kind: "unknown" },
+    { description: "" },
+  ]) {
+    const bad = structuredClone(data);
+    Object.assign(bad.rounds[0].activity![0], invalid);
+    assert.equal(validateStore(bad), false);
+  }
+  const classic = round();
+  assert.equal(recordBattleActivity(undefined, classic).activity, undefined);
 });

@@ -38,6 +38,12 @@ Pick 2 is offered before a player’s spin; using it consumes the card and saves
 
 Each player can hold six power-ups, counting duplicate copies individually. Used powers disappear from the player’s inventory and free a slot; active round-long powers occupy a slot. Duplicate consumables, including one-hole powers, are grouped with a count. At capacity, players can still spin, then discard the new prize or replace one held copy. The pending choice is saved across refreshes. Pick 2 saves both prizes and offers the same keep-or-discard choice if either would exceed six. Previously expired, unused awards are restored when loading saved rounds.
 
+## Battle Golf activity
+
+The Activity tab records new round starts, spins, revealed prizes, uses, blocks, reflections, thefts, Pick 2, selected prizes, bag replacements/discards, hole locks and loss-spin reasons. Entries include the hole and time, appear newest first, and can be filtered by hole. Actual players and their teams are named where relevant. Unrevealed prizes are never exposed in activity.
+
+The log is saved in each round and included in full backups, refresh recovery and History. Text and power-up details are snapshots, so later changes cannot rewrite earlier entries. Rounds created before this feature start logging with their next change and clearly identify that earlier actions were not recorded. Score taps and navigation do not create duplicate entries.
+
 ## Adding courses
 
 Shared default courses live in [`src/data/courses.json`](src/data/courses.json), an array of course objects. Each course has a stable unique `id`, a name, and one or more tees. Each tee includes 18 holes (`par`, unique stroke indexes 1–18 in `si`, and `yards`), plus `rating`, `slope`, `verified`, `category` metadata and `source` notes. Set unknown ratings/slopes to `null` and `verified` to `false`.
@@ -117,6 +123,8 @@ npm run test:tees
 npm run test:battle
 npm run test:wheel
 npm run test:tidy
+npm run test:activity
+npm run test:reflection
 npm run test:inventory
 npm run test:odds
 node tests/offline.mjs
@@ -147,6 +155,7 @@ For another static host, run `npm run build` and publish the contents of `dist/`
 
 - `src/model.ts`: types, seed data, handicap/scoring functions, game rules and storage validation.
 - `src/main.tsx`: app, setup, scoring, management, history and prize interactions.
+- `src/activity.ts` and `src/BattleActivity.tsx`: saved Battle Golf events and the round activity timeline.
 - `src/Art.tsx`: original scalable golf-course illustration and results artwork.
 - `src/PrizeWheel.tsx` and `src/wheel.ts`: single-wheel animation, artwork display and deterministic landing maths.
 - `src/data/courses.json`: shared default course catalogue.

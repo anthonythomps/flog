@@ -23,6 +23,8 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { preparePhoto } from "./photos";
+import { recordBattleActivity } from "./activity";
+import { BattleActivity } from "./BattleActivity";
 import { CourseArt, TrophyArt } from "./Art";
 import { PrizeWheel, PowerUpImage } from "./PrizeWheel";
 import { WHEEL_SPIN_MS } from "./wheel";
@@ -150,7 +152,9 @@ function App() {
   function updateRound(next: Round) {
     save({
       ...data,
-      rounds: data.rounds.map((r) => (r.id === next.id ? next : r)),
+      rounds: data.rounds.map((r) =>
+        r.id === next.id ? recordBattleActivity(r, next) : r,
+      ),
     });
   }
   function openRound(r: Round) {
@@ -306,6 +310,7 @@ function App() {
             manage={() => navigate("settings")}
             previewWheel={() => navigate("battle-demo")}
             start={(r) => {
+              r = recordBattleActivity(undefined, r);
               if (
                 save({
                   ...data,
@@ -362,7 +367,9 @@ function App() {
                   : "Exit round"}
               </button>
             </div>
-            <div className="round-tabs">
+            <div
+              className={`round-tabs ${round.game === "Battle Golf" ? "battle-tabs" : ""}`}
+            >
               {[
                 ["play", "Play", Flag],
                 [
@@ -371,10 +378,14 @@ function App() {
                   ChartNoAxesColumnIncreasing,
                 ],
                 ["card", "Scorecard", Table2],
+                ...(round.game === "Battle Golf"
+                  ? [["activity", "Activity", History]]
+                  : []),
               ].map(([id, label, Icon]) => (
                 <button
                   key={id as string}
                   className={tab === id ? "selected" : ""}
+                  aria-pressed={tab === id}
                   onClick={() => setTab(id as string)}
                 >
                   {React.createElement(Icon as typeof Flag, { size: 18 })}
@@ -414,6 +425,9 @@ function App() {
             )}
             {tab === "scores" && (
               <Standings round={round} back={() => setTab("play")} />
+            )}
+            {tab === "activity" && round.game === "Battle Golf" && (
+              <BattleActivity key={round.id} round={round} />
             )}
             {tab === "card" && (
               <Scorecard
