@@ -36,6 +36,7 @@ try {
       "bigger-holes",
       "pick-me",
       "thats-my-ball",
+      "swapsies",
     ].map((id) => ({
       id,
       player: "anthony",
@@ -69,6 +70,7 @@ try {
     ["reverse-mulligan", "Reverse Mulligan", "nick"],
     ["pick-me", "Pick me!", "rich"],
     ["thats-my-ball", "That’s My Ball", "anthony"],
+    ["swapsies", "Swapsies", "nick"],
   ]) {
     await inventory
       .locator(".inventory-item")
@@ -117,7 +119,12 @@ try {
       .count(),
     1,
   );
-  for (const name of ["Reverse Mulligan", "Pick me!", "That’s My Ball"])
+  for (const name of [
+    "Reverse Mulligan",
+    "Pick me!",
+    "That’s My Ball",
+    "Swapsies",
+  ])
     assert.equal(
       await inventory
         .locator(".inventory-item")
@@ -128,7 +135,7 @@ try {
   const data = await page.evaluate(() =>
     JSON.parse(localStorage.getItem("flog.local.v1")),
   );
-  assert.equal(data.rounds[0].awards.filter((a) => a.used).length, 3);
+  assert.equal(data.rounds[0].awards.filter((a) => a.used).length, 4);
   assert.ok(
     Object.values(data.rounds[0].scores).every((scores) =>
       scores.every((s) => s === null),

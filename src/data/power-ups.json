@@ -156,5 +156,15 @@
     "duration": "One use",
     "rule": "Choose any eligible power-up and add it to your own inventory.",
     "image": "power-ups/you-decide.svg"
+  },
+  {
+    "id": "swapsies",
+    "name": "Swapsies",
+    "symbol": "⇄",
+    "tier": "Common",
+    "duration": "One use",
+    "rule": "Swap balls with another player.",
+    "target": "opponent",
+    "image": "power-ups/swapsies.svg"
   }
 ]

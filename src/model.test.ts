@@ -370,7 +370,7 @@ test("one-use targeted power-ups record eligible players and cannot be used agai
       revealed: true,
     };
   };
-  for (const id of ["reverse-mulligan", "pick-me"]) {
+  for (const id of ["reverse-mulligan", "pick-me", "swapsies"]) {
     r.awards = [awarded(id)];
     const a = r.awards[0];
     assert.throws(() => usePowerUp(r, a.id, "anthony"), /eligible/);
@@ -616,7 +616,12 @@ test("stealing moves a usable award without recreating the original owner's spin
   assert.equal(restored.data.rounds[0].awards[1].transferredFrom, "nick");
 });
 test("No thanks consumes both powers and blocks theft or a targeted effect", () => {
-  for (const id of ["ill-take-that", "reverse-mulligan", "im-the-caddy"]) {
+  for (const id of [
+    "ill-take-that",
+    "reverse-mulligan",
+    "im-the-caddy",
+    "swapsies",
+  ]) {
     const r = round();
     r.awards = [
       power(id),
