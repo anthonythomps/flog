@@ -1192,11 +1192,15 @@ function Setup({
                   setMethod("scratch");
                 }}
               >
-                {data.courses.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
+                {[...data.courses]
+                  .sort((a, b) =>
+                    a.name.localeCompare(b.name, "en-GB", { sensitivity: "base" }),
+                  )
+                  .map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
               </select>
             </label>
             {teamMode === "scramble" && (
