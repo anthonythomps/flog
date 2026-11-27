@@ -1,3 +1,4 @@
+import { addTestPlayers } from "./fixtures.mjs";
 import { chromium, devices } from "@playwright/test";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({
@@ -15,6 +16,7 @@ try {
     errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("http://localhost:5173", { waitUntil: "networkidle" });
+  await addTestPlayers(page);
   await page
     .getByRole("button", { name: "Start a round", exact: true })
     .click();
@@ -40,7 +42,7 @@ try {
   await page.getByRole("button", { name: "Off to the first tee" }).click();
   assert.equal(await page.getByRole("button", { name: /Spin \(/ }).count(), 0);
   await page.getByRole("button", { name: "Start hole 1", exact: true }).click();
-  for (const name of ["Anthony", "Nick", "Rich"])
+  for (const name of ["Alex", "Sam", "Taylor"])
     await page.getByRole("button", { name: `Set ${name} to par` }).click();
   await page.getByRole("button", { name: "Next hole", exact: true }).click();
   assert.equal(await page.getByRole("button", { name: /Spin \(/ }).count(), 0);
@@ -54,10 +56,10 @@ try {
     false,
   );
   await page.getByRole("button", { name: "Start hole 2", exact: true }).click();
-  await page.getByRole("button", { name: "Set Anthony to par" }).click();
-  await page.getByRole("button", { name: "Increase Nick score" }).click();
-  await page.getByRole("button", { name: "Increase Rich score" }).click();
-  await page.getByRole("button", { name: "Increase Rich score" }).click();
+  await page.getByRole("button", { name: "Set Alex to par" }).click();
+  await page.getByRole("button", { name: "Increase Sam score" }).click();
+  await page.getByRole("button", { name: "Increase Taylor score" }).click();
+  await page.getByRole("button", { name: "Increase Taylor score" }).click();
   await page.getByRole("button", { name: "Next hole", exact: true }).click();
   assert.equal(
     await page.getByRole("button", { name: "Spin (1)", exact: true }).count(),
@@ -65,7 +67,7 @@ try {
   );
   await page
     .locator(".pre-hole-player")
-    .filter({ hasText: "Rich" })
+    .filter({ hasText: "Taylor" })
     .getByRole("button", { name: "Spin (1)", exact: true })
     .click();
   await page
@@ -83,6 +85,7 @@ try {
   }
   await page.evaluate(() => localStorage.clear());
   await page.reload();
+  await addTestPlayers(page);
   await page
     .getByRole("button", { name: "Start a round", exact: true })
     .click();

@@ -1,3 +1,4 @@
+import { addTestPlayers } from "./fixtures.mjs";
 import { chromium, devices } from "@playwright/test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -28,6 +29,7 @@ try {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("http://localhost:5173/", { waitUntil: "networkidle" });
+  await addTestPlayers(page);
   await page
     .getByRole("button", { name: "Start a round", exact: true })
     .click();
@@ -41,7 +43,7 @@ try {
         prizeId: id,
         powerUp: catalogue.find((p) => p.id === id),
         prize: catalogue.findIndex((p) => p.id === id),
-        player: "anthony",
+        player: "alex",
         key: "fixture-" + id,
         hole: 0,
         used: false,
@@ -55,8 +57,8 @@ try {
   );
   await page.reload();
   await page.getByRole("button", { name: /Your round is right here/ }).click();
-  const anthony = page.locator(".pre-hole-player").first();
-  await anthony.getByRole("button", { name: "Spin (1)", exact: true }).click();
+  const alex = page.locator(".pre-hole-player").first();
+  await alex.getByRole("button", { name: "Spin (1)", exact: true }).click();
   let dialog = page.getByRole("dialog", { name: "Battle Golf prize reveal" });
   await dialog.locator('.prize-wheel[data-spinning="false"]').waitFor();
   const slices = dialog.locator(".wheel-slice");

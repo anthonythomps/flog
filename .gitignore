@@ -7,3 +7,10 @@ artifacts/
 .env.*
 !.env.example
 *.log
+
+# Personal exports belong on the device, never in source control.
+flog-backup*.json
+flog-recovery.json
+local-data/
+# Local design reference contains personal player details.
+/design/soft-cartoon-reference.png

@@ -1,3 +1,4 @@
+import { addTestPlayers } from "./fixtures.mjs";
 import { chromium, devices } from "@playwright/test";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({
@@ -15,15 +16,16 @@ try {
     errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("http://localhost:5173", { waitUntil: "networkidle" });
+  await addTestPlayers(page);
   await page
     .getByRole("button", { name: "Start a round", exact: true })
     .click();
   await page.getByRole("button", { name: /Sixes Three players/ }).click();
-  const rich = page
+  const taylor = page
     .locator(".setup-player")
-    .filter({ hasText: "Rich" })
+    .filter({ hasText: "Taylor" })
     .getByRole("checkbox");
-  await rich.uncheck();
+  await taylor.uncheck();
   assert.equal(
     await page
       .getByRole("button", { name: "Off to the first tee" })
@@ -33,7 +35,7 @@ try {
   await page
     .getByText("Sixes needs exactly three players.", { exact: true })
     .waitFor();
-  await rich.check();
+  await taylor.check();
   await page.getByLabel("Handicap basis").selectOption("scratch");
   await page.setViewportSize({ width: 320, height: 740 });
   assert.equal(
@@ -76,7 +78,7 @@ try {
         [2, 2, 2],
       ];
     for (let i = 0; i < 3; i++) {
-      const name = ["Anthony", "Nick", "Rich"][i];
+      const name = ["Alex", "Sam", "Taylor"][i];
       if (h < 4) await setScore(name, cases[h][i]);
       else
         await page.getByRole("button", { name: `Set ${name} to par` }).click();
@@ -123,7 +125,7 @@ try {
   }
   await page.getByRole("button", { name: "Finish round", exact: true }).click();
   await page.getByRole("button", { name: "Finish & see results" }).click();
-  await page.getByText("Anthony takes the honours", { exact: true }).waitFor();
+  await page.getByText("Alex takes the honours", { exact: true }).waitFor();
   const standings = page.locator(".standings-panel > .leader-row");
   assert.deepEqual(
     await standings
@@ -146,7 +148,7 @@ try {
   });
   await page.getByRole("button", { name: "History", exact: true }).click();
   await page.locator(".history-row").filter({ hasText: "Sixes" }).click();
-  await page.getByText("Anthony takes the honours", { exact: true }).waitFor();
+  await page.getByText("Alex takes the honours", { exact: true }).waitFor();
   assert.deepEqual(errors, []);
   console.log(
     "PASS: Sixes setup validation, all four tie outcomes, incomplete scores, scorecard points, refresh, 18-hole results, saved history and 320px layout.",

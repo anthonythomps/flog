@@ -1,3 +1,4 @@
+import { addTestPlayers } from "./fixtures.mjs";
 import { chromium, devices } from "@playwright/test";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({
@@ -13,6 +14,7 @@ try {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   const response = await page.goto("http://anthomps-mac.local:4173/");
+  await addTestPlayers(page);
   assert.equal(response.status(), 200);
   assert.equal(await page.evaluate(() => isSecureContext), false);
   assert.equal(
@@ -23,7 +25,7 @@ try {
     .getByRole("button", { name: "Start a round", exact: true })
     .click();
   await page.getByRole("button", { name: "Off to the first tee" }).click();
-  await page.getByRole("button", { name: "Increase Anthony score" }).click();
+  await page.getByRole("button", { name: "Increase Alex score" }).click();
   let saved = JSON.parse(
     await page.evaluate(() => localStorage.getItem("flog.local.v1")),
   );
@@ -34,7 +36,7 @@ try {
   await page.reload();
   await page.getByRole("button", { name: /Your round is right here/ }).click();
   assert.match(
-    await page.getByRole("button", { name: "Set Anthony to par" }).innerText(),
+    await page.getByRole("button", { name: "Set Alex to par" }).innerText(),
     /\+1/,
   );
   assert.deepEqual(errors, []);

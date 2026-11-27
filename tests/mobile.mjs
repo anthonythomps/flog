@@ -1,3 +1,4 @@
+import { addTestPlayers } from "./fixtures.mjs";
 import { chromium, devices } from "@playwright/test";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({
@@ -14,6 +15,7 @@ const page = await context.newPage();
 const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
 await page.goto("http://localhost:5173", { waitUntil: "networkidle" });
+await addTestPlayers(page);
 await page.evaluate(() => document.fonts.ready);
 await page.screenshot({ path: "artifacts/iphone-home.png", fullPage: true });
 assert.equal(
@@ -24,45 +26,45 @@ await page.getByRole("button", { name: "Start a round", exact: true }).click();
 await page.screenshot({ path: "artifacts/iphone-setup.png", fullPage: true });
 await page.getByLabel("Handicap basis").selectOption("manual");
 for (const [name, ph] of [
-  ["Anthony", "10"],
-  ["Nick", "4"],
-  ["Rich", "20"],
+  ["Alex", "10"],
+  ["Sam", "4"],
+  ["Taylor", "20"],
 ])
   await page
     .getByRole("spinbutton", { name: `${name} playing handicap` })
     .fill(ph);
 await page.getByRole("button", { name: "Off to the first tee" }).click();
 assert.equal(
-  await page.getByRole("button", { name: "Set Anthony to par" }).innerText(),
+  await page.getByRole("button", { name: "Set Alex to par" }).innerText(),
   "—\nTap for par",
 );
-await page.getByRole("button", { name: "Increase Anthony score" }).click();
-const anthonyScore = page.getByRole("button", { name: "Set Anthony to par" });
-assert.equal(await anthonyScore.locator("strong").innerText(), "5");
-assert.equal(await anthonyScore.locator("small").innerText(), "(+1)");
-await page.getByRole("button", { name: "Decrease Anthony score" }).click();
-await page.getByRole("button", { name: "Decrease Anthony score" }).click();
-assert.equal(await anthonyScore.locator("strong").innerText(), "3");
-assert.equal(await anthonyScore.locator("small").innerText(), "(-1)");
-await page.getByRole("button", { name: "Increase Anthony score" }).click();
-await page.getByRole("button", { name: "Increase Anthony score" }).click();
-await page.getByRole("button", { name: "Set Nick to par" }).click();
-await page.getByRole("button", { name: "Pick up Rich" }).click();
+await page.getByRole("button", { name: "Increase Alex score" }).click();
+const alexScore = page.getByRole("button", { name: "Set Alex to par" });
+assert.equal(await alexScore.locator("strong").innerText(), "5");
+assert.equal(await alexScore.locator("small").innerText(), "(+1)");
+await page.getByRole("button", { name: "Decrease Alex score" }).click();
+await page.getByRole("button", { name: "Decrease Alex score" }).click();
+assert.equal(await alexScore.locator("strong").innerText(), "3");
+assert.equal(await alexScore.locator("small").innerText(), "(-1)");
+await page.getByRole("button", { name: "Increase Alex score" }).click();
+await page.getByRole("button", { name: "Increase Alex score" }).click();
+await page.getByRole("button", { name: "Set Sam to par" }).click();
+await page.getByRole("button", { name: "Pick up Taylor" }).click();
 await page.screenshot({ path: "artifacts/iphone-scoring.png", fullPage: true });
 const saved = await page.evaluate(() => localStorage.getItem("flog.local.v1"));
 assert.ok(saved);
 await page.reload();
 await page.getByRole("button", { name: /Your round is right here/ }).click();
 assert.match(
-  await page.getByRole("button", { name: "Set Anthony to par" }).innerText(),
+  await page.getByRole("button", { name: "Set Alex to par" }).innerText(),
   /\+1/,
 );
 assert.match(
-  await page.getByRole("button", { name: "Set Nick to par" }).innerText(),
+  await page.getByRole("button", { name: "Set Sam to par" }).innerText(),
   /4\s*\(par\)/,
 );
 assert.match(
-  await page.getByRole("button", { name: "Set Rich to par" }).innerText(),
+  await page.getByRole("button", { name: "Set Taylor to par" }).innerText(),
   /P\/U/,
 );
 await page.getByRole("button", { name: "Exit round" }).click();

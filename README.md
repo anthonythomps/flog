@@ -1,6 +1,6 @@
 # FLOG golf scoring prototype
 
-FLOG is a mobile-first React and TypeScript app for one person to score the whole group. It uses Vite and local browser storage, with no accounts or backend. Its ivory, sage and softly illustrated design follows `design/soft-cartoon-reference.png`.
+FLOG is a mobile-first React and TypeScript app for one person to score the whole group. It uses Vite and local browser storage, with no accounts or backend. Its ivory, sage and softly illustrated design follows the local `design/soft-cartoon-reference.png`. That reference contains personal player details and is intentionally not tracked in Git.
 
 ## Run locally
 
@@ -78,9 +78,9 @@ Each award snapshots its eligible prize pool, tier odds and chosen prize before 
 
 ## Hennerton and handicaps
 
-Hole rows were checked on 27 November 2026 against the [club scorecard](https://www.hennertongolfclub.co.uk/course/scorecard/). Anthony's correction makes hole 18 par 5 on Yellow and White, total par 66. The app sums row yardages instead of copying potentially inconsistent published totals.
+Hole rows were checked on 27 November 2026 against the [club scorecard](https://www.hennertongolfclub.co.uk/course/scorecard/). The group’s correction makes hole 18 par 5 on Yellow and White, total par 66. The app sums row yardages instead of copying potentially inconsistent published totals.
 
-Anthony confirmed the corrected-layout ratings on 27 November 2026: **Yellow 62.3 / 104**, **White 63.2 / 106**, and **Red 64.1 / 109**. All are marked verified in course settings. Rating-category metadata is retained internally; the interface displays tee colours only. Existing browsers receive these course updates once, including the Red scorecard, without modifying saved round snapshots or overriding later course edits. Published source tables remain available from the [club](https://www.hennertongolfclub.co.uk/course/course-handicap-tables/).
+The group confirmed the corrected-layout ratings on 27 November 2026: **Yellow 62.3 / 104**, **White 63.2 / 106**, and **Red 64.1 / 109**. All are marked verified in course settings. Rating-category metadata is retained internally; the interface displays tee colours only. Existing browsers receive these course updates once, including the Red scorecard, without modifying saved round snapshots or overriding later course edits. Published source tables remain available from the [club](https://www.hennertongolfclub.co.uk/course/course-handicap-tables/).
 
 Choose tees beside each player during setup. Each entrant snapshots their tee, rating category, par, stroke indexes and yardages; handicap calculations, shots and Stableford points use that snapshot. Every player initially has Yellow selected (or the first available tee if a course has no Yellow). There is no separate default option or group tee selector. Scramble retains an explicitly labelled shared scoring tee because it records one score per team. Older rounds without individual tee snapshots continue to use their original shared tee.
 
@@ -147,3 +147,5 @@ For another static host, run `npm run build` and publish the contents of `dist/`
 - `scripts/offline.mjs` and `public/sw.js`: production offline shell.
 
 Fonts are locally bundled Nunito and DM Sans via Fontsource, under the SIL Open Font License. Icons use Lucide. The supplied concept image is a reference only and is not displayed as a page background.
+
+Player profiles and saved rounds live only in browser local storage. New installs start with an empty player list. The repository and deployed app contain no default personal player records; automated tests use fictional fixtures. Do not commit exported personal backups.

@@ -1,3 +1,4 @@
+import { addTestPlayers } from "./fixtures.mjs";
 import { chromium, devices } from "@playwright/test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -22,6 +23,7 @@ try {
     errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("http://localhost:5173", { waitUntil: "networkidle" });
+  await addTestPlayers(page);
   assert.equal(
     await page
       .locator(".topbar")
@@ -55,7 +57,7 @@ try {
       "pick-2",
     ].map((id, i) => ({
       id: `bag-${i}`,
-      player: "anthony",
+      player: "alex",
       key: `fixture-${i}`,
       hole: 0,
       prize: catalogue.findIndex((p) => p.id === id),
@@ -65,7 +67,7 @@ try {
       expired: i === 2,
       revealed: true,
     }));
-    for (const player of ["nick", "rich"])
+    for (const player of ["sam", "taylor"])
       r.awards.push({
         id: player,
         key: "scheduled-0",
@@ -104,7 +106,7 @@ try {
     4,
   );
   await page
-    .getByRole("button", { name: "Anthony power-ups", exact: true })
+    .getByRole("button", { name: "Alex power-ups", exact: true })
     .click();
   const inv = page.locator(".inventory-player");
   const scramble = inv
@@ -125,14 +127,14 @@ try {
   });
   await page.getByRole("button", { name: "Back to scoring" }).click();
   await page.getByRole("button", { name: "Go to hole 2", exact: true }).click();
-  const anthony = page.locator(".pre-hole-player").first();
+  const alex = page.locator(".pre-hole-player").first();
   assert.equal(
-    await anthony
+    await alex
       .getByRole("button", { name: "Spin (1)", exact: true })
       .isEnabled(),
     true,
   );
-  await anthony.getByRole("button", { name: "Spin (1)", exact: true }).click();
+  await alex.getByRole("button", { name: "Spin (1)", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Battle Golf prize reveal" });
   await dialog
     .getByRole("button", { name: "Choose what to keep", exact: true })
@@ -142,9 +144,7 @@ try {
     scale: "css",
   });
   await resume();
-  await page
-    .getByRole("button", { name: /Reveal Anthony’s saved prize/ })
-    .click();
+  await page.getByRole("button", { name: /Reveal Alex’s saved prize/ }).click();
   await dialog
     .getByRole("button", { name: "Choose what to keep", exact: true })
     .click();
@@ -157,8 +157,7 @@ try {
   assert.equal(saved.awards.find((a) => a.id === "bag-0").discarded, true);
   assert.equal(
     saved.awards.filter(
-      (a) =>
-        a.player === "anthony" && !a.used && !a.discarded && !a.pendingChoice,
+      (a) => a.player === "alex" && !a.used && !a.discarded && !a.pendingChoice,
     ).length,
     6,
   );
@@ -183,8 +182,7 @@ try {
   assert.equal(saved.awards.at(-1).discarded, true);
   assert.equal(
     saved.awards.filter(
-      (a) =>
-        a.player === "anthony" && !a.used && !a.discarded && !a.pendingChoice,
+      (a) => a.player === "alex" && !a.used && !a.discarded && !a.pendingChoice,
     ).length,
     6,
   );
@@ -217,8 +215,7 @@ try {
   );
   assert.equal(
     saved.awards.filter(
-      (a) =>
-        a.player === "anthony" && !a.used && !a.discarded && !a.pendingChoice,
+      (a) => a.player === "alex" && !a.used && !a.discarded && !a.pendingChoice,
     ).length,
     6,
   );

@@ -124,17 +124,13 @@ function confirmedTee(tee: Tee): Tee {
     ...tee,
     ...ratings,
     verified: true,
-    source: `CR ${ratings.rating} / slope ${ratings.slope}, ${ratings.category} category, confirmed by Anthony on 27 November 2026 for Hennerton ${tee.name} (par 66). Hole data from the club scorecard; Yellow and White hole 18 corrected to par 5.`,
+    source: `CR ${ratings.rating} / slope ${ratings.slope}, ${ratings.category} category, confirmed by the group on 27 November 2026 for Hennerton ${tee.name} (par 66). Hole data from the club scorecard; Yellow and White hole 18 corrected to par 5.`,
   };
 }
 export const seed: Store = {
   version: 1,
   appliedUpdates: [ratingUpdate],
-  players: [
-    { id: "anthony", name: "Anthony", hi: 14.9 },
-    { id: "nick", name: "Nick", hi: 8.3 },
-    { id: "rich", name: "Rich", hi: 18.8 },
-  ],
+  players: [],
   courses: [
     {
       id: "hennerton",

@@ -334,6 +334,22 @@ function App() {
                   Manage <ChevronRight size={16} />
                 </button>
               </div>
+              {data.players.length === 0 && (
+                <div className="panel empty">
+                  <Users size={28} />
+                  <h3>Bring your people.</h3>
+                  <p>
+                    Add players to this device to start your first round. Names
+                    and handicaps are saved only in this browser.
+                  </p>
+                  <button
+                    className="secondary"
+                    onClick={() => navigate("settings")}
+                  >
+                    Add players <Plus size={16} />
+                  </button>
+                </div>
+              )}
               <div className="regulars">
                 {data.players.map((p, i) => (
                   <div className="regular" key={p.id}>
@@ -1303,6 +1319,12 @@ function Setup({
           <div>
             <section className="panel">
               <Step n="03" title="Who’s coming?" />
+              {data.players.length === 0 && (
+                <p className="field-help">
+                  Add your players below. Their names and handicaps stay on this
+                  device.
+                </p>
+              )}
               {data.players.map((p, i) => (
                 <div className="setup-player" key={p.id}>
                   <label className="player-check">
@@ -1395,7 +1417,7 @@ function Setup({
             </section>
             <section className="panel">
               <Step n="04" title="Keep it fair" />
-              {!rated && (
+              {!rated && ps.length > 0 && (
                 <div className="warning">
                   <strong>
                     {scrambleTeeMismatch
@@ -2899,8 +2921,8 @@ function SettingsPage({
             <p>
               Hennerton hole data was checked against the club scorecard on 27
               November 2026. Hole 18 is corrected to par 5 on White and Yellow
-              per Anthony. Anthony confirmed Yellow 62.3/104, White 63.2/106 and
-              Red 64.1/109 on 27 November 2026.
+              per the group’s correction. The group confirmed Yellow 62.3/104,
+              White 63.2/106 and Red 64.1/109 on 27 November 2026.
             </p>
             <p>
               <a

@@ -16,7 +16,7 @@ import {
   isTierOdds,
 } from "./battleOdds";
 import {
-  seed,
+  seed as productionSeed,
   courseHandicap,
   playingHandicap,
   scrambleHandicap,
@@ -51,6 +51,8 @@ import {
   stealableAwards,
   defaultTee,
 } from "./model";
+import testPlayers from "../tests/players.json";
+const seed = { ...productionSeed, players: testPlayers };
 function round(): Round {
   const ps = seed.players.map((p, i) => ({ ...p, ph: [10, 4, 20][i] }));
   return {
@@ -63,7 +65,7 @@ function round(): Round {
     course: "Test",
     tee: structuredClone(seed.courses[0].tees[0]),
     players: ps,
-    teams: { anthony: "A", nick: "B", rich: "A" },
+    teams: { alex: "A", sam: "B", taylor: "A" },
     scores: Object.fromEntries(ps.map((p) => [p.id, Array(18).fill(null)])),
     hole: 0,
     handicapNote: "test",
@@ -127,16 +129,16 @@ test("blank is not par, pickup earns zero and never a gross score", () => {
   assert.equal(points(12, 4, 0), 0);
   assert.equal(points("pickup", 4, 2), 0);
   const r = round();
-  r.scores.anthony[0] = "pickup";
-  assert.equal(totals(r).find((p) => p.id === "anthony")!.gross, 0);
+  r.scores.alex[0] = "pickup";
+  assert.equal(totals(r).find((p) => p.id === "alex")!.gross, 0);
 });
 test("strokeplay net totals use only entered scores", () => {
   const r = round();
   r.format = "Strokeplay";
-  r.scores.anthony[0] = 5;
+  r.scores.alex[0] = 5;
   assert.equal(holeValue(r, r.players[0], 0), 4);
-  assert.equal(totals(r).find((p) => p.id === "anthony")!.value, 0);
-  assert.equal(totals(r).find((p) => p.id === "anthony")!.played, 1);
+  assert.equal(totals(r).find((p) => p.id === "alex")!.value, 0);
+  assert.equal(totals(r).find((p) => p.id === "alex")!.played, 1);
 });
 test("singles matchplay uses handicap difference and supports concessions", () => {
   const r = round();
@@ -144,19 +146,19 @@ test("singles matchplay uses handicap difference and supports concessions", () =
   r.players = r.players.slice(0, 2);
   assert.equal(received(r, r.players[0], 2), 1);
   assert.equal(received(r, r.players[1], 2), 0);
-  r.scores.anthony[2] = 4;
-  r.scores.nick[2] = 4;
-  assert.equal(totals(r)[0].id, "anthony");
+  r.scores.alex[2] = 4;
+  r.scores.sam[2] = 4;
+  assert.equal(totals(r)[0].id, "alex");
   assert.equal(totals(r)[0].value, 1);
-  r.scores.nick[0] = "conceded";
-  r.scores.anthony[0] = 5;
+  r.scores.sam[0] = "conceded";
+  r.scores.alex[0] = 5;
   assert.equal(totals(r)[0].value, 2);
 });
 test("combined adds both scores; best ball takes best net result", () => {
   const r = round();
-  r.scores.anthony[0] = 5;
-  r.scores.rich[0] = 6;
-  r.scores.nick[0] = 4;
+  r.scores.alex[0] = 5;
+  r.scores.taylor[0] = 6;
+  r.scores.sam[0] = 4;
   r.teamMode = "combined";
   assert.equal(teamTotals(r).find((t) => t.name === "Team A")!.value, 3);
   r.teamMode = "best-ball";
@@ -168,7 +170,7 @@ test("Wayneball pairs share total and lone player doubles; solo leader faces oth
   const r = round();
   r.game = "Wayneball";
   r.players.forEach((p) => (r.scores[p.id][0] = 4));
-  r.wayne[0] = "nick";
+  r.wayne[0] = "sam";
   assert.equal(waynePoints(r, r.players[0], 0), 5);
   assert.equal(waynePoints(r, r.players[1], 0), 5);
   assert.equal(waynePoints(r, r.players[2], 0), 6);
@@ -176,7 +178,7 @@ test("Wayneball pairs share total and lone player doubles; solo leader faces oth
   assert.equal(waynePoints(r, r.players[0], 0), 6);
   assert.equal(waynePoints(r, r.players[1], 0), 5);
   assert.equal(waynePoints(r, r.players[2], 0), 5);
-  assert.equal(wayneRemaining(r, "anthony", "solo"), 2);
+  assert.equal(wayneRemaining(r, "alex", "solo"), 2);
 });
 test("One Club cannot complete hole without all saved draws", () => {
   const r = round();
@@ -190,28 +192,28 @@ test("Battle loss spins go only to the worst scores including ties for last", ()
   const r = round();
   r.game = "Battle Golf";
   r.players.forEach((p) => (p.ph = 0));
-  r.scores.anthony[0] = 4;
-  r.scores.nick[0] = 5;
-  r.scores.rich[0] = 6;
+  r.scores.alex[0] = 4;
+  r.scores.sam[0] = 5;
+  r.scores.taylor[0] = 6;
   r.settled = [0];
   assert.deepEqual(spinKeys(r, r.players[0]), ["scheduled-0"]);
   assert.deepEqual(spinKeys(r, r.players[1]), ["scheduled-0"]);
   assert.deepEqual(spinKeys(r, r.players[2]), ["scheduled-0", "loss-0"]);
-  r.scores.nick[0] = 6;
+  r.scores.sam[0] = 6;
   assert.deepEqual(spinKeys(r, r.players[1]), ["scheduled-0", "loss-0"]);
   assert.deepEqual(spinKeys(r, r.players[2]), ["scheduled-0", "loss-0"]);
-  r.scores.nick[0] = 4;
+  r.scores.sam[0] = 4;
   assert.deepEqual(spinKeys(r, r.players[1]), ["scheduled-0"]);
-  r.scores.rich[0] = 4;
+  r.scores.taylor[0] = 4;
   assert.deepEqual(spinKeys(r, r.players[2]), ["scheduled-0"]);
 });
 test("awards, inventory, draws, choices, paused status and snapshots survive storage recovery", () => {
   const r = round();
   r.status = "paused";
-  r.awards = [newAward("anthony", "scheduled-0", 0)];
-  r.clubs["anthony-0"] = "Driver";
+  r.awards = [newAward("alex", "scheduled-0", 0)];
+  r.clubs["alex-0"] = "Driver";
   r.wayne[0] = "solo";
-  r.scores.anthony[0] = 5;
+  r.scores.alex[0] = 5;
   const data = structuredClone(seed);
   data.rounds = [r];
   data.players[0].hi = 5;
@@ -222,7 +224,7 @@ test("awards, inventory, draws, choices, paused status and snapshots survive sto
   const result = loadStore(storage);
   assert.equal(result.error, "");
   assert.deepEqual(result.data, data);
-  assert.equal(result.data.rounds[0].players[0].hi, 14.9);
+  assert.equal(result.data.rounds[0].players[0].hi, 15);
   assert.equal(result.data.rounds[0].awards[0].prize, r.awards[0].prize);
 });
 test("invalid storage is surfaced without treating it as a new empty scorebook", () => {
@@ -244,8 +246,8 @@ test("each player gets their selected tee's rating, allowance, par and stroke in
   r.players[0].tee.holes[0].par = 5;
   r.players[0].tee.holes[0].si = 18;
   r.players[1].tee = structuredClone(seed.courses[0].tees[0]);
-  r.scores.anthony[0] = 5;
-  r.scores.nick[0] = 5;
+  r.scores.alex[0] = 5;
+  r.scores.sam[0] = 5;
   assert.equal(received(r, r.players[0], 0), 0);
   assert.equal(holeValue(r, r.players[0], 0), 2);
   assert.equal(holeValue(r, r.players[1], 0), 1);
@@ -341,7 +343,7 @@ test("catalogue JSON has all four new prizes with the agreed tiers, durations an
   );
 });
 test("catalogue reordering and editing cannot change saved awards, including legacy numeric awards", () => {
-  const a = newAward("anthony", "test", 0);
+  const a = newAward("alex", "test", 0);
   const original = structuredClone(prizeForAward(a));
   const edited = prizes
     .map((p) => ({ ...p, name: "Updated name", rule: "Updated rule" }))
@@ -364,7 +366,7 @@ test("one-use targeted power-ups record eligible players and cannot be used agai
   const awarded = (id: string) => {
     const index = prizes.findIndex((p) => p.id === id);
     return {
-      ...newAward("anthony", id, 0),
+      ...newAward("alex", id, 0),
       prize: index,
       prizeId: id,
       powerUp: structuredClone(prizes[index]),
@@ -374,26 +376,26 @@ test("one-use targeted power-ups record eligible players and cannot be used agai
   for (const id of ["reverse-mulligan", "pick-me", "swapsies"]) {
     r.awards = [awarded(id)];
     const a = r.awards[0];
-    assert.throws(() => usePowerUp(r, a.id, "anthony"), /eligible/);
+    assert.throws(() => usePowerUp(r, a.id, "alex"), /eligible/);
     assert.throws(() => usePowerUp(r, a.id), /eligible/);
     const scores = structuredClone(r.scores);
-    r = usePowerUp(r, a.id, "nick");
-    assert.equal(r.awards[0].targetPlayer, "nick");
+    r = usePowerUp(r, a.id, "sam");
+    assert.equal(r.awards[0].targetPlayer, "sam");
     assert.equal(r.awards[0].usedOnHole, 0);
     assert.equal(r.awards[0].used, true);
     assert.deepEqual(r.scores, scores);
-    assert.throws(() => usePowerUp(r, a.id, "rich"), /cannot/);
+    assert.throws(() => usePowerUp(r, a.id, "taylor"), /cannot/);
   }
   r.awards = [awarded("thats-my-ball")];
-  r = usePowerUp(r, r.awards[0].id, "anthony");
-  assert.equal(r.awards[0].targetPlayer, "anthony");
+  r = usePowerUp(r, r.awards[0].id, "alex");
+  assert.equal(r.awards[0].targetPlayer, "alex");
   const data = structuredClone(seed);
   data.rounds = [r];
   assert.equal(validateStore(data), true);
   assert.equal(
     loadStore({ getItem: () => JSON.stringify(data) }).data.rounds[0].awards[0]
       .targetPlayer,
-    "anthony",
+    "alex",
   );
   r.awards = [awarded("bigger-holes")];
   assert.throws(() => usePowerUp(r, r.awards[0].id), /not manually/);
@@ -408,7 +410,7 @@ test("wheel always lands the saved award at the pointer across catalogue sizes",
     }
   assert.throws(() => wheelLanding(-1, 11));
   assert.throws(() => wheelLanding(11, 11));
-  const award = newAward("anthony", "wheel", 0);
+  const award = newAward("alex", "wheel", 0);
   const selected = prizeForAward(award);
   const withoutSaved = prizes.filter((p) => p.id !== selected.id).reverse();
   const items = wheelPrizes({ ...award, draw: undefined }, withoutSaved);
@@ -468,32 +470,32 @@ test("round-long prizes leave only their owners pool, while consumables can repe
   const owned = prizes
     .filter((p) => p.duration === "Rest of round")
     .map((p, i) => ({
-      ...newAward("anthony", "fixture-" + p.id, 0),
+      ...newAward("alex", "fixture-" + p.id, 0),
       prize: prizes.findIndex((x) => x.id === p.id),
       prizeId: p.id,
       powerUp: structuredClone(p),
     }));
   const r = round();
   r.awards = owned;
-  const pool = eligiblePowerUps("anthony", owned);
+  const pool = eligiblePowerUps("alex", owned);
   assert.equal(
     pool.some((p) => p.duration === "Rest of round"),
     false,
   );
-  assert.equal(eligiblePowerUps("nick", owned).length, prizes.length);
+  assert.equal(eligiblePowerUps("sam", owned).length, prizes.length);
   for (const t of ["Common", "Rare", "Legendary"] as const)
     assert.ok(Math.abs(tierShares(pool)[t] - tierOdds[t]) < 1e-10);
   const mulligan = {
-    ...newAward("anthony", "mulligan", 0),
+    ...newAward("alex", "mulligan", 0),
     prizeId: "mulligan",
     powerUp: structuredClone(prizes.find((p) => p.id === "mulligan")!),
   };
   assert.ok(
-    eligiblePowerUps("anthony", [...owned, mulligan]).some(
+    eligiblePowerUps("alex", [...owned, mulligan]).some(
       (p) => p.id === "mulligan",
     ),
   );
-  const saved = newAward("anthony", "scheduled-6", 6, owned);
+  const saved = newAward("alex", "scheduled-6", 6, owned);
   assert.equal(
     saved.draw!.pool.some((p) => p.duration === "Rest of round"),
     false,
@@ -504,13 +506,13 @@ test("round-long prizes leave only their owners pool, while consumables can repe
   data.rounds = [r];
   const recovered = loadStore({ getItem: () => JSON.stringify(data) }).data;
   assert.deepEqual(
-    eligiblePowerUps("anthony", recovered.rounds[0].awards).map((p) => p.id),
+    eligiblePowerUps("alex", recovered.rounds[0].awards).map((p) => p.id),
     pool.map((p) => p.id),
   );
   assert.throws(() => drawPrize([]), /No eligible/);
 });
 test("saved draw pool and odds remain stable when the live catalogue or ownership changes", () => {
-  const a = newAward("anthony", "test", 0);
+  const a = newAward("alex", "test", 0);
   const items = wheelPrizes(a, []);
   assert.deepEqual(items, a.draw!.pool);
   assert.deepEqual(wheelOdds(a), tierOdds);
@@ -565,7 +567,7 @@ test("Battle Golf pre-hole progress survives recovery and validates hole indexes
   assert.equal(validateStore(store), false);
 });
 
-function power(id: string, player = "anthony", key = `fixture-${id}`) {
+function power(id: string, player = "alex", key = `fixture-${id}`) {
   const a = newAward(player, key, 0);
   const p = prizes.find((p) => p.id === id)!;
   return {
@@ -595,26 +597,26 @@ test("legacy saved tier names migrate with snapshot odds and recover normally", 
 test("stealing moves a usable award without recreating the original owner's spin", () => {
   let r = round();
   r.game = "Battle Golf";
-  r.awards = [power("ill-take-that"), power("tee-up", "nick", "scheduled-0")];
+  r.awards = [power("ill-take-that"), power("tee-up", "sam", "scheduled-0")];
   const [thief, stolen] = r.awards;
   assert.equal(stealableAwards(r, thief).length, 1);
-  r = usePowerUp(r, thief.id, "nick", { selectedAward: stolen.id });
-  assert.equal(r.awards.find((a) => a.id === stolen.id)!.player, "anthony");
-  assert.equal(r.awards.find((a) => a.id === stolen.id)!.earnedBy, "nick");
+  r = usePowerUp(r, thief.id, "sam", { selectedAward: stolen.id });
+  assert.equal(r.awards.find((a) => a.id === stolen.id)!.player, "alex");
+  assert.equal(r.awards.find((a) => a.id === stolen.id)!.earnedBy, "sam");
   assert.equal(spinKeys(r, r.players[1]).includes("scheduled-0"), false);
-  for (const p of ["anthony", "nick"])
+  for (const p of ["alex", "sam"])
     assert.equal(
       eligiblePowerUps(p, r.awards).some((p) => p.id === "tee-up"),
       false,
     );
   assert.throws(() =>
-    usePowerUp(r, thief.id, "nick", { selectedAward: stolen.id }),
+    usePowerUp(r, thief.id, "sam", { selectedAward: stolen.id }),
   );
   const restored = loadStore({
     getItem: () => JSON.stringify({ ...structuredClone(seed), rounds: [r] }),
   });
   assert.equal(restored.error, "");
-  assert.equal(restored.data.rounds[0].awards[1].transferredFrom, "nick");
+  assert.equal(restored.data.rounds[0].awards[1].transferredFrom, "sam");
 });
 test("No thanks consumes both powers and blocks theft or a targeted effect", () => {
   for (const id of [
@@ -624,21 +626,17 @@ test("No thanks consumes both powers and blocks theft or a targeted effect", () 
     "swapsies",
   ]) {
     const r = round();
-    r.awards = [
-      power(id),
-      power("no-thanks", "nick"),
-      power("mulligan", "nick"),
-    ];
-    const next = usePowerUp(r, r.awards[0].id, "nick", {
+    r.awards = [power(id), power("no-thanks", "sam"), power("mulligan", "sam")];
+    const next = usePowerUp(r, r.awards[0].id, "sam", {
       blockAward: r.awards[1].id,
       selectedAward: r.awards[2].id,
     });
     assert.equal(next.awards[0].blockedBy, r.awards[1].id);
     assert.equal(next.awards[0].used, true);
     assert.equal(next.awards[1].used, true);
-    assert.equal(next.awards[2].player, "nick");
+    assert.equal(next.awards[2].player, "sam");
     assert.throws(() =>
-      usePowerUp(r, r.awards[0].id, "rich", { blockAward: r.awards[1].id }),
+      usePowerUp(r, r.awards[0].id, "taylor", { blockAward: r.awards[1].id }),
     );
   }
 });
@@ -653,8 +651,8 @@ test("You decide grants a chosen eligible award and the caddy records a club", (
   });
   assert.equal(prizeForAward(r.awards.at(-1)!).id, "bigger-holes");
   assert.equal(r.awards.at(-1)!.revealed, true);
-  assert.throws(() => usePowerUp(r, r.awards[1].id, "nick"));
-  r = usePowerUp(r, r.awards[1].id, "nick", { club: "Putter" });
+  assert.throws(() => usePowerUp(r, r.awards[1].id, "sam"));
+  r = usePowerUp(r, r.awards[1].id, "sam", { club: "Putter" });
   assert.equal(r.awards[1].selectedClub, "Putter");
 });
 test("Pick 2 consumes once at spin time, saves two draws and never rerolls on recovery", () => {
@@ -662,11 +660,11 @@ test("Pick 2 consumes once at spin time, saves two draws and never rerolls on re
   r.game = "Battle Golf";
   r.awards = [power("pick-2")];
   assert.throws(() => usePowerUp(r, r.awards[0].id));
-  const draw = spinForPlayer(r, "anthony", "scheduled-0", r.awards[0].id);
+  const draw = spinForPlayer(r, "alex", "scheduled-0", r.awards[0].id);
   assert.equal(draw.awards.length, 2);
   assert.equal(draw.round.awards.length, 3);
   assert.equal(draw.round.awards[0].used, true);
-  assert.throws(() => spinForPlayer(draw.round, "anthony", "scheduled-0"));
+  assert.throws(() => spinForPlayer(draw.round, "alex", "scheduled-0"));
   const saved = loadStore({
     getItem: () =>
       JSON.stringify({ ...structuredClone(seed), rounds: [draw.round] }),
@@ -676,26 +674,26 @@ test("Pick 2 consumes once at spin time, saves two draws and never rerolls on re
     saved.data.rounds[0].awards.map((a) => a.id),
     draw.round.awards.map((a) => a.id),
   );
-  assert.throws(() => spinForPlayer(r, "nick", "scheduled-0", r.awards[0].id));
-  assert.equal(spinForPlayer(r, "anthony", "scheduled-0").awards.length, 1);
+  assert.throws(() => spinForPlayer(r, "sam", "scheduled-0", r.awards[0].id));
+  assert.equal(spinForPlayer(r, "alex", "scheduled-0").awards.length, 1);
 });
 
 test("inventory cap counts duplicate copies and used powers free a slot", () => {
   let r = round();
   r.game = "Battle Golf";
   r.awards = Array.from({ length: 6 }, (_, i) =>
-    power("mulligan", "anthony", `fixture-${i}`),
+    power("mulligan", "alex", `fixture-${i}`),
   );
-  assert.equal(inventoryCount("anthony", r.awards), 6);
+  assert.equal(inventoryCount("alex", r.awards), 6);
   assert.equal(inventoryGroups(r.awards)[0].length, 6);
-  const fullDraw = spinForPlayer(r, "anthony", "scheduled-0");
+  const fullDraw = spinForPlayer(r, "alex", "scheduled-0");
   assert.equal(fullDraw.awards[0].pendingChoice, true);
-  assert.equal(inventoryCount("anthony", fullDraw.round.awards), 6);
+  assert.equal(inventoryCount("alex", fullDraw.round.awards), 6);
   r = usePowerUp(r, r.awards[0].id);
-  assert.equal(inventoryCount("anthony", r.awards), 5);
+  assert.equal(inventoryCount("alex", r.awards), 5);
   assert.equal(inventoryGroups(r.awards).find((g) => !g[0].used)!.length, 5);
-  r = spinForPlayer(r, "anthony", "scheduled-0").round;
-  assert.equal(inventoryCount("anthony", r.awards), 6);
+  r = spinForPlayer(r, "alex", "scheduled-0").round;
+  assert.equal(inventoryCount("alex", r.awards), 6);
 });
 test("Pick 2 respects capacity after consuming its own card", () => {
   const r = round();
@@ -704,19 +702,19 @@ test("Pick 2 respects capacity after consuming its own card", () => {
     power("pick-2"),
     ...Array.from({ length: 5 }, () => power("mulligan")),
   ];
-  const full = spinForPlayer(r, "anthony", "scheduled-0", r.awards[0].id);
+  const full = spinForPlayer(r, "alex", "scheduled-0", r.awards[0].id);
   assert.equal(full.awards[0].pendingChoice, undefined);
   assert.equal(full.awards[1].pendingChoice, true);
-  assert.equal(inventoryCount("anthony", full.round.awards), 6);
+  assert.equal(inventoryCount("alex", full.round.awards), 6);
   r.awards.pop();
-  const result = spinForPlayer(r, "anthony", "scheduled-0", r.awards[0].id);
-  assert.equal(inventoryCount("anthony", result.round.awards), 6);
+  const result = spinForPlayer(r, "alex", "scheduled-0", r.awards[0].id);
+  assert.equal(inventoryCount("alex", result.round.awards), 6);
 });
 test("full inventory replacement and discard choices persist across recovery", () => {
   const r = round();
   r.game = "Battle Golf";
   r.awards = Array.from({ length: 6 }, () => power("mulligan"));
-  const spin = spinForPlayer(r, "anthony", "scheduled-0");
+  const spin = spinForPlayer(r, "alex", "scheduled-0");
   const id = spin.awards[0].id;
   const recovered = loadStore({
     getItem: () =>
@@ -729,11 +727,11 @@ test("full inventory replacement and discard choices persist across recovery", (
     id,
     r.awards[0].id,
   );
-  assert.equal(inventoryCount("anthony", replaced.awards), 6);
+  assert.equal(inventoryCount("alex", replaced.awards), 6);
   assert.equal(replaced.awards[0].discarded, true);
   assert.equal(replaced.awards.at(-1)!.revealed, true);
   const discarded = resolvePowerChoice(spin.round, id);
-  assert.equal(inventoryCount("anthony", discarded.awards), 6);
+  assert.equal(inventoryCount("alex", discarded.awards), 6);
   assert.equal(discarded.awards.at(-1)!.discarded, true);
   assert.throws(() => resolvePowerChoice(replaced, id));
   assert.throws(() => resolvePowerChoice(spin.round, id, "someone-else"));
@@ -756,7 +754,7 @@ test("unused one-hole powers never expire and previous expired cards recover", (
   recovered.awards.push(second);
   assert.equal(inventoryGroups(recovered.awards)[0].length, 2);
   assert.equal(
-    eligiblePowerUps("anthony", recovered.awards).some(
+    eligiblePowerUps("alex", recovered.awards).some(
       (p) => p.id === "one-man-scramble",
     ),
     true,
@@ -773,9 +771,9 @@ test("Battle strokeplay awards the worst net score, including tied last but not 
   assert.equal(spinKeys(r, r.players[0]).includes("loss-0"), false);
   assert.equal(spinKeys(r, r.players[1]).includes("loss-0"), false);
   assert.equal(spinKeys(r, r.players[2]).includes("loss-0"), true);
-  r.scores.nick[0] = 6;
+  r.scores.sam[0] = 6;
   assert.equal(spinKeys(r, r.players[1]).includes("loss-0"), true);
-  r.scores.anthony[0] = 6;
+  r.scores.alex[0] = 6;
   r.players.forEach((p) =>
     assert.equal(spinKeys(r, p).includes("loss-0"), false),
   );
@@ -865,23 +863,23 @@ test("Sixes waits for complete scores, ranks net strokes and recalculates edited
   r.game = "Sixes";
   r.format = "Strokeplay";
   r.players.forEach((p) => (p.ph = 0));
-  r.scores.anthony[0] = 4;
-  r.scores.nick[0] = 5;
+  r.scores.alex[0] = 4;
+  r.scores.sam[0] = 5;
   assert.equal(sixesPoints(r, r.players[0], 0), null);
   assert.equal(totals(r)[0].value, 0);
   assert.equal(totals(r)[0].played, 0);
-  r.scores.rich[0] = 6;
+  r.scores.taylor[0] = 6;
   r.players[2].ph = 36;
   assert.deepEqual(
     r.players.map((p) => sixesPoints(r, p, 0)),
     [3, 0, 3],
   );
-  r.scores.anthony[0] = 3;
-  assert.equal(totals(r)[0].id, "anthony");
+  r.scores.alex[0] = 3;
+  assert.equal(totals(r)[0].id, "alex");
   assert.equal(totals(r)[0].value, 4);
-  r.scores.rich[0] = null;
+  r.scores.taylor[0] = null;
   assert.equal(totals(r)[0].value, 0);
-  r.scores.rich[0] = "pickup";
+  r.scores.taylor[0] = "pickup";
   assert.equal(holeReady(r, 0), false);
 });
 test("Sixes totals award 108 points over 18 holes and survive refresh and completion", () => {
@@ -917,4 +915,15 @@ test("Sixes totals award 108 points over 18 holes and survive refresh and comple
     }),
     false,
   );
+});
+
+test("new installations contain no player records and existing local profiles are preserved", () => {
+  assert.deepEqual(productionSeed.players, []);
+  assert.deepEqual(loadStore({ getItem: () => null }).data.players, []);
+  const r = round();
+  const local = { ...structuredClone(seed), rounds: [r] };
+  const recovered = loadStore({ getItem: () => JSON.stringify(local) });
+  assert.equal(recovered.error, "");
+  assert.deepEqual(recovered.data.players, local.players);
+  assert.deepEqual(recovered.data.rounds, [r]);
 });

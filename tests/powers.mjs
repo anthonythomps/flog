@@ -1,3 +1,4 @@
+import { addTestPlayers } from "./fixtures.mjs";
 import { chromium, devices } from "@playwright/test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -22,6 +23,7 @@ try {
     errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("http://localhost:5173", { waitUntil: "networkidle" });
+  await addTestPlayers(page);
   await page
     .getByRole("button", { name: "Start a round", exact: true })
     .click();
@@ -32,14 +34,14 @@ try {
       r = data.rounds[0];
     r.startedHoles = [0];
     r.awards = [
-      ["ill-take-that", "anthony"],
-      ["ill-take-that", "anthony"],
-      ["you-decide", "anthony"],
-      ["pick-2", "anthony"],
-      ["chuck-it", "anthony"],
-      ["im-the-caddy", "anthony"],
-      ["mulligan", "nick"],
-      ["no-thanks", "nick"],
+      ["ill-take-that", "alex"],
+      ["ill-take-that", "alex"],
+      ["you-decide", "alex"],
+      ["pick-2", "alex"],
+      ["chuck-it", "alex"],
+      ["im-the-caddy", "alex"],
+      ["mulligan", "sam"],
+      ["no-thanks", "sam"],
     ].map(([id, player], i) => ({
       id: `fixture-${i}`,
       player,
@@ -62,7 +64,7 @@ try {
   };
   await resume();
   await page
-    .getByRole("button", { name: "Anthony power-ups", exact: true })
+    .getByRole("button", { name: "Alex power-ups", exact: true })
     .click();
   const inv = page.locator(".inventory-player");
   const use = async (name) =>
@@ -74,9 +76,9 @@ try {
       .click();
   const dialog = page.getByRole("dialog");
   await use("I’ll take that");
-  await dialog.getByLabel("Choose another player").selectOption("nick");
+  await dialog.getByLabel("Choose another player").selectOption("sam");
   await dialog.getByLabel("Power-up to steal").selectOption("fixture-6");
-  await dialog.getByRole("checkbox", { name: /Nick uses No thanks/ }).check();
+  await dialog.getByRole("checkbox", { name: /Sam uses No thanks/ }).check();
   await dialog
     .getByRole("button", { name: "Use power-up", exact: true })
     .click();
@@ -92,12 +94,12 @@ try {
   assert.equal(await thefts.count(), 1);
   assert.doesNotMatch(await thefts.innerText(), /×2/);
   await use("I’ll take that");
-  await dialog.getByLabel("Choose another player").selectOption("nick");
+  await dialog.getByLabel("Choose another player").selectOption("sam");
   await dialog.getByLabel("Power-up to steal").selectOption("fixture-6");
   await dialog
     .getByRole("button", { name: "Use power-up", exact: true })
     .click();
-  await inv.getByText("Stolen from Nick", { exact: true }).waitFor();
+  await inv.getByText("Stolen from Sam", { exact: true }).waitFor();
   assert.equal(
     await inv
       .locator(".inventory-item")
@@ -106,7 +108,7 @@ try {
     0,
   );
   await use("I’m the caddy");
-  await dialog.getByLabel("Choose another player").selectOption("nick");
+  await dialog.getByLabel("Choose another player").selectOption("sam");
   await dialog.getByLabel("Club for their next shot").selectOption("Putter");
   await dialog
     .getByRole("button", { name: "Use power-up", exact: true })
@@ -119,12 +121,12 @@ try {
     0,
   );
   await page
-    .getByRole("button", { name: "Nick power-ups", exact: true })
+    .getByRole("button", { name: "Sam power-ups", exact: true })
     .click();
   await inv.getByText(/No power-ups in your bag/).waitFor();
   assert.equal(await inv.locator(".inventory-item").count(), 0);
   await page
-    .getByRole("button", { name: "Anthony power-ups", exact: true })
+    .getByRole("button", { name: "Alex power-ups", exact: true })
     .click();
   await use("You decide");
   await dialog.getByLabel("Choose your power-up").selectOption("bigger-holes");
@@ -165,9 +167,9 @@ try {
   });
   await resume();
   await page
-    .getByRole("button", { name: "Anthony power-ups", exact: true })
+    .getByRole("button", { name: "Alex power-ups", exact: true })
     .click();
-  await inv.getByText("Stolen from Nick", { exact: true }).waitFor();
+  await inv.getByText("Stolen from Sam", { exact: true }).waitFor();
   await page.evaluate(() => {
     const data = JSON.parse(localStorage.getItem("flog.local.v1"));
     data.rounds[0].hole = 1;
@@ -185,7 +187,7 @@ try {
   );
   const gained = saved.awards.filter(
     (a) =>
-      (a.key === "scheduled-0" && (a.earnedBy ?? a.player) === "anthony") ||
+      (a.key === "scheduled-0" && (a.earnedBy ?? a.player) === "alex") ||
       a.key === "bonus-fixture-3",
   );
   assert.equal(gained.length, 2);
@@ -193,7 +195,7 @@ try {
   // Refresh with both prizes saved; neither draw should be regenerated.
   await resume();
   await page
-    .getByRole("button", { name: /Reveal Anthony’s saved prize/ })
+    .getByRole("button", { name: /Reveal Alex’s saved prize/ })
     .first()
     .click();
   for (let i = 0; i < 2; i++)
@@ -209,7 +211,7 @@ try {
   assert.equal(saved.awards.length, 11);
   assert.equal(
     saved.awards.filter(
-      (a) => (a.earnedBy ?? a.player) === "nick" && a.key === "scheduled-0",
+      (a) => (a.earnedBy ?? a.player) === "sam" && a.key === "scheduled-0",
     ).length,
     1,
   );

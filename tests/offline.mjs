@@ -1,3 +1,4 @@
+import { addTestPlayers } from "./fixtures.mjs";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { resolve, extname } from "node:path";
@@ -48,6 +49,7 @@ try {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("http://localhost:4174/flog/");
+  await addTestPlayers(page);
   await page
     .getByRole("button", { name: "Start a round", exact: true })
     .waitFor();
@@ -64,12 +66,12 @@ try {
     .getByRole("button", { name: "Start a round", exact: true })
     .click();
   await page.getByRole("button", { name: "Off to the first tee" }).click();
-  await page.getByRole("button", { name: "Increase Anthony score" }).click();
+  await page.getByRole("button", { name: "Increase Alex score" }).click();
   await context.setOffline(true);
   await page.reload();
   await page.getByRole("button", { name: /Your round is right here/ }).click();
   assert.match(
-    await page.getByRole("button", { name: "Set Anthony to par" }).innerText(),
+    await page.getByRole("button", { name: "Set Alex to par" }).innerText(),
     /\+1/,
   );
   assert.equal(

@@ -1,3 +1,4 @@
+import { addTestPlayers } from "./fixtures.mjs";
 import { chromium, devices } from "@playwright/test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -22,6 +23,7 @@ try {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("http://localhost:5173/", { waitUntil: "networkidle" });
+  await addTestPlayers(page);
   await page
     .getByRole("button", { name: "Start a round", exact: true })
     .click();
@@ -39,7 +41,7 @@ try {
       "swapsies",
     ].map((id) => ({
       id,
-      player: "anthony",
+      player: "alex",
       key: "fixture-" + id,
       prize: catalogue.findIndex((p) => p.id === id),
       prizeId: id,
@@ -54,7 +56,7 @@ try {
   await page.reload();
   await page.getByRole("button", { name: /Your round is right here/ }).click();
   await page
-    .getByRole("button", { name: "Anthony power-ups", exact: true })
+    .getByRole("button", { name: "Alex power-ups", exact: true })
     .click();
   const inventory = page.locator(".inventory-player").first();
   const bigger = inventory
@@ -67,10 +69,10 @@ try {
     0,
   );
   for (const [id, name, target] of [
-    ["reverse-mulligan", "Reverse Mulligan", "nick"],
-    ["pick-me", "Pick me!", "rich"],
-    ["thats-my-ball", "That’s My Ball", "anthony"],
-    ["swapsies", "Swapsies", "nick"],
+    ["reverse-mulligan", "Reverse Mulligan", "sam"],
+    ["pick-me", "Pick me!", "taylor"],
+    ["thats-my-ball", "That’s My Ball", "alex"],
+    ["swapsies", "Swapsies", "sam"],
   ]) {
     await inventory
       .locator(".inventory-item")
@@ -85,7 +87,7 @@ try {
     assert.equal(await confirm.isDisabled(), true);
     const selector = dialog.getByRole("combobox");
     assert.equal(
-      await selector.locator('option[value="anthony"]').count(),
+      await selector.locator('option[value="alex"]').count(),
       id === "thats-my-ball" ? 1 : 0,
     );
     await selector.selectOption(target);
@@ -109,7 +111,7 @@ try {
   await page.reload();
   await page.getByRole("button", { name: /Your round is right here/ }).click();
   await page
-    .getByRole("button", { name: "Anthony power-ups", exact: true })
+    .getByRole("button", { name: "Alex power-ups", exact: true })
     .click();
   assert.equal(await inventory.locator(".inventory-item").count(), 1);
   assert.equal(

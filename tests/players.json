@@ -1,0 +1,17 @@
+[
+  {
+    "id": "alex",
+    "name": "Alex",
+    "hi": 15.0
+  },
+  {
+    "id": "sam",
+    "name": "Sam",
+    "hi": 8.4
+  },
+  {
+    "id": "taylor",
+    "name": "Taylor",
+    "hi": 18.7
+  }
+]

@@ -1,3 +1,4 @@
+import { addTestPlayers } from "./fixtures.mjs";
 import { chromium, devices } from "@playwright/test";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({
@@ -15,11 +16,12 @@ try {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("http://localhost:5173/", { waitUntil: "networkidle" });
+  await addTestPlayers(page);
   await page
     .getByRole("button", { name: "Start a round", exact: true })
     .click();
   assert.equal(await page.getByLabel("Handicap basis").inputValue(), "rated");
-  for (const name of ["Anthony", "Nick", "Rich"]) {
+  for (const name of ["Alex", "Sam", "Taylor"]) {
     const selector = page.getByLabel(`${name} tees`, { exact: true });
     assert.equal(await selector.inputValue(), "yellow");
     assert.deepEqual(await selector.locator("option").allTextContents(), [
@@ -32,8 +34,8 @@ try {
     await page.getByLabel("Default tees", { exact: true }).count(),
     0,
   );
-  await page.getByLabel("Nick tees", { exact: true }).selectOption("white");
-  await page.getByLabel("Rich tees", { exact: true }).selectOption("red");
+  await page.getByLabel("Sam tees", { exact: true }).selectOption("white");
+  await page.getByLabel("Taylor tees", { exact: true }).selectOption("red");
   await page.screenshot({
     path: "artifacts/iphone-individual-tees-setup.png",
     fullPage: true,
@@ -52,12 +54,12 @@ try {
   assert.deepEqual(
     store.rounds[0].players.map((p) => [p.name, p.tee.id, p.ph]),
     [
-      ["Anthony", "yellow", 10],
-      ["Nick", "white", 5],
-      ["Rich", "red", 15],
+      ["Alex", "yellow", 10],
+      ["Sam", "white", 5],
+      ["Taylor", "red", 15],
     ],
   );
-  for (const name of ["Anthony", "Nick", "Rich"])
+  for (const name of ["Alex", "Sam", "Taylor"])
     await page.getByRole("button", { name: `Set ${name} to par` }).click();
   const rows = page.locator(".player-score");
   for (const [index, yards, points] of [
@@ -80,10 +82,10 @@ try {
     scale: "css",
   });
   await page.getByRole("button", { name: "Scorecard", exact: true }).click();
-  const nickColumn = page.getByRole("columnheader", { name: "Nick White" });
-  await nickColumn.waitFor();
+  const samColumn = page.getByRole("columnheader", { name: "Sam White" });
+  await samColumn.waitFor();
   assert.equal(
-    await page.getByRole("columnheader", { name: "Rich Red" }).count(),
+    await page.getByRole("columnheader", { name: "Taylor Red" }).count(),
     1,
   );
   await page.screenshot({
@@ -186,7 +188,7 @@ try {
   await unrated
     .getByRole("button", { name: "Start a round", exact: true })
     .click();
-  await unrated.getByLabel("Nick tees", { exact: true }).selectOption("white");
+  await unrated.getByLabel("Sam tees", { exact: true }).selectOption("white");
   assert.equal(
     await unrated
       .getByRole("button", { name: "Off to the first tee" })

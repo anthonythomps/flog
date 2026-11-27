@@ -1,3 +1,4 @@
+import { addTestPlayers } from "./fixtures.mjs";
 import { chromium, devices } from "@playwright/test";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({
@@ -14,24 +15,25 @@ const page = await ctx.newPage();
 const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
 await page.goto("http://localhost:5173", { waitUntil: "networkidle" });
+await addTestPlayers(page);
 await page.getByRole("button", { name: "Start a round", exact: true }).click();
 await page.getByLabel("Handicap basis").selectOption("scratch");
 await page.getByRole("button", { name: "Off to the first tee" }).click();
 for (let h = 0; h < 18; h++) {
-  for (const name of ["Anthony", "Nick", "Rich"])
+  for (const name of ["Alex", "Sam", "Taylor"])
     await page.getByRole("button", { name: `Set ${name} to par` }).click();
   if (h < 17)
     await page.getByRole("button", { name: "Next hole", exact: true }).click();
 }
 await page.getByRole("button", { name: "Finish round", exact: true }).click();
 await page.getByRole("button", { name: "Finish & see results" }).click();
-await page.getByText("Anthony & Nick & Rich share the win").waitFor();
+await page.getByText("Alex & Sam & Taylor share the win").waitFor();
 await page.screenshot({ path: "artifacts/iphone-results.png", fullPage: true });
 let stored = await page.evaluate(() =>
   JSON.parse(localStorage.getItem("flog.local.v1")),
 );
 assert.equal(stored.rounds[0].status, "complete");
-assert.equal(stored.rounds[0].scores.anthony[17], 5);
+assert.equal(stored.rounds[0].scores.alex[17], 5);
 await page.getByRole("button", { name: "History", exact: true }).click();
 await page.getByRole("heading", { name: "Player records" }).waitFor();
 await page
@@ -39,17 +41,17 @@ await page
   .getByRole("button", { name: "Settings", exact: true })
   .click();
 await page.getByRole("button", { name: "Edit", exact: true }).first().click();
-await page.getByLabel("Name", { exact: true }).fill("Ant");
+await page.getByLabel("Name", { exact: true }).fill("Al");
 await page.getByLabel("Handicap Index", { exact: true }).fill("15.1");
 await page.getByRole("button", { name: "Save player" }).click();
 stored = await page.evaluate(() =>
   JSON.parse(localStorage.getItem("flog.local.v1")),
 );
-assert.equal(stored.players[0].name, "Ant");
-assert.equal(stored.rounds[0].players[0].name, "Anthony");
-assert.equal(stored.rounds[0].players[0].hi, 14.9);
+assert.equal(stored.players[0].name, "Al");
+assert.equal(stored.rounds[0].players[0].name, "Alex");
+assert.equal(stored.rounds[0].players[0].hi, 15);
 await page.getByRole("button", { name: "Add", exact: true }).first().click();
-await page.getByLabel("Name", { exact: true }).fill("Sam");
+await page.getByLabel("Name", { exact: true }).fill("Morgan");
 await page.getByLabel("Handicap Index", { exact: true }).fill("12");
 await page.getByRole("button", { name: "Save player" }).click();
 await page.getByRole("button", { name: "Edit", exact: true }).last().click();
@@ -77,7 +79,7 @@ await page.getByRole("button", { name: "Set Team A to par" }).waitFor();
 const base = stored;
 base.rounds = [];
 base.players = base.players.slice(0, 3);
-base.players[0].name = "Anthony";
+base.players[0].name = "Alex";
 async function fresh() {
   await page.evaluate(
     (d) => localStorage.setItem("flog.local.v1", JSON.stringify(d)),
@@ -112,7 +114,7 @@ await fresh();
 await page.getByRole("button", { name: /Wayneball Three/ }).click();
 await page.getByRole("button", { name: "Off to the first tee" }).click();
 await page.getByRole("button", { name: /Go solo/ }).click();
-for (const name of ["Anthony", "Nick", "Rich"])
+for (const name of ["Alex", "Sam", "Taylor"])
   await page.getByRole("button", { name: `Set ${name} to par` }).click();
 await page.getByRole("button", { name: "Standings", exact: true }).click();
 await page.getByText("Wayneball pts").first().waitFor();
@@ -129,11 +131,11 @@ for (let i = 0; i < 3; i++) {
     .click();
 }
 await page.getByRole("button", { name: "Start hole 1", exact: true }).click();
-await page.getByRole("button", { name: "Set Anthony to par" }).click();
-await page.getByRole("button", { name: "Increase Nick score" }).click();
-await page.getByRole("button", { name: "Increase Rich score" }).click();
-await page.getByRole("button", { name: "Increase Rich score" }).click();
-await page.getByRole("button", { name: "Increase Rich score" }).click();
+await page.getByRole("button", { name: "Set Alex to par" }).click();
+await page.getByRole("button", { name: "Increase Sam score" }).click();
+await page.getByRole("button", { name: "Increase Taylor score" }).click();
+await page.getByRole("button", { name: "Increase Taylor score" }).click();
+await page.getByRole("button", { name: "Increase Taylor score" }).click();
 await page.getByRole("button", { name: "Next hole", exact: true }).click();
 assert.equal(
   await page.getByRole("button", { name: "Spin (1)", exact: true }).count(),
