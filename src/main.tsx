@@ -275,7 +275,6 @@ function App() {
                 <button className="primary" onClick={() => navigate("setup")}>
                   Start new round <ArrowUpRight size={20} />
                 </button>
-                <span className="hero-foot">Saved on this device.</span>
               </div>
               <CourseArt />
             </div>
@@ -305,6 +304,7 @@ function App() {
           <Setup
             data={data}
             manage={() => navigate("settings")}
+            previewWheel={() => navigate("battle-demo")}
             start={(r) => {
               if (
                 save({
@@ -424,13 +424,6 @@ function App() {
                 }}
               />
             )}
-
-            <p className="save-caption">
-              <Check size={14} />{" "}
-              {error
-                ? "Saving needs attention"
-                : "Every change saved on this device"}
-            </p>
           </>
         )}
         {page === "history" && (
@@ -573,12 +566,7 @@ function App() {
           </>
         )}
         {page === "settings" && (
-          <SettingsPage
-            data={data}
-            save={save}
-            notify={setNotice}
-            previewWheel={() => navigate("battle-demo")}
-          />
+          <SettingsPage data={data} save={save} notify={setNotice} />
         )}
         {page === "battle-demo" && (
           <>
@@ -877,10 +865,12 @@ function Setup({
   data,
   start,
   manage,
+  previewWheel,
 }: {
   data: Store;
   start: (r: Round) => void;
   manage: () => void;
+  previewWheel: () => void;
 }) {
   const [game, setGame] = useState<Game>("Classic"),
     [format, setFormat] = useState<Format>("Stableford"),
@@ -1108,6 +1098,10 @@ function Setup({
                   Everyone spins before holes 1, 7 and 13. Loss spins still
                   apply when this is off.
                 </p>
+                <button className="text-link" onClick={previewWheel}>
+                  <Sparkles size={16} />
+                  Preview power-up wheel
+                </button>
               </div>
             )}
             <label>
@@ -1185,6 +1179,7 @@ function Setup({
             <label>
               Course
               <select
+                aria-label="Course"
                 value={courseId}
                 onChange={(e) => {
                   setCourse(e.target.value);
@@ -1471,9 +1466,6 @@ function Setup({
                 {invalid}
               </p>
             )}
-            <small>
-              <ShieldCheck size={14} /> Autosaved from the very first shot.
-            </small>
           </div>
         </div>
       </div>
@@ -1763,10 +1755,7 @@ function Play({
                       );
                     })}
                   </div>
-                  <p className="field-help">
-                    Choose before entering scores. The choice is saved
-                    immediately.
-                  </p>
+                  <p className="field-help">Choose before entering scores.</p>
                 </div>
               )}
               <div className="score-entry">
@@ -2087,18 +2076,6 @@ function Play({
               </div>
             </>
           )}
-          <p className="save-caption">
-            {beforeHole ? (
-              "Spins and progress saved automatically."
-            ) : readonly ? (
-              "Saved scorecard"
-            ) : (
-              <>
-                {" "}
-                <Check size={14} /> Saved as you score. Tap — to record par.
-              </>
-            )}
-          </p>
         </div>
       </div>
       {usingAward && (
@@ -2580,12 +2557,10 @@ function SettingsPage({
   data,
   save,
   notify,
-  previewWheel,
 }: {
   data: Store;
   save: (d: Store) => boolean;
   notify: (s: string) => void;
-  previewWheel: () => void;
 }) {
   const [editing, setEditing] = useState<Player | null>(null),
     [courseEdit, setCourseEdit] = useState<Course | null>(null),
@@ -2883,59 +2858,6 @@ function SettingsPage({
               {importError}
             </p>
           )}
-        </section>
-        <section className="panel">
-          <span className="eyebrow">FLOG · THE CLUBHOUSE</span>
-          <h2>Ready for the first tee</h2>
-          <p>
-            Classic individual and team scoring, shared scramble scores, One
-            Club draws, Wayneball choices, Sixes points and individual or team
-            Battle Golf.
-          </p>
-          <p>
-            One Club uses a fixed bag with no putter exception. Enter gross
-            scores as played; handicap submission is not supported.
-          </p>
-          <button className="secondary" onClick={previewWheel}>
-            <Sparkles size={17} />
-            Preview power-up wheel
-          </button>
-          <details className="rules-note">
-            <summary>Course sources & verification</summary>
-            <p>
-              Hennerton hole data was checked against the club scorecard on 27
-              November 2026. Hole 18 is corrected to par 5 on White and Yellow
-              per the group’s correction. The group confirmed Yellow 62.3/104,
-              White 63.2/106 and Red 64.1/109 on 27 November 2026.
-            </p>
-            <p>
-              <a
-                href="https://www.hennertongolfclub.co.uk/course/scorecard/"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Club scorecard ↗
-              </a>
-            </p>
-            <p>
-              <a
-                href="https://www.hennertongolfclub.co.uk/course/course-handicap-tables/"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Club handicap tables ↗
-              </a>
-            </p>
-            <p>
-              <a
-                href="https://www.randa.org/en/roh/appendices/appendix-c"
-                target="_blank"
-                rel="noreferrer"
-              >
-                R&amp;A handicap allowances ↗
-              </a>
-            </p>
-          </details>
         </section>
       </div>
       {editing && (
@@ -3239,9 +3161,7 @@ function SettingsPage({
                     : [...data.courses, courseEdit],
                 });
                 setCourseEdit(null);
-                notify(
-                  "Course saved on this device. Export courses to share your edits.",
-                );
+                notify("Course saved.");
               }}
             >
               Save course <Check size={18} />
@@ -3592,13 +3512,6 @@ function Reveal({
             <Sparkles size={18} />
           </button>
         )}
-        <small>
-          {award.pendingChoice
-            ? "Saved prize. Keep or discard before starting the hole."
-            : p.duration === "Rest of round"
-              ? "Activates on award. Base scoring handicap stays fixed."
-              : "A saved award. Refreshing never rerolls this prize."}
-        </small>
       </div>
     </div>
   );

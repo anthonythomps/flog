@@ -1,0 +1,311 @@
+[
+  {
+    "id": "hennerton",
+    "name": "Hennerton Golf Club",
+    "tees": [
+      {
+        "id": "yellow",
+        "name": "Yellow",
+        "category": "Men",
+        "holes": [
+          {
+            "par": 4,
+            "si": 10,
+            "yards": 325
+          },
+          {
+            "par": 4,
+            "si": 16,
+            "yards": 213
+          },
+          {
+            "par": 3,
+            "si": 6,
+            "yards": 161
+          },
+          {
+            "par": 3,
+            "si": 8,
+            "yards": 102
+          },
+          {
+            "par": 3,
+            "si": 14,
+            "yards": 110
+          },
+          {
+            "par": 4,
+            "si": 2,
+            "yards": 242
+          },
+          {
+            "par": 3,
+            "si": 18,
+            "yards": 109
+          },
+          {
+            "par": 4,
+            "si": 4,
+            "yards": 256
+          },
+          {
+            "par": 3,
+            "si": 12,
+            "yards": 116
+          },
+          {
+            "par": 4,
+            "si": 11,
+            "yards": 224
+          },
+          {
+            "par": 3,
+            "si": 7,
+            "yards": 165
+          },
+          {
+            "par": 4,
+            "si": 1,
+            "yards": 392
+          },
+          {
+            "par": 4,
+            "si": 17,
+            "yards": 246
+          },
+          {
+            "par": 3,
+            "si": 5,
+            "yards": 175
+          },
+          {
+            "par": 5,
+            "si": 13,
+            "yards": 450
+          },
+          {
+            "par": 3,
+            "si": 3,
+            "yards": 175
+          },
+          {
+            "par": 4,
+            "si": 15,
+            "yards": 306
+          },
+          {
+            "par": 5,
+            "si": 9,
+            "yards": 433
+          }
+        ],
+        "rating": 62.3,
+        "slope": 104,
+        "verified": true,
+        "source": "CR 62.3 / slope 104, Men category, confirmed by the group on 27 November 2026 for Hennerton Yellow (par 66). Hole data from the club scorecard; Yellow and White hole 18 corrected to par 5."
+      },
+      {
+        "id": "white",
+        "name": "White",
+        "category": "Men",
+        "holes": [
+          {
+            "par": 4,
+            "si": 10,
+            "yards": 329
+          },
+          {
+            "par": 4,
+            "si": 16,
+            "yards": 235
+          },
+          {
+            "par": 3,
+            "si": 6,
+            "yards": 165
+          },
+          {
+            "par": 3,
+            "si": 8,
+            "yards": 106
+          },
+          {
+            "par": 3,
+            "si": 14,
+            "yards": 134
+          },
+          {
+            "par": 4,
+            "si": 2,
+            "yards": 252
+          },
+          {
+            "par": 3,
+            "si": 18,
+            "yards": 123
+          },
+          {
+            "par": 4,
+            "si": 4,
+            "yards": 292
+          },
+          {
+            "par": 3,
+            "si": 12,
+            "yards": 125
+          },
+          {
+            "par": 4,
+            "si": 11,
+            "yards": 242
+          },
+          {
+            "par": 3,
+            "si": 7,
+            "yards": 180
+          },
+          {
+            "par": 4,
+            "si": 1,
+            "yards": 396
+          },
+          {
+            "par": 4,
+            "si": 17,
+            "yards": 249
+          },
+          {
+            "par": 3,
+            "si": 5,
+            "yards": 177
+          },
+          {
+            "par": 5,
+            "si": 13,
+            "yards": 459
+          },
+          {
+            "par": 3,
+            "si": 3,
+            "yards": 181
+          },
+          {
+            "par": 4,
+            "si": 15,
+            "yards": 312
+          },
+          {
+            "par": 5,
+            "si": 9,
+            "yards": 441
+          }
+        ],
+        "rating": 63.2,
+        "slope": 106,
+        "verified": true,
+        "source": "CR 63.2 / slope 106, Men category, confirmed by the group on 27 November 2026 for Hennerton White (par 66). Hole data from the club scorecard; Yellow and White hole 18 corrected to par 5."
+      },
+      {
+        "id": "red",
+        "name": "Red",
+        "category": "Women",
+        "holes": [
+          {
+            "par": 4,
+            "si": 10,
+            "yards": 317
+          },
+          {
+            "par": 4,
+            "si": 16,
+            "yards": 207
+          },
+          {
+            "par": 3,
+            "si": 6,
+            "yards": 150
+          },
+          {
+            "par": 3,
+            "si": 8,
+            "yards": 99
+          },
+          {
+            "par": 3,
+            "si": 14,
+            "yards": 94
+          },
+          {
+            "par": 4,
+            "si": 2,
+            "yards": 211
+          },
+          {
+            "par": 3,
+            "si": 18,
+            "yards": 94
+          },
+          {
+            "par": 4,
+            "si": 4,
+            "yards": 245
+          },
+          {
+            "par": 3,
+            "si": 12,
+            "yards": 115
+          },
+          {
+            "par": 4,
+            "si": 11,
+            "yards": 220
+          },
+          {
+            "par": 3,
+            "si": 7,
+            "yards": 153
+          },
+          {
+            "par": 4,
+            "si": 1,
+            "yards": 386
+          },
+          {
+            "par": 4,
+            "si": 17,
+            "yards": 242
+          },
+          {
+            "par": 3,
+            "si": 5,
+            "yards": 169
+          },
+          {
+            "par": 5,
+            "si": 13,
+            "yards": 442
+          },
+          {
+            "par": 3,
+            "si": 3,
+            "yards": 152
+          },
+          {
+            "par": 4,
+            "si": 15,
+            "yards": 280
+          },
+          {
+            "par": 5,
+            "si": 9,
+            "yards": 430
+          }
+        ],
+        "rating": 64.1,
+        "slope": 109,
+        "verified": true,
+        "source": "CR 64.1 / slope 109, Women category, confirmed by the group on 27 November 2026 for Hennerton Red (par 66). Hole data from the club scorecard; Yellow and White hole 18 corrected to par 5."
+      }
+    ]
+  }
+]

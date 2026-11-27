@@ -20,10 +20,11 @@ export async function addTestPlayers(page) {
 }
 
 export async function openWheelPreview(page) {
+  await page.getByRole("button", { name: "Home", exact: true }).click();
   await page
-    .getByRole("navigation", { name: "Main navigation" })
-    .getByRole("button", { name: "Settings", exact: true })
+    .getByRole("button", { name: "Start new round", exact: true })
     .click();
+  await page.getByRole("button", { name: /Battle Golf Power/ }).click();
   await page
     .getByRole("button", { name: "Preview power-up wheel", exact: true })
     .click();

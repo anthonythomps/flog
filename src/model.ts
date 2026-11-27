@@ -1,5 +1,6 @@
 import { drawPrize, isTierOdds, tierOdds, type TierOdds } from "./battleOdds";
 import { validPhoto } from "./photos";
+import courseData from "./data/courses.json";
 import powerUpData from "./data/power-ups.json";
 export type Format = "Stableford" | "Strokeplay" | "Matchplay";
 export type Game =
@@ -98,69 +99,28 @@ export interface Store {
   demoAwards?: Award[];
   photos?: Record<string, string>;
 }
-const pars = [4, 4, 3, 3, 3, 4, 3, 4, 3, 4, 3, 4, 4, 3, 5, 3, 4, 5];
-const sis = [10, 16, 6, 8, 14, 2, 18, 4, 12, 11, 7, 1, 17, 5, 13, 3, 15, 9];
-const white = [
-  329, 235, 165, 106, 134, 252, 123, 292, 125, 242, 180, 396, 249, 177, 459,
-  181, 312, 441,
-];
-const yellow = [
-  325, 213, 161, 102, 110, 242, 109, 256, 116, 224, 165, 392, 246, 175, 450,
-  175, 306, 433,
-];
-const red = [
-  317, 207, 150, 99, 94, 211, 94, 245, 115, 220, 153, 386, 242, 169, 442, 152,
-  280, 430,
-];
+export const courseCatalogue = readCourseCatalogue(courseData);
 const ratingUpdate = "hennerton-tee-ratings-2026-11-27";
-const confirmedRatings: Record<
-  string,
-  { rating: number; slope: number; category: string }
-> = {
-  yellow: { rating: 62.3, slope: 104, category: "Men" },
-  white: { rating: 63.2, slope: 106, category: "Men" },
-  red: { rating: 64.1, slope: 109, category: "Women" },
-};
 function confirmedTee(tee: Tee): Tee {
-  const ratings = confirmedRatings[tee.id];
-  if (!ratings) return tee;
-  return {
-    ...tee,
-    ...ratings,
-    verified: true,
-    source: `CR ${ratings.rating} / slope ${ratings.slope}, ${ratings.category} category, confirmed by the group on 27 November 2026 for Hennerton ${tee.name} (par 66). Hole data from the club scorecard; Yellow and White hole 18 corrected to par 5.`,
-  };
+  const approved = courseCatalogue
+    .find((c) => c.id === "hennerton")
+    ?.tees.find((t) => t.id === tee.id);
+  return approved
+    ? {
+        ...tee,
+        rating: approved.rating,
+        slope: approved.slope,
+        category: approved.category,
+        verified: approved.verified,
+        source: approved.source,
+      }
+    : tee;
 }
 export const seed: Store = {
   version: 1,
   appliedUpdates: [ratingUpdate],
   players: [],
-  courses: [
-    {
-      id: "hennerton",
-      name: "Hennerton Golf Club",
-      tees: [
-        ["yellow", "Yellow", yellow],
-        ["white", "White", white],
-        ["red", "Red", red],
-      ].map(([id, name, ys]) =>
-        confirmedTee({
-          id: id as string,
-          name: name as string,
-          category: "Men",
-          holes: (ys as number[]).map((yards, i) => ({
-            par: pars[i],
-            si: sis[i],
-            yards,
-          })),
-          rating: null,
-          slope: null,
-          verified: false,
-          source: "Club scorecard",
-        }),
-      ),
-    },
-  ],
+  courses: structuredClone(courseCatalogue),
   rounds: [],
   demoAward: null,
 };
@@ -898,6 +858,7 @@ export function applyCourseUpdates(data: Store): Store {
   };
   data = {
     ...data,
+    courses: mergeCourseCatalogue(data.courses),
     rounds: data.rounds.map((r) => ({ ...r, awards: r.awards.map(hydrate) })),
     demoAward: data.demoAward ? hydrate(data.demoAward) : null,
     ...(data.demoAwards ? { demoAwards: data.demoAwards.map(hydrate) } : {}),
@@ -909,7 +870,8 @@ export function applyCourseUpdates(data: Store): Store {
     courses: data.courses.map((c) => {
       if (c.id !== "hennerton") return c;
       const tees = c.tees.map(confirmedTee);
-      const seeded = seed.courses[0].tees;
+      const seeded =
+        courseCatalogue.find((c) => c.id === "hennerton")?.tees ?? [];
       for (const tee of seeded)
         if (!tees.some((t) => t.id === tee.id)) tees.push(structuredClone(tee));
       return { ...c, tees };
@@ -1177,4 +1139,39 @@ export function powerTargets(
           ["pick-me", "swapsies"].includes(prize.id) ||
           battleOwner(r, p.id) !== award.player)),
   );
+}
+
+export function readCourseCatalogue(value: unknown): Course[] {
+  if (!Array.isArray(value) || !value.length)
+    throw Error("courses.json must contain at least one course.");
+  if (
+    !value.every(
+      (c) =>
+        c &&
+        typeof c.id === "string" &&
+        c.id.trim() &&
+        typeof c.name === "string" &&
+        c.name.trim() &&
+        Array.isArray(c.tees) &&
+        c.tees.length &&
+        c.tees.every((t: Tee) => validTee(t) && t.id.trim() && t.name.trim()) &&
+        new Set(c.tees.map((t: Tee) => t.id)).size === c.tees.length,
+    )
+  )
+    throw Error(
+      "Invalid courses.json: each course needs an id, name and tees with 18 valid holes and unique stroke indexes. Unknown ratings must be null and verified must be false.",
+    );
+  if (new Set(value.map((c) => c.id)).size !== value.length)
+    throw Error("Duplicate course id in courses.json.");
+  return value as Course[];
+}
+export function mergeCourseCatalogue(
+  local: Course[],
+  catalogue: readonly Course[] = courseCatalogue,
+): Course[] {
+  const ids = new Set(local.map((c) => c.id));
+  return [
+    ...local,
+    ...catalogue.filter((c) => !ids.has(c.id)).map((c) => structuredClone(c)),
+  ];
 }

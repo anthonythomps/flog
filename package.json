@@ -23,7 +23,8 @@
     "test:sixes": "node tests/sixes.mjs",
     "test:local-players": "node tests/local-players.mjs",
     "test:appearance": "node tests/appearance.mjs",
-    "test:team-battle": "node tests/team-battle.mjs"
+    "test:team-battle": "node tests/team-battle.mjs",
+    "test:courses": "node tests/courses.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.0",

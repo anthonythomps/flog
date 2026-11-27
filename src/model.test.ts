@@ -18,6 +18,9 @@ import {
 import {
   seed as productionSeed,
   courseHandicap,
+  courseCatalogue,
+  readCourseCatalogue,
+  mergeCourseCatalogue,
   playingHandicap,
   scrambleHandicap,
   shots,
@@ -1194,4 +1197,61 @@ test("team Battle backups validate two complete teams and retain scramble effect
   const invalid = teamBattleRound();
   invalid.teams.sam = "A";
   assert.equal(validateStore({ ...store, rounds: [invalid] }), false);
+});
+
+test("shared course JSON validates full tee data and rejects duplicates or incomplete holes", () => {
+  assert.deepEqual(productionSeed.courses, courseCatalogue);
+  const unknown = structuredClone(courseCatalogue[0]);
+  unknown.id = "unrated-test";
+  unknown.tees.forEach((t) => {
+    t.rating = null;
+    t.slope = null;
+    t.verified = false;
+  });
+  assert.equal(readCourseCatalogue([unknown])[0].tees[0].rating, null);
+  assert.throws(
+    () => readCourseCatalogue([courseCatalogue[0], courseCatalogue[0]]),
+    /Duplicate/,
+  );
+  const short = structuredClone(unknown);
+  short.tees[0].holes.pop();
+  assert.throws(() => readCourseCatalogue([short]), /Invalid/);
+  const duplicate = structuredClone(unknown);
+  duplicate.tees.push(structuredClone(duplicate.tees[0]));
+  assert.throws(() => readCourseCatalogue([duplicate]), /Invalid/);
+  const badSI = structuredClone(unknown);
+  badSI.tees[0].holes[1].si = badSI.tees[0].holes[0].si;
+  assert.throws(() => readCourseCatalogue([badSI]), /Invalid/);
+});
+test("new shared course IDs appear without overwriting local course edits or round snapshots", () => {
+  const local = structuredClone(courseCatalogue[0]);
+  local.name = "Locally edited";
+  local.tees[0].holes[0].yards = 333;
+  const extra = {
+    ...structuredClone(courseCatalogue[0]),
+    id: "new-course",
+    name: "Shared test course",
+  };
+  const merged = mergeCourseCatalogue([local], [courseCatalogue[0], extra]);
+  assert.equal(merged.length, 2);
+  assert.equal(merged[0].name, "Locally edited");
+  assert.equal(merged[0].tees[0].holes[0].yards, 333);
+  assert.equal(
+    mergeCourseCatalogue(merged, [courseCatalogue[0], extra]).length,
+    2,
+  );
+  const r = round(),
+    privateCourse = { ...local, id: "private-course" };
+  const data = {
+    ...structuredClone(seed),
+    courses: [privateCourse],
+    rounds: [r],
+  };
+  const loaded = loadStore({ getItem: () => JSON.stringify(data) });
+  assert.equal(loaded.error, "");
+  assert.deepEqual(
+    loaded.data.courses.map((c) => c.id),
+    ["private-course", "hennerton"],
+  );
+  assert.deepEqual(loaded.data.rounds[0].tee, r.tee);
 });
