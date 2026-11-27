@@ -3700,5 +3700,314 @@
         "source": "Hole data from supplied golfdata-gb-eng-badgemore-park-golf-club-badgemore-park-18.csv. Distances converted from metres to nearest yard; approximate due to source rounding. Course/slope ratings checked against https://badgemorepark.intelligentgolf.co.uk/course_handicap_tables on 27 November 2026; published ratings used where they differ from CSV, as approved by the group."
       }
     ]
+  },
+  {
+    "id": "gb-eng-huntswood-golf-club-huntswood-18",
+    "name": "Huntswood Golf Club",
+    "tees": [
+      {
+        "id": "white",
+        "name": "White",
+        "category": "Men",
+        "holes": [
+          {
+            "par": 4,
+            "si": 5,
+            "yards": 328
+          },
+          {
+            "par": 3,
+            "si": 17,
+            "yards": 127
+          },
+          {
+            "par": 4,
+            "si": 13,
+            "yards": 276
+          },
+          {
+            "par": 4,
+            "si": 15,
+            "yards": 267
+          },
+          {
+            "par": 4,
+            "si": 11,
+            "yards": 337
+          },
+          {
+            "par": 4,
+            "si": 1,
+            "yards": 349
+          },
+          {
+            "par": 4,
+            "si": 7,
+            "yards": 321
+          },
+          {
+            "par": 4,
+            "si": 9,
+            "yards": 279
+          },
+          {
+            "par": 4,
+            "si": 3,
+            "yards": 398
+          },
+          {
+            "par": 4,
+            "si": 16,
+            "yards": 341
+          },
+          {
+            "par": 4,
+            "si": 18,
+            "yards": 304
+          },
+          {
+            "par": 3,
+            "si": 4,
+            "yards": 202
+          },
+          {
+            "par": 4,
+            "si": 10,
+            "yards": 331
+          },
+          {
+            "par": 4,
+            "si": 6,
+            "yards": 367
+          },
+          {
+            "par": 4,
+            "si": 2,
+            "yards": 450
+          },
+          {
+            "par": 3,
+            "si": 8,
+            "yards": 183
+          },
+          {
+            "par": 3,
+            "si": 14,
+            "yards": 180
+          },
+          {
+            "par": 5,
+            "si": 12,
+            "yards": 485
+          }
+        ],
+        "rating": 67.3,
+        "slope": 115,
+        "verified": true,
+        "source": "Hole data, yardages, par 69 and tee-specific stroke indexes from the club complete published scorecard: https://1507.clubsite-2.clubv1.com/course-scorecard---pro-tips (updated 28 November 2023). Ratings match the club published rating certificate: https://howdidido.blob.core.windows.net/clubsitespublic/file_e15da610-2400-4178-825e-8dddbfef758f.pdf. Checked 27 November 2026. Published club scorecard par and hole data take precedence over older/inconsistent database lengths and Yellow par."
+      },
+      {
+        "id": "yellow",
+        "name": "Yellow",
+        "category": "Men",
+        "holes": [
+          {
+            "par": 4,
+            "si": 5,
+            "yards": 313
+          },
+          {
+            "par": 3,
+            "si": 17,
+            "yards": 119
+          },
+          {
+            "par": 4,
+            "si": 13,
+            "yards": 271
+          },
+          {
+            "par": 4,
+            "si": 15,
+            "yards": 263
+          },
+          {
+            "par": 4,
+            "si": 9,
+            "yards": 332
+          },
+          {
+            "par": 4,
+            "si": 1,
+            "yards": 344
+          },
+          {
+            "par": 4,
+            "si": 7,
+            "yards": 316
+          },
+          {
+            "par": 4,
+            "si": 11,
+            "yards": 271
+          },
+          {
+            "par": 4,
+            "si": 3,
+            "yards": 390
+          },
+          {
+            "par": 4,
+            "si": 12,
+            "yards": 325
+          },
+          {
+            "par": 4,
+            "si": 18,
+            "yards": 299
+          },
+          {
+            "par": 3,
+            "si": 6,
+            "yards": 197
+          },
+          {
+            "par": 4,
+            "si": 10,
+            "yards": 325
+          },
+          {
+            "par": 4,
+            "si": 2,
+            "yards": 363
+          },
+          {
+            "par": 4,
+            "si": 8,
+            "yards": 369
+          },
+          {
+            "par": 3,
+            "si": 4,
+            "yards": 174
+          },
+          {
+            "par": 3,
+            "si": 16,
+            "yards": 139
+          },
+          {
+            "par": 5,
+            "si": 14,
+            "yards": 448
+          }
+        ],
+        "rating": 65.5,
+        "slope": 112,
+        "verified": true,
+        "source": "Hole data, yardages, par 69 and tee-specific stroke indexes from the club complete published scorecard: https://1507.clubsite-2.clubv1.com/course-scorecard---pro-tips (updated 28 November 2023). Ratings match the club published rating certificate: https://howdidido.blob.core.windows.net/clubsitespublic/file_e15da610-2400-4178-825e-8dddbfef758f.pdf. Checked 27 November 2026. Published club scorecard par and hole data take precedence over older/inconsistent database lengths and Yellow par."
+      },
+      {
+        "id": "red",
+        "name": "Red",
+        "category": "Women",
+        "holes": [
+          {
+            "par": 4,
+            "si": 5,
+            "yards": 294
+          },
+          {
+            "par": 3,
+            "si": 17,
+            "yards": 114
+          },
+          {
+            "par": 4,
+            "si": 13,
+            "yards": 266
+          },
+          {
+            "par": 4,
+            "si": 15,
+            "yards": 259
+          },
+          {
+            "par": 4,
+            "si": 7,
+            "yards": 329
+          },
+          {
+            "par": 4,
+            "si": 1,
+            "yards": 339
+          },
+          {
+            "par": 4,
+            "si": 9,
+            "yards": 311
+          },
+          {
+            "par": 4,
+            "si": 11,
+            "yards": 258
+          },
+          {
+            "par": 4,
+            "si": 3,
+            "yards": 379
+          },
+          {
+            "par": 4,
+            "si": 18,
+            "yards": 235
+          },
+          {
+            "par": 4,
+            "si": 14,
+            "yards": 277
+          },
+          {
+            "par": 3,
+            "si": 6,
+            "yards": 191
+          },
+          {
+            "par": 4,
+            "si": 8,
+            "yards": 320
+          },
+          {
+            "par": 4,
+            "si": 2,
+            "yards": 342
+          },
+          {
+            "par": 4,
+            "si": 10,
+            "yards": 352
+          },
+          {
+            "par": 3,
+            "si": 4,
+            "yards": 168
+          },
+          {
+            "par": 3,
+            "si": 16,
+            "yards": 134
+          },
+          {
+            "par": 5,
+            "si": 12,
+            "yards": 425
+          }
+        ],
+        "rating": 69.3,
+        "slope": 113,
+        "verified": true,
+        "source": "Hole data, yardages, par 69 and tee-specific stroke indexes from the club complete published scorecard: https://1507.clubsite-2.clubv1.com/course-scorecard---pro-tips (updated 28 November 2023). Ratings match the club published rating certificate: https://howdidido.blob.core.windows.net/clubsitespublic/file_e15da610-2400-4178-825e-8dddbfef758f.pdf. Checked 27 November 2026. Published club scorecard par and hole data take precedence over older/inconsistent database lengths and Yellow par."
+      }
+    ]
   }
 ]
