@@ -23,6 +23,8 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { CourseArt, TrophyArt } from "./Art";
+import { PrizeWheel, PowerUpImage } from "./PrizeWheel";
+import { WHEEL_SPIN_MS } from "./wheel";
 import {
   type Store,
   type Round,
@@ -698,10 +700,10 @@ function App() {
             <div className="demo-layout">
               <div className="panel demo-panel">
                 <span className="pill butter">INTERACTIVE DEMO</span>
-                <Slot award={data.demoAward} spinning={false} />
+                <PrizeWheel award={data.demoAward} spinning={false} />
                 <h2>
                   {data.demoAward
-                    ? prizeForAward(data.demoAward).name
+                    ? "A lucky little advantage."
                     : "Your luck is about to turn."}
                 </h2>
                 <p>
@@ -745,7 +747,7 @@ function App() {
                   {prizes.map((p) => (
                     <div key={p.name}>
                       <span className={`prize-symbol ${p.tier}`}>
-                        {p.symbol}
+                        <PowerUpImage prize={p} />
                       </span>
                       <div>
                         <strong>{p.name}</strong>
@@ -1988,7 +1990,7 @@ function Play({
                         return (
                           <div className="inventory-item" key={a.id}>
                             <span className={`prize-symbol ${prize.tier}`}>
-                              {prize.symbol}
+                              <PowerUpImage prize={prize} />
                             </span>
                             <div>
                               <strong>{prize.name}</strong>
@@ -3043,44 +3045,14 @@ function UsePowerUpDialog({
     </dialog>
   );
 }
-function Slot({ award, spinning }: { award: Award | null; spinning: boolean }) {
-  return (
-    <div className={`slot-machine ${spinning ? "spinning" : ""}`}>
-      <div className="slot-top">
-        <span>✦</span> THE LUCKY LIE <span>✦</span>
-      </div>
-      <div className="slot-frame">
-        {[0, 1, 2].map((n) => (
-          <div className="reel" key={n}>
-            <span>
-              {spinning
-                ? ["ϟ", "↶", "⬟"][n]
-                : award
-                  ? prizeForAward(award).symbol
-                  : ["⬟", "↶", "ϟ"][n]}
-            </span>
-          </div>
-        ))}
-      </div>
-      <div className="slot-base">
-        <i />
-        <span>F L O G</span>
-        <i />
-      </div>
-      <div className="slot-lever">
-        <span />
-      </div>
-      <span className="slot-spark s1">✦</span>
-      <span className="slot-spark s2">✧</span>
-    </div>
-  );
-}
 function Reveal({ award, close }: { award: Award; close: () => void }) {
   const [spinning, setSpinning] = useState(true);
   React.useEffect(() => {
     const timer = setTimeout(
       () => setSpinning(false),
-      matchMedia("(prefers-reduced-motion: reduce)").matches ? 100 : 2200,
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? 100
+        : WHEEL_SPIN_MS,
     );
     return () => clearTimeout(timer);
   }, []);
@@ -3094,24 +3066,18 @@ function Reveal({ award, close }: { award: Award; close: () => void }) {
         aria-label="Battle Golf prize reveal"
       >
         <span className="eyebrow">A LITTLE HELP. A LITTLE HAVOC.</span>
-        <h2>
-          {spinning
-            ? "Fortune favours the fairway."
-            : "A lucky little advantage."}
-        </h2>
-        <Slot award={award} spinning={spinning} />
+        <h2>{spinning ? "Round and round…" : "Your lucky break."}</h2>
+        <PrizeWheel award={award} spinning={spinning} />
         <div className="prize-result" aria-live="polite">
           {spinning ? (
             <>
-              <h1>Here we go…</h1>
-              <p>Your prize is already safely saved.</p>
+              <p>Watch the pointer. A little luck is on its way.</p>
             </>
           ) : (
             <>
-              <span className={`tier-pill ${p.tier}`}>
-                ✦ {p.tier} · {p.duration}
-              </span>
-              <h1>{p.name}</h1>
+              <p className="sr-only">
+                {p.name} · {p.tier} · {p.duration}
+              </p>
               <p>{p.rule}</p>
             </>
           )}

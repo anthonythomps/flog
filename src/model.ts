@@ -338,6 +338,7 @@ export interface PowerUp {
   duration: "One use" | "One hole" | "Rest of round";
   rule: string;
   target?: "opponent" | "tee-shot";
+  image?: string;
 }
 // Only old numeric-only awards depend on this fixed compatibility map.
 const legacyPrizeIds = [
@@ -365,13 +366,16 @@ function isPowerUp(value: unknown): value is PowerUp {
     ) &&
     ["Basic", "Enhanced", "Legendary"].includes(p.tier) &&
     ["One use", "One hole", "Rest of round"].includes(p.duration) &&
-    (p.target === undefined || ["opponent", "tee-shot"].includes(p.target))
+    (p.target === undefined || ["opponent", "tee-shot"].includes(p.target)) &&
+    (p.image === undefined ||
+      (typeof p.image === "string" &&
+        /^power-ups\/[a-z0-9-]+\.(svg|png|webp|jpe?g)$/.test(p.image)))
   );
 }
 export function readPowerUps(data: unknown): PowerUp[] {
   if (!Array.isArray(data) || !data.length || !data.every(isPowerUp))
     throw Error(
-      "Invalid power-ups.json: each entry needs a unique id, name, symbol, tier (Basic/Enhanced/Legendary), duration (One use/One hole/Rest of round), and rule. Optional target: opponent or tee-shot.",
+      "Invalid power-ups.json: each entry needs a unique id, name, symbol, tier (Basic/Enhanced/Legendary), duration (One use/One hole/Rest of round), and rule. Optional target: opponent or tee-shot. Optional image: a local power-ups/ SVG, PNG, WebP or JPEG file.",
     );
   if (new Set(data.map((p) => p.id)).size !== data.length)
     throw Error("Duplicate power-up id in power-ups.json.");

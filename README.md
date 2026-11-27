@@ -42,6 +42,7 @@ Edit [`src/data/power-ups.json`](src/data/power-ups.json). Duplicate an entry, a
   "id": "reverse-mulligan",
   "name": "Reverse Mulligan",
   "symbol": "↺",
+  "image": "power-ups/reverse-mulligan.svg",
   "tier": "Enhanced",
   "duration": "One use",
   "rule": "Choose another player and make them replay one shot.",
@@ -54,10 +55,13 @@ Edit [`src/data/power-ups.json`](src/data/power-ups.json). Duplicate an entry, a
 - `duration`: `One use`, `One hole` or `Rest of round`. Round-long awards activate automatically; other awards can be marked used.
 - `target` is optional: `opponent` prompts for another player; `tee-shot` offers every player's tee-shot position. Omit it for a power-up without a target.
 - `rule`: the on-course instruction, displayed in the reveal and inventory.
+- `image` is optional: place SVG, PNG, WebP or JPEG artwork in `public/power-ups/` and reference it as `power-ups/your-image.svg` (without `public/` or a leading slash). A generic illustration is used when omitted. Keep artwork used by saved awards available.
 
 The catalogue includes Reverse Mulligan, Bigger Holes, Pick me! and That's My Ball. Bigger Holes counts a ball finishing within a putter length as holed for the rest of the round. Reverse Mulligan and Pick me! record the chosen other player; That's My Ball records the chosen tee-shot position after everyone has driven.
 
-New entries automatically join the prize pool, reveal and inventory. These are physical on-course effects; the scorer still enters the resulting gross strokes. An effect that changes automatic scoring needs corresponding scoring code. Saved awards contain a stable ID and a snapshot of the rule, so reordering or editing the catalogue does not alter them. Older numeric awards are upgraded using a fixed ID mapping. `npm test` catches invalid catalogue fields and duplicate IDs before deployment.
+New entries automatically join the prize pool, rotating wheel, reveal and inventory. Each of the current 11 prizes has its own original SVG illustration. The wheel displays artwork and names on tier-coloured segments: Basic sage, Enhanced blue and Legendary gold, with text labels as well as colour. It rotates for 4.6 seconds, decelerates and lands the pre-saved award beneath the pointer. Skipping or refreshing cannot reroll it; reduced-motion preferences produce a quick reveal. All artwork is bundled for offline use.
+
+These are physical on-course effects; the scorer still enters the resulting gross strokes. An effect that changes automatic scoring needs corresponding scoring code. Saved awards contain a stable ID and a snapshot of the rule, so reordering or editing the catalogue does not alter them. Older numeric awards are upgraded using a fixed ID mapping. `npm test` catches invalid catalogue fields and duplicate IDs before deployment.
 
 ## Hennerton and handicaps
 
@@ -90,6 +94,7 @@ npm run test:browser
 npm run test:journeys
 npm run test:tees
 npm run test:battle
+npm run test:wheel
 node tests/offline.mjs
 ```
 
@@ -119,6 +124,8 @@ For another static host, run `npm run build` and publish the contents of `dist/`
 - `src/model.ts`: types, seed data, handicap/scoring functions, game rules and storage validation.
 - `src/main.tsx`: app, setup, scoring, management, history and prize interactions.
 - `src/Art.tsx`: original scalable golf-course illustration and results artwork.
+- `src/PrizeWheel.tsx` and `src/wheel.ts`: single-wheel animation, artwork display and deterministic landing maths.
+- `src/data/power-ups.json` and `public/power-ups/`: editable prize catalogue and original SVG illustrations.
 - `src/style.css`: responsive design and prize-machine illustration/animation.
 - `src/model.test.ts` and `tests/`: scoring and browser checks.
 - `scripts/offline.mjs` and `public/sw.js`: production offline shell.

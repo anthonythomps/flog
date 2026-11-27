@@ -5,7 +5,8 @@
     "symbol": "↶",
     "tier": "Basic",
     "duration": "One use",
-    "rule": "Re-hit a shot."
+    "rule": "Re-hit a shot.",
+    "image": "power-ups/mulligan.svg"
   },
   {
     "id": "one-man-scramble",
@@ -13,7 +14,8 @@
     "symbol": "⛳",
     "tier": "Enhanced",
     "duration": "One hole",
-    "rule": "Play this hole as a two-ball scramble."
+    "rule": "Play this hole as a two-ball scramble.",
+    "image": "power-ups/one-man-scramble.svg"
   },
   {
     "id": "thats-a-bogey",
@@ -21,7 +23,8 @@
     "symbol": "✦",
     "tier": "Legendary",
     "duration": "One use",
-    "rule": "At the end of a hole, record a bogey."
+    "rule": "At the end of a hole, record a bogey.",
+    "image": "power-ups/thats-a-bogey.svg"
   },
   {
     "id": "thats-good",
@@ -29,7 +32,8 @@
     "symbol": "✓",
     "tier": "Basic",
     "duration": "One use",
-    "rule": "On the green, record two putts. Timing needs agreement; demo only."
+    "rule": "On the green, record two putts. Timing needs agreement; demo only.",
+    "image": "power-ups/thats-good.svg"
   },
   {
     "id": "tee-up",
@@ -37,7 +41,8 @@
     "symbol": "⚑",
     "tier": "Basic",
     "duration": "Rest of round",
-    "rule": "Play from the furthest-forward tee. Scoring tees and handicap stay fixed; house-rule demo."
+    "rule": "Play from the furthest-forward tee. Scoring tees and handicap stay fixed; house-rule demo.",
+    "image": "power-ups/tee-up.svg"
   },
   {
     "id": "bunker-immunity",
@@ -45,7 +50,8 @@
     "symbol": "⬟",
     "tier": "Enhanced",
     "duration": "Rest of round",
-    "rule": "Move out of a bunker, no nearer the hole."
+    "rule": "Move out of a bunker, no nearer the hole.",
+    "image": "power-ups/bunker-immunity.svg"
   },
   {
     "id": "fairway-finder",
@@ -53,7 +59,8 @@
     "symbol": "ϟ",
     "tier": "Legendary",
     "duration": "Rest of round",
-    "rule": "Move from rough to fairway."
+    "rule": "Move from rough to fairway.",
+    "image": "power-ups/fairway-finder.svg"
   },
   {
     "id": "reverse-mulligan",
@@ -62,7 +69,8 @@
     "tier": "Enhanced",
     "duration": "One use",
     "rule": "Choose another player and make them replay one shot.",
-    "target": "opponent"
+    "target": "opponent",
+    "image": "power-ups/reverse-mulligan.svg"
   },
   {
     "id": "bigger-holes",
@@ -70,7 +78,8 @@
     "symbol": "◉",
     "tier": "Legendary",
     "duration": "Rest of round",
-    "rule": "Any ball that finishes within a putter length of the hole counts as holed. Active for the rest of the round."
+    "rule": "Any ball that finishes within a putter length of the hole counts as holed. Active for the rest of the round.",
+    "image": "power-ups/bigger-holes.svg"
   },
   {
     "id": "pick-me",
@@ -79,7 +88,8 @@
     "tier": "Basic",
     "duration": "One use",
     "rule": "Choose another player to play one of your shots for you.",
-    "target": "opponent"
+    "target": "opponent",
+    "image": "power-ups/pick-me.svg"
   },
   {
     "id": "thats-my-ball",
@@ -88,6 +98,7 @@
     "tier": "Enhanced",
     "duration": "One use",
     "rule": "After everyone has played their tee shot, choose any player’s tee-shot position for your second shot.",
-    "target": "tee-shot"
+    "target": "tee-shot",
+    "image": "power-ups/thats-my-ball.svg"
   }
 ]

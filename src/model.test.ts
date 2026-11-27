@@ -1,5 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { wheelPrizes, wheelLanding, wheelIndex } from "./wheel";
 import {
   seed,
   courseHandicap,
@@ -372,4 +374,41 @@ test("one-use targeted power-ups record eligible players and cannot be used agai
   );
   r.awards = [awarded("bigger-holes")];
   assert.throws(() => usePowerUp(r, r.awards[0].id), /not manually/);
+});
+
+test("wheel always lands the saved award at the pointer across catalogue sizes", () => {
+  for (const count of [1, 2, 7, 11, 17])
+    for (let index = 0; index < count; index++) {
+      const landing = wheelLanding(index, count);
+      assert.equal(wheelIndex(landing, count), index);
+      assert.ok(landing >= 5 * 360);
+    }
+  assert.throws(() => wheelLanding(-1, 11));
+  assert.throws(() => wheelLanding(11, 11));
+  const award = newAward("anthony", "wheel", 0);
+  const selected = prizeForAward(award);
+  const withoutSaved = prizes.filter((p) => p.id !== selected.id).reverse();
+  const items = wheelPrizes(award, withoutSaved);
+  assert.equal(items.at(-1)!.id, selected.id);
+  assert.equal(
+    wheelIndex(wheelLanding(items.length - 1, items.length), items.length),
+    items.length - 1,
+  );
+  assert.deepEqual(items.at(-1), selected);
+});
+test("catalogue includes distinct locally bundled illustrations and valid image paths", () => {
+  const illustrated = prizes.filter((p) => p.image);
+  const images = illustrated.map((p) => p.image);
+  assert.ok(illustrated.length >= 11);
+  assert.ok(new Set(images).size >= 11);
+  for (const p of illustrated) {
+    assert.ok(
+      existsSync(new URL("../public/" + p.image, import.meta.url)),
+      `${p.id} artwork exists`,
+    );
+  }
+  assert.throws(
+    () => readPowerUps([{ ...prizes[0], image: "../../private.svg" }]),
+    /Invalid/,
+  );
 });

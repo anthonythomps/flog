@@ -78,13 +78,21 @@ try {
     ),
     true,
   );
+  await page.getByRole("button", { name: "Home", exact: true }).click();
+  await page.getByRole("button", { name: /Try the prize reveal/ }).click();
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll("img.power-up-image")].every(
+      (img) => img.complete && img.naturalWidth > 0,
+    ),
+  );
+  assert.ok((await page.locator(".wheel-slice image").count()) >= 11);
   await page.screenshot({
     path: "artifacts/iphone-offline.png",
     fullPage: true,
   });
   assert.deepEqual(errors, []);
   console.log(
-    "PASS: production /flog/ subpath, complete shell and local fonts cached on first visit, offline reload and round recovery.",
+    "PASS: production /flog/ subpath, complete shell and local fonts cached on first visit, offline reload, round recovery and wheel illustrations.",
   );
 } finally {
   await browser.close();
