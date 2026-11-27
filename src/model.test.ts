@@ -44,6 +44,9 @@ import {
   readPowerUps,
   usePowerUp,
   spinForPlayer,
+  inventoryCount,
+  inventoryGroups,
+  resolvePowerChoice,
   stealableAwards,
   defaultTee,
 } from "./model";
@@ -182,7 +185,7 @@ test("One Club cannot complete hole without all saved draws", () => {
   r.players.forEach((p) => (r.clubs[`${p.id}-0`] = "7 iron"));
   assert.equal(holeReady(r, 0), true);
 });
-test("Battle spins include every beaten player, exclude joint winners and all ties", () => {
+test("Battle loss spins go only to the worst scores including ties for last", () => {
   const r = round();
   r.game = "Battle Golf";
   r.players.forEach((p) => (p.ph = 0));
@@ -191,6 +194,9 @@ test("Battle spins include every beaten player, exclude joint winners and all ti
   r.scores.rich[0] = 6;
   r.settled = [0];
   assert.deepEqual(spinKeys(r, r.players[0]), ["scheduled-0"]);
+  assert.deepEqual(spinKeys(r, r.players[1]), ["scheduled-0"]);
+  assert.deepEqual(spinKeys(r, r.players[2]), ["scheduled-0", "loss-0"]);
+  r.scores.nick[0] = 6;
   assert.deepEqual(spinKeys(r, r.players[1]), ["scheduled-0", "loss-0"]);
   assert.deepEqual(spinKeys(r, r.players[2]), ["scheduled-0", "loss-0"]);
   r.scores.nick[0] = 4;
@@ -666,4 +672,105 @@ test("Pick 2 consumes once at spin time, saves two draws and never rerolls on re
   );
   assert.throws(() => spinForPlayer(r, "nick", "scheduled-0", r.awards[0].id));
   assert.equal(spinForPlayer(r, "anthony", "scheduled-0").awards.length, 1);
+});
+
+test("inventory cap counts duplicate copies and used powers free a slot", () => {
+  let r = round();
+  r.game = "Battle Golf";
+  r.awards = Array.from({ length: 6 }, (_, i) =>
+    power("mulligan", "anthony", `fixture-${i}`),
+  );
+  assert.equal(inventoryCount("anthony", r.awards), 6);
+  assert.equal(inventoryGroups(r.awards)[0].length, 6);
+  const fullDraw = spinForPlayer(r, "anthony", "scheduled-0");
+  assert.equal(fullDraw.awards[0].pendingChoice, true);
+  assert.equal(inventoryCount("anthony", fullDraw.round.awards), 6);
+  r = usePowerUp(r, r.awards[0].id);
+  assert.equal(inventoryCount("anthony", r.awards), 5);
+  assert.equal(inventoryGroups(r.awards).find((g) => !g[0].used)!.length, 5);
+  r = spinForPlayer(r, "anthony", "scheduled-0").round;
+  assert.equal(inventoryCount("anthony", r.awards), 6);
+});
+test("Pick 2 respects capacity after consuming its own card", () => {
+  const r = round();
+  r.game = "Battle Golf";
+  r.awards = [
+    power("pick-2"),
+    ...Array.from({ length: 5 }, () => power("mulligan")),
+  ];
+  const full = spinForPlayer(r, "anthony", "scheduled-0", r.awards[0].id);
+  assert.equal(full.awards[0].pendingChoice, undefined);
+  assert.equal(full.awards[1].pendingChoice, true);
+  assert.equal(inventoryCount("anthony", full.round.awards), 6);
+  r.awards.pop();
+  const result = spinForPlayer(r, "anthony", "scheduled-0", r.awards[0].id);
+  assert.equal(inventoryCount("anthony", result.round.awards), 6);
+});
+test("full inventory replacement and discard choices persist across recovery", () => {
+  const r = round();
+  r.game = "Battle Golf";
+  r.awards = Array.from({ length: 6 }, () => power("mulligan"));
+  const spin = spinForPlayer(r, "anthony", "scheduled-0");
+  const id = spin.awards[0].id;
+  const recovered = loadStore({
+    getItem: () =>
+      JSON.stringify({ ...structuredClone(seed), rounds: [spin.round] }),
+  });
+  assert.equal(recovered.error, "");
+  assert.equal(recovered.data.rounds[0].awards.at(-1)!.pendingChoice, true);
+  const replaced = resolvePowerChoice(
+    recovered.data.rounds[0],
+    id,
+    r.awards[0].id,
+  );
+  assert.equal(inventoryCount("anthony", replaced.awards), 6);
+  assert.equal(replaced.awards[0].discarded, true);
+  assert.equal(replaced.awards.at(-1)!.revealed, true);
+  const discarded = resolvePowerChoice(spin.round, id);
+  assert.equal(inventoryCount("anthony", discarded.awards), 6);
+  assert.equal(discarded.awards.at(-1)!.discarded, true);
+  assert.throws(() => resolvePowerChoice(replaced, id));
+  assert.throws(() => resolvePowerChoice(spin.round, id, "someone-else"));
+});
+test("unused one-hole powers never expire and previous expired cards recover", () => {
+  const r = round();
+  r.game = "Battle Golf";
+  const a = power("one-man-scramble");
+  a.expired = true;
+  r.awards = [a];
+  r.hole = 10;
+  const loaded = loadStore({
+    getItem: () => JSON.stringify({ ...structuredClone(seed), rounds: [r] }),
+  });
+  assert.equal(loaded.error, "");
+  const recovered = loaded.data.rounds[0];
+  assert.equal(recovered.awards[0].expired, false);
+  assert.equal(usePowerUp(recovered, a.id).awards[0].used, true);
+  const second = power("one-man-scramble");
+  recovered.awards.push(second);
+  assert.equal(inventoryGroups(recovered.awards)[0].length, 2);
+  assert.equal(
+    eligiblePowerUps("anthony", recovered.awards).some(
+      (p) => p.id === "one-man-scramble",
+    ),
+    true,
+  );
+});
+
+test("Battle strokeplay awards the worst net score, including tied last but not all ties", () => {
+  const r = round();
+  r.game = "Battle Golf";
+  r.format = "Strokeplay";
+  r.players.forEach((p) => (p.ph = 0));
+  r.settled = [0];
+  [4, 5, 6].forEach((s, i) => (r.scores[r.players[i].id][0] = s));
+  assert.equal(spinKeys(r, r.players[0]).includes("loss-0"), false);
+  assert.equal(spinKeys(r, r.players[1]).includes("loss-0"), false);
+  assert.equal(spinKeys(r, r.players[2]).includes("loss-0"), true);
+  r.scores.nick[0] = 6;
+  assert.equal(spinKeys(r, r.players[1]).includes("loss-0"), true);
+  r.scores.anthony[0] = 6;
+  r.players.forEach((p) =>
+    assert.equal(spinKeys(r, p).includes("loss-0"), false),
+  );
 });

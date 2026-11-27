@@ -51,6 +51,12 @@ import {
   defaultTee,
   usePowerUp,
   spinForPlayer,
+  inventoryCount,
+  inventoryGroups,
+  POWER_UP_LIMIT,
+  pendingBattleSpins,
+  beginBattleHole,
+  resolvePowerChoice,
   usableAward,
   stealableAwards,
   type PowerUseOptions,
@@ -65,7 +71,6 @@ import {
   newAward,
   eligiblePowerUps,
   demoHistory,
-  spinKeys,
   clubs,
   wayneRemaining,
   waynePoints,
@@ -125,16 +130,6 @@ function App() {
     }
   }
   function updateRound(next: Round) {
-    const previous = data.rounds.find((r) => r.id === next.id);
-    if (previous && previous.hole !== next.hole)
-      next = {
-        ...next,
-        awards: next.awards.map((a) =>
-          prizeForAward(a).duration === "One hole" && a.hole === previous.hole
-            ? { ...a, expired: true }
-            : a,
-        ),
-      };
     save({
       ...data,
       rounds: data.rounds.map((r) => (r.id === next.id ? next : r)),
@@ -153,9 +148,16 @@ function App() {
     else if (round) updateRound({ ...round, awards: [...round.awards, a] });
     setReveal({ award: a, demo });
   }
-  function closeReveal() {
+  function closeReveal(replaceId?: string) {
     if (!reveal) return;
-    const a = { ...reveal.award, revealed: true };
+    const resolved =
+      !reveal.demo && round && reveal.award.pendingChoice
+        ? resolvePowerChoice(round, reveal.award.id, replaceId)
+        : round;
+    const a = resolved?.awards.find((x) => x.id === reveal.award.id) ?? {
+      ...reveal.award,
+      revealed: true,
+    };
     if (reveal.demo)
       save({
         ...data,
@@ -164,8 +166,10 @@ function App() {
       });
     else if (round)
       updateRound({
-        ...round,
-        awards: round.awards.map((x) => (x.id === a.id ? a : x)),
+        ...resolved!,
+        awards: resolved!.awards.map((x) =>
+          x.id === a.id ? { ...a, revealed: true } : x,
+        ),
       });
     const next =
       !reveal.demo && round
@@ -189,13 +193,6 @@ function App() {
           flog<span>⚑</span>
         </button>
         <span className="tagline">A good round together.</span>
-        <button
-          className="icon-button"
-          aria-label="Settings"
-          onClick={() => navigate("settings")}
-        >
-          <Settings size={20} />
-        </button>
       </header>
       <main key={page} className={page === "round" ? "in-round" : ""}>
         {error && (
@@ -710,8 +707,9 @@ function App() {
                 <h3>A twist in the tale</h3>
                 <p>
                   Everyone spins on holes 1, 7 and 13. Lose a hole? Take another
-                  spin. In groups of three or more, everyone beaten by the best
-                  gets one.
+                  spin. Last-place players get the loss spins, including ties
+                  for last. If everyone ties, nobody gets a loss spin. Each
+                  player holds up to six power-ups, counting duplicate copies.
                 </p>
                 <p>
                   Round-long effects activate immediately. One-use prizes stay
@@ -795,6 +793,7 @@ function App() {
           key={reveal.award.id}
           award={reveal.award}
           close={closeReveal}
+          round={reveal.demo ? undefined : (round ?? undefined)}
         />
       )}
     </>
@@ -1503,10 +1502,7 @@ function Play({
     (r.settled.includes(h) ||
       r.players.some((p) => r.scores[p.id][h] !== null));
   const beforeHole = r.game === "Battle Golf" && !readonly && !started;
-  const pendingKeys = (p: Entrant) =>
-    spinKeys(r, p).filter(
-      (key) => !key.startsWith("loss-") || Number(key.slice(5)) < h,
-    );
+  const pendingKeys = (p: Entrant) => pendingBattleSpins(r, p);
   const pendingReveals = r.awards.filter((a) => !a.revealed);
   const spinsDue =
     r.players.some((p) => pendingKeys(p).length > 0) ||
@@ -1606,8 +1602,34 @@ function Play({
                     <Sparkles size={16} />
                     {pendingKeys(p).length
                       ? `Spin (${pendingKeys(p).length})`
-                      : "Ready"}
+                      : inventoryCount(p.id, r.awards) >= POWER_UP_LIMIT
+                        ? `Full · ${inventoryCount(p.id, r.awards)}/${POWER_UP_LIMIT}`
+                        : "Ready"}
                   </button>
+                  <button
+                    className="text-link pre-hole-inventory"
+                    onClick={() =>
+                      setInventoryPlayer(inventoryPlayer === p.id ? null : p.id)
+                    }
+                  >
+                    {inventoryPlayer === p.id
+                      ? "Close powers"
+                      : `Power-ups · ${inventoryCount(p.id, r.awards)}/${POWER_UP_LIMIT}`}
+                  </button>
+                  {inventoryCount(p.id, r.awards) >= POWER_UP_LIMIT && (
+                    <small className="inventory-full">
+                      You can still spin: discard the new power-up or replace
+                      one in your bag.
+                    </small>
+                  )}
+                  {inventoryPlayer === p.id && (
+                    <BattleInventory
+                      round={r}
+                      player={p}
+                      showAward={showAward}
+                      use={setUsingAward}
+                    />
+                  )}
                   {pendingKeys(p).length > 0 &&
                     r.awards.some(
                       (a) =>
@@ -1651,22 +1673,10 @@ function Play({
               <button
                 className="primary"
                 disabled={spinsDue}
-                onClick={() =>
-                  update({
-                    ...r,
-                    startedHoles: [
-                      ...new Set([
-                        ...(r.startedHoles ??
-                          Array.from({ length: 18 }, (_, i) => i).filter(
-                            (i) =>
-                              r.settled.includes(i) ||
-                              r.players.some((p) => r.scores[p.id][i] !== null),
-                          )),
-                        h,
-                      ]),
-                    ],
-                  })
-                }
+                onClick={() => {
+                  update(beginBattleHole(r));
+                  setInventoryPlayer(null);
+                }}
               >
                 Start hole {h + 1}
                 <ChevronRight size={18} />
@@ -1771,24 +1781,33 @@ function Play({
                                     aria-label={`${p.name} power-ups`}
                                     onClick={() => setInventoryPlayer(p.id)}
                                   >
-                                    {r.awards
-                                      .filter(
+                                    {inventoryGroups(
+                                      r.awards.filter(
                                         (a) =>
                                           a.player === p.id &&
                                           !a.used &&
-                                          !a.expired,
-                                      )
-                                      .map((a) => (
+                                          !a.discarded &&
+                                          !a.pendingChoice,
+                                      ),
+                                    ).map((group) => {
+                                      const a = group[0];
+                                      return (
                                         <span
-                                          title={prizeForAward(a).name}
+                                          title={`${prizeForAward(a).name}${group.length > 1 ? ` ×${group.length}` : ""}`}
                                           className={prizeForAward(a).tier}
                                           key={a.id}
                                         >
                                           <PowerUpImage
                                             prize={prizeForAward(a)}
                                           />
+                                          {group.length > 1 && (
+                                            <b className="power-count">
+                                              ×{group.length}
+                                            </b>
+                                          )}
                                         </span>
-                                      ))}
+                                      );
+                                    })}
                                     <small>Power-ups ↻</small>
                                   </button>
                                 )}
@@ -2108,6 +2127,7 @@ function Play({
           close={() => setUsingAward(null)}
           apply={(target, options) => {
             update(usePowerUp(r, usingAward.id, target, options));
+            setPickTwo({});
             setUsingAward(null);
           }}
         />
@@ -2159,26 +2179,34 @@ function BattleInventory({
           after a lost hole.
         </p>
       )}
-      {r.awards
-        .filter((a) => a.player === p.id)
-        .map((a) => {
+      <p className="inventory-capacity">
+        {inventoryCount(p.id, r.awards)} / {POWER_UP_LIMIT} power-ups · copies
+        count toward the limit
+      </p>
+      {inventoryGroups(r.awards.filter((a) => a.player === p.id)).map(
+        (group) => {
+          const a = group[0];
           const prize = prizeForAward(a);
           return (
             <div className="inventory-item" key={a.id}>
               <span className={`prize-symbol ${prize.tier}`}>
                 <PowerUpImage prize={prize} />
+                {group.length > 1 && (
+                  <b className="power-count">×{group.length}</b>
+                )}
               </span>
               <div>
-                <strong>{prize.name}</strong>
+                <strong>
+                  {prize.name}
+                  {group.length > 1 ? ` ×${group.length}` : ""}
+                </strong>
                 <small>
                   {prize.tier} ·{" "}
                   {prize.duration === "Rest of round"
                     ? "Active for round"
                     : a.used
                       ? "Used"
-                      : a.expired
-                        ? "Expired"
-                        : prize.duration}
+                      : prize.duration}
                 </small>
                 <small className="inventory-rule">{prize.rule}</small>
                 {a.blockedBy && (
@@ -2216,8 +2244,7 @@ function BattleInventory({
                 prize.duration !== "Rest of round" &&
                 !a.used &&
                 !readonly &&
-                !["thats-good", "pick-2", "no-thanks"].includes(prize.id) &&
-                !a.expired && (
+                !["thats-good", "pick-2", "no-thanks"].includes(prize.id) && (
                   <button className="text-link" onClick={() => use(a)}>
                     Use
                   </button>
@@ -2225,7 +2252,8 @@ function BattleInventory({
               )}
             </div>
           );
-        })}
+        },
+      )}
       <p className="field-help">
         Round-long powers stay active. “That’s Good” is reveal-only until its
         rule is agreed.
@@ -3286,8 +3314,17 @@ function UsePowerUpDialog({
     </dialog>
   );
 }
-function Reveal({ award, close }: { award: Award; close: () => void }) {
+function Reveal({
+  award,
+  close,
+  round,
+}: {
+  award: Award;
+  close: (replaceId?: string) => void;
+  round?: Round;
+}) {
   const [spinning, setSpinning] = useState(true);
+  const [choosing, setChoosing] = useState(false);
   React.useEffect(() => {
     const timer = setTimeout(
       () => setSpinning(false),
@@ -3307,8 +3344,21 @@ function Reveal({ award, close }: { award: Award; close: () => void }) {
         aria-label="Battle Golf prize reveal"
       >
         <span className="eyebrow">A LITTLE HELP. A LITTLE HAVOC.</span>
-        <h2>{spinning ? "Round and round…" : "Your lucky break."}</h2>
-        <PrizeWheel award={award} spinning={spinning} />
+        <h2>
+          {choosing
+            ? "Make room for a lucky break."
+            : spinning
+              ? "Round and round…"
+              : "Your lucky break."}
+        </h2>
+        {choosing ? (
+          <div className={`chosen-power ${p.tier}`}>
+            <PowerUpImage prize={p} />
+            <strong>{p.name}</strong>
+          </div>
+        ) : (
+          <PrizeWheel award={award} spinning={spinning} />
+        )}
         <div className="prize-result" aria-live="polite">
           {spinning ? (
             <>
@@ -3323,21 +3373,68 @@ function Reveal({ award, close }: { award: Award; close: () => void }) {
             </>
           )}
         </div>
-        <button
-          className="primary"
-          onClick={spinning ? () => setSpinning(false) : close}
-        >
-          {spinning
-            ? "Reveal now"
-            : p.duration === "Rest of round"
-              ? "Active for the round"
-              : "Lovely. In the bag."}
-          <Sparkles size={18} />
-        </button>
+        {choosing && round ? (
+          <section className="replace-power-panel">
+            <p>
+              Your bag holds {POWER_UP_LIMIT} power-ups. Replace one below, or
+              throw away the new prize.
+            </p>
+            {inventoryGroups(
+              round.awards.filter((a) => a.player === award.player && !a.used),
+            ).map((group) => {
+              const held = group[0],
+                power = prizeForAward(held);
+              return (
+                <button
+                  className="replace-power secondary"
+                  aria-label={`Replace ${power.name}${group.length > 1 ? ` (one of ${group.length})` : ""}`}
+                  key={held.id}
+                  onClick={() => close(held.id)}
+                >
+                  <span className={`prize-symbol ${power.tier}`}>
+                    <PowerUpImage prize={power} />
+                    {group.length > 1 && (
+                      <b className="power-count">×{group.length}</b>
+                    )}
+                  </span>
+                  <span>
+                    Replace {power.name}
+                    {group.length > 1 ? ` (one of ${group.length})` : ""}
+                  </span>
+                </button>
+              );
+            })}
+            <button className="primary" onClick={() => close()}>
+              Throw away new power-up
+            </button>
+          </section>
+        ) : (
+          <button
+            className="primary"
+            onClick={
+              spinning
+                ? () => setSpinning(false)
+                : award.pendingChoice
+                  ? () => setChoosing(true)
+                  : () => close()
+            }
+          >
+            {spinning
+              ? "Reveal now"
+              : award.pendingChoice
+                ? "Choose what to keep"
+                : p.duration === "Rest of round"
+                  ? "Active for the round"
+                  : "Lovely. In the bag."}
+            <Sparkles size={18} />
+          </button>
+        )}
         <small>
-          {p.duration === "Rest of round"
-            ? "Activates on award. Base scoring handicap stays fixed."
-            : "A saved award. Refreshing never rerolls this prize."}
+          {award.pendingChoice
+            ? "Saved prize. Keep or discard before starting the hole."
+            : p.duration === "Rest of round"
+              ? "Activates on award. Base scoring handicap stays fixed."
+              : "A saved award. Refreshing never rerolls this prize."}
         </small>
       </div>
     </div>

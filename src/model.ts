@@ -48,6 +48,8 @@ export interface Award {
   revealed: boolean;
   used: boolean;
   expired: boolean;
+  pendingChoice?: boolean;
+  discarded?: boolean;
   hole: number;
   prizeId?: string;
   powerUp?: PowerUp;
@@ -434,7 +436,8 @@ export function usePowerUp(
     !award ||
     !award.revealed ||
     award.used ||
-    award.expired ||
+    award.discarded ||
+    award.pendingChoice ||
     !["active", "paused"].includes(round.status)
   )
     throw Error("This power-up cannot be used.");
@@ -607,10 +610,11 @@ export function spinKeys(r: Round, p: Entrant) {
   for (const h of [0, 6, 12]) if (r.hole >= h) keys.push(`scheduled-${h}`);
   for (const h of r.settled) {
     const vals = r.players.map((x) => holeValue(r, x, h)!);
-    const best =
-      r.format === "Stableford" ? Math.max(...vals) : Math.min(...vals);
-    const val = holeValue(r, p, h)!;
-    if (val !== best) keys.push(`loss-${h}`);
+    if (!holeReady(r, h)) continue;
+    const worst =
+      r.format === "Stableford" ? Math.min(...vals) : Math.max(...vals);
+    if (holeValue(r, p, h) === worst && vals.some((v) => v !== worst))
+      keys.push(`loss-${h}`);
   }
   return keys.filter(
     (key) =>
@@ -646,6 +650,9 @@ export function validateStore(v: unknown): v is Store {
         : typeof a.prizeId === "string"
           ? prizes.some((p) => p.id === a.prizeId)
           : a.prize < legacyPrizeIds.length) &&
+      [a.pendingChoice, a.discarded].every(
+        (v) => v === undefined || typeof v === "boolean",
+      ) &&
       typeof a.revealed === "boolean" &&
       typeof a.used === "boolean" &&
       (a.targetPlayer === undefined || typeof a.targetPlayer === "string") &&
@@ -794,6 +801,7 @@ export function validTee(t: Tee) {
 }
 export function applyCourseUpdates(data: Store): Store {
   const hydrate = (a: Award): Award => {
+    a = { ...a, expired: false };
     const powerUp = prizeForAward(a);
     return a.powerUp && a.draw
       ? a
@@ -813,11 +821,7 @@ export function applyCourseUpdates(data: Store): Store {
   };
   data = {
     ...data,
-    rounds: data.rounds.map((r) =>
-      r.awards.some((a) => !a.powerUp || !a.draw)
-        ? { ...r, awards: r.awards.map(hydrate) }
-        : r,
-    ),
+    rounds: data.rounds.map((r) => ({ ...r, awards: r.awards.map(hydrate) })),
     demoAward: data.demoAward ? hydrate(data.demoAward) : null,
     ...(data.demoAwards ? { demoAwards: data.demoAwards.map(hydrate) } : {}),
   };
@@ -869,7 +873,8 @@ export function migrateBattleTiers(value: unknown): unknown {
   );
 }
 
-export const usableAward = (a: Award) => a.revealed && !a.used && !a.expired;
+export const usableAward = (a: Award) =>
+  a.revealed && !a.used && !a.discarded && !a.pendingChoice;
 export function stealableAwards(r: Round, thief: Award) {
   return r.awards.filter(
     (a) =>
@@ -917,8 +922,90 @@ export function spinForPlayer(
   const gained: Award[] = [];
   for (const drawKey of pickTwoId ? [key, `bonus-${pickTwoId}`] : [key]) {
     const a = newAward(player, drawKey, r.hole, awards);
+    if (inventoryCount(player, awards) >= POWER_UP_LIMIT)
+      a.pendingChoice = true;
     awards.push(a);
     gained.push(a);
   }
   return { round: { ...r, awards }, awards: gained };
+}
+
+export const POWER_UP_LIMIT = 6;
+export const inventoryCount = (player: string, awards: readonly Award[]) =>
+  awards.filter(
+    (a) => a.player === player && !a.used && !a.discarded && !a.pendingChoice,
+  ).length;
+export function inventoryGroups(awards: readonly Award[]): Award[][] {
+  const groups: Award[][] = [];
+  for (const a of awards) {
+    if (a.discarded || a.pendingChoice) continue;
+    const found =
+      !a.used &&
+      groups.find(
+        (g) =>
+          !g[0].used &&
+          prizeForAward(g[0]).id === prizeForAward(a).id &&
+          g[0].revealed === a.revealed,
+      );
+    if (found) found.push(a);
+    else groups.push([a]);
+  }
+  return groups;
+}
+export const pendingBattleSpins = (r: Round, p: Entrant) =>
+  spinKeys(r, p).filter(
+    (key) => !key.startsWith("loss-") || Number(key.slice(5)) < r.hole,
+  );
+export function beginBattleHole(r: Round): Round {
+  const legacy = Array.from({ length: 18 }, (_, h) => h).filter(
+    (h) =>
+      r.settled.includes(h) ||
+      r.players.some((p) => r.scores[p.id][h] !== null),
+  );
+  return {
+    ...r,
+    startedHoles: [...new Set([...(r.startedHoles ?? legacy), r.hole])],
+  };
+}
+
+export function resolvePowerChoice(
+  r: Round,
+  awardId: string,
+  replaceId?: string,
+): Round {
+  const candidate = r.awards.find((a) => a.id === awardId);
+  if (
+    !candidate ||
+    !candidate.pendingChoice ||
+    candidate.discarded ||
+    candidate.used
+  )
+    throw Error("This prize has already been resolved.");
+  const replaced = replaceId
+    ? r.awards.find(
+        (a) =>
+          a.id === replaceId &&
+          a.player === candidate.player &&
+          !a.used &&
+          !a.discarded &&
+          !a.pendingChoice,
+      )
+    : null;
+  if (replaceId && !replaced)
+    throw Error("Choose one of your held power-ups to replace.");
+  return {
+    ...r,
+    awards: r.awards.map((a) =>
+      a.id === candidate.id
+        ? {
+            ...a,
+            pendingChoice: false,
+            revealed: true,
+            ...(!replaced ? { discarded: true } : {}),
+          }
+        : a.id === replaced?.id
+          ? { ...a, discarded: true }
+          : a,
+    ),
+  };
 }

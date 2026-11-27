@@ -3001,3 +3001,66 @@ td small {
   color: #946548 !important;
   font-weight: 800;
 }
+
+.power-up-badges span,
+.prize-symbol {
+  position: relative;
+}
+.power-count {
+  position: absolute;
+  right: -6px;
+  bottom: -4px;
+  padding: 1px 4px;
+  border: 1px solid #d4d9c8;
+  border-radius: 8px;
+  background: #fffdf4;
+  color: #34543c;
+  font:
+    850 10px/1.4 "Nunito Variable",
+    sans-serif;
+  white-space: nowrap;
+}
+.prize-symbol .power-count {
+  right: -8px;
+  bottom: -5px;
+  font-size: 13px;
+  padding: 2px 6px;
+}
+.pre-hole-inventory,
+.inventory-full,
+.pre-hole-player > .inventory-player {
+  flex-basis: 100%;
+}
+.pre-hole-inventory {
+  min-height: 44px;
+  text-align: left;
+}
+.inventory-full,
+.inventory-capacity {
+  font-size: 11px;
+  color: #737f66;
+}
+.pre-hole-player > .inventory-player {
+  padding: 12px 0;
+}
+.replace-power-panel {
+  text-align: left;
+}
+.replace-power-panel > p {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.replace-power {
+  width: 100%;
+  display: flex;
+  gap: 13px;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: left;
+  margin: 8px 0;
+  min-height: 58px;
+}
+.replace-power-panel > .primary {
+  width: 100%;
+  margin-top: 18px;
+}

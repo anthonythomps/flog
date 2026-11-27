@@ -132,10 +132,12 @@ await page.getByRole("button", { name: "Start hole 1", exact: true }).click();
 await page.getByRole("button", { name: "Set Anthony to par" }).click();
 await page.getByRole("button", { name: "Increase Nick score" }).click();
 await page.getByRole("button", { name: "Increase Rich score" }).click();
+await page.getByRole("button", { name: "Increase Rich score" }).click();
+await page.getByRole("button", { name: "Increase Rich score" }).click();
 await page.getByRole("button", { name: "Next hole", exact: true }).click();
 assert.equal(
   await page.getByRole("button", { name: "Spin (1)", exact: true }).count(),
-  2,
+  1,
 );
 await page
   .getByRole("button", { name: "Spin (1)", exact: true })
