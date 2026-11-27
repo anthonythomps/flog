@@ -518,3 +518,39 @@ test("saved draw pool and odds remain stable when the live catalogue or ownershi
   assert.equal(tierShares(onlyBasic).Basic, 100);
   assert.equal(tierShares(onlyBasic).Legendary, 0);
 });
+
+test("Wayneball updates solo and shared pair points before all scores arrive", () => {
+  const r = round();
+  r.game = "Wayneball";
+  r.players.forEach((p) => (p.ph = 0));
+  const [a, b, c] = r.players;
+  r.wayne[0] = "solo";
+  r.scores[a.id][0] = r.tee.holes[0].par;
+  assert.equal(holeReady(r, 0), false);
+  assert.equal(waynePoints(r, a, 0), 4);
+  assert.equal(totals(r).find((p) => p.id === a.id)!.value, 4);
+  r.scores[b.id][0] = r.tee.holes[0].par;
+  assert.equal(waynePoints(r, b, 0), 2);
+  assert.equal(waynePoints(r, c, 0), 2);
+  assert.equal(totals(r).find((p) => p.id === c.id)!.value, 2);
+  r.wayne[0] = b.id;
+  assert.equal(waynePoints(r, a, 0), 4);
+  assert.equal(waynePoints(r, c, 0), 0);
+  r.scores[c.id][0] = r.tee.holes[0].par - 1;
+  assert.equal(waynePoints(r, c, 0), 6);
+  r.scores[c.id][0] = "pickup";
+  assert.equal(waynePoints(r, c, 0), 0);
+  delete r.wayne[0];
+  assert.equal(waynePoints(r, a, 0), 0);
+});
+
+test("Battle Golf pre-hole progress survives recovery and validates hole indexes", () => {
+  const r = round();
+  r.game = "Battle Golf";
+  r.startedHoles = [0, 6];
+  const store = { ...structuredClone(seed), rounds: [r] };
+  const recovered = loadStore({ getItem: () => JSON.stringify(store) });
+  assert.deepEqual(recovered.data.rounds[0].startedHoles, [0, 6]);
+  r.startedHoles = [18];
+  assert.equal(validateStore(store), false);
+});

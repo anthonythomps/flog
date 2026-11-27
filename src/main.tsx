@@ -63,6 +63,8 @@ import {
   spinKeys,
   clubs,
   wayneRemaining,
+  waynePoints,
+  wayneSolo,
   validateStore,
   validTee,
 } from "./model";
@@ -485,74 +487,7 @@ function App() {
                 }}
               />
             )}
-            <details className="rules-note">
-              <summary>Round rules & handicap snapshot</summary>
-              <p>{round.handicapNote}</p>
-              {round.players.map((p) => (
-                <div className="snapshot-player" key={p.id}>
-                  <strong>
-                    {p.name}: {playerTee(round, p).name} tees
-                  </strong>
-                  <p>
-                    Par {teePar(playerTee(round, p))} · CR{" "}
-                    {playerTee(round, p).rating ?? "unverified"} / slope{" "}
-                    {playerTee(round, p).slope ?? "unverified"} · PH {p.ph}
-                    {p.parAdjustment
-                      ? ` (includes +${p.parAdjustment} mixed-tee adjustment)`
-                      : ""}
-                  </p>
-                  <p>{teeSource(playerTee(round, p))}</p>
-                  {p.teamPlayers?.map((member) => (
-                    <p key={member.id}>
-                      {member.name}: {member.tee?.name} · HI {member.hi}
-                    </p>
-                  ))}
-                </div>
-              ))}
-              <p>
-                {round.allowance}% allowance. Strokeplay standings compare net
-                scores against the same reference par ({teePar(round.tee)}).
-              </p>
-              <p>
-                Player, course and rule settings are saved with this round.
-                Later Settings edits do not change it.
-              </p>
-              {round.game === "One Club" && (
-                <p>
-                  Prototype bag: {clubs.join(", ")}. The selected club is used
-                  for the entire hole, including putting; no putter exception.
-                </p>
-              )}
-              {round.game === "Battle Golf" && (
-                <p>
-                  {oddsLabel()}. Prizes share their tier’s chance equally.
-                  Round-long prizes are removed from their owner’s wheel after
-                  award. Previous awards retain the odds saved with their spin.
-                  Consumable prizes can repeat. Rest-of-round awards activate on
-                  award and cannot be won twice by the same player. Base tees
-                  and handicaps stay fixed. “That’s Good” is reveal-only while
-                  its interpretation is unresolved. No automatic changes to
-                  gross scores.
-                </p>
-              )}
-              {round.status !== "complete" && round.status !== "abandoned" && (
-                <button
-                  className="danger"
-                  onClick={() => {
-                    if (
-                      confirm(
-                        "Abandon this round? Its scores stay in history, but it cannot be resumed.",
-                      )
-                    ) {
-                      updateRound({ ...round, status: "abandoned" });
-                      navigate("history");
-                    }
-                  }}
-                >
-                  Abandon round
-                </button>
-              )}
-            </details>
+
             <p className="save-caption">
               <Check size={14} />{" "}
               {error
@@ -985,7 +920,6 @@ function Setup({
     [manual, setManual] = useState<Record<string, string>>({}),
     [allowance, setAllowance] = useState(95),
     [teams, setTeams] = useState<Record<string, string>>({}),
-    [agree, setAgree] = useState(false),
     [scrambleSize, setScrambleSize] = useState("two");
   const course = data.courses.find((c) => c.id === courseId)!;
   const tee = course.tees.find((t) => t.id === teeId) || defaultTee(course);
@@ -1042,9 +976,7 @@ function Setup({
                   ? scrambleTeeMismatch
                     ? "Use scratch or group-agreed handicaps for a scramble with different driving and scoring tees."
                     : "Verify every selected tee’s ratings in Settings first."
-                  : game !== "Classic" && !agree
-                    ? "Agree the displayed prototype rules to continue."
-                    : "";
+                  : "";
   function launch() {
     if (invalid) return;
     let entrants: Entrant[] = ps.map((p) => {
@@ -1120,6 +1052,7 @@ function Setup({
       wayne: {},
       awards: [],
       settled: [],
+      startedHoles: [],
       rulesVersion: 1,
     };
     start(r);
@@ -1156,7 +1089,6 @@ function Setup({
                     key={g}
                     onClick={() => {
                       setGame(g);
-                      setAgree(false);
                       setTeamMode("individual");
                       setAllowance(95);
                       if (g === "Wayneball") setFormat("Stableford");
@@ -1200,13 +1132,7 @@ function Setup({
                   ))}
                 </select>
               </label>
-              <p className="field-help">
-                {format === "Stableford"
-                  ? "Net par = 2 points. Highest total wins."
-                  : format === "Strokeplay"
-                    ? "Every stroke counts. Lowest net score wins."
-                    : "Two players. Lowest net score wins each hole."}
-              </p>
+
               {game === "Classic" && format !== "Matchplay" && (
                 <label>
                   Play as
@@ -1249,25 +1175,6 @@ function Setup({
                     before these weights.
                   </p>
                 </>
-              )}
-              {game !== "Classic" && (
-                <div className="mode-note">
-                  <p>
-                    {game === "One Club"
-                      ? `Spin once per player per hole. Use that club for the entire hole, including putting. Prototype fixed bag: ${clubs.join(", ")}.`
-                      : game === "Wayneball"
-                        ? "Player order below rotates the leader each hole. Each leader has 3 solo choices and 2 choices per partner. A pair both receive their combined Stableford points; the lone player doubles their own points. Overall ties are shared."
-                        : `Demo: scheduled and loss spins, ${oddsLabel()}, equal chances within each tier, one of each round-long prize per player, automatic round-long activation, non-stacking duplicates, fixed base tees and handicaps. One-use effects are recorded manually; “That’s Good” is reveal-only until timing is agreed.`}
-                  </p>
-                  <label className="check-label">
-                    <input
-                      type="checkbox"
-                      checked={agree}
-                      onChange={(e) => setAgree(e.target.checked)}
-                    />
-                    We agree these prototype rules
-                  </label>
-                </div>
               )}
             </section>
             <section className="panel">
@@ -1340,11 +1247,7 @@ function Setup({
                   </span>
                 )}
               </div>
-              {course.id === "hennerton" && (
-                <p className="field-help">
-                  Hole 18 is par 5 on Yellow and White, as confirmed by Anthony.
-                </p>
-              )}
+
               <button className="text-link" onClick={manage}>
                 Edit courses & tees <ArrowUpRight size={16} />
               </button>
@@ -1487,15 +1390,17 @@ function Setup({
                       onChange={(e) => setAllowance(Number(e.target.value))}
                     >
                       {(teamMode === "best-ball"
-                        ? [85]
+                        ? [85, 100]
                         : teamMode === "combined"
                           ? [100]
-                          : [95]
+                          : [95, 100]
                       ).map((a) => (
                         <option key={a} value={a}>
                           {a}%
                           {a === 100
-                            ? " · combined team scores"
+                            ? teamMode === "combined"
+                              ? " · combined team scores"
+                              : " · full handicap"
                             : a === 95
                               ? " · standard singles competition"
                               : " · four-ball"}
@@ -1528,26 +1433,6 @@ function Setup({
                   zero shots, visibly labelled on every hole.
                 </p>
               )}
-              <details className="rules-note">
-                <summary>How handicaps work</summary>
-                <p>
-                  Course handicap = HI × slope / 113 + course rating − par. The
-                  format allowance is applied before rounding. Singles matchplay
-                  uses 100% and the difference from the lowest handicap.
-                  GB&amp;I singles strokeplay and Stableford use 95%; four-ball
-                  best ball uses 85%. Calculations use each player’s chosen
-                  tees. Strokeplay and matchplay include any difference in total
-                  par after applying the allowance. Agreed manual handicaps
-                  should already include any mixed-tee adjustment.
-                </p>
-                <a
-                  href="https://www.randa.org/en/roh/appendices/appendix-c"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  R&amp;A handicap allowances ↗
-                </a>
-              </details>
             </section>
             <div className="start-summary">
               <p>
@@ -1596,12 +1481,25 @@ function Play({
   finish: () => void;
 }) {
   const h = r.hole,
-    hole = r.tee.holes[h],
     readonly = r.status === "complete" || r.status === "abandoned",
     locked = r.settled.includes(h);
   const ready = holeReady(r, h);
   const [confirmFinish, setConfirmFinish] = useState(false);
   const [usingAward, setUsingAward] = useState<Award | null>(null);
+  const [inventoryPlayer, setInventoryPlayer] = useState<string | null>(null);
+  const started =
+    r.startedHoles?.includes(h) ??
+    (r.settled.includes(h) ||
+      r.players.some((p) => r.scores[p.id][h] !== null));
+  const beforeHole = r.game === "Battle Golf" && !readonly && !started;
+  const pendingKeys = (p: Entrant) =>
+    spinKeys(r, p).filter(
+      (key) => !key.startsWith("loss-") || Number(key.slice(5)) < h,
+    );
+  const pendingReveals = r.awards.filter((a) => !a.revealed);
+  const spinsDue =
+    r.players.some((p) => pendingKeys(p).length > 0) ||
+    pendingReveals.length > 0;
   function score(id: string, value: Score) {
     update({
       ...r,
@@ -1630,19 +1528,23 @@ function Play({
               </h1>
             </div>
             <div className="hole-details">
-              {teeSummary(r) === "Mixed tees" ? (
-                <>
-                  <b>Mixed tees</b>
-                  <span>Par & yards by player below</span>
-                </>
-              ) : (
-                <>
-                  <b>Par {hole.par}</b>
+              {Array.from(
+                new Map(
+                  r.players.map((p) => {
+                    const t = playerTee(r, p);
+                    return [t.id, t];
+                  }),
+                ).values(),
+              ).map((t) => (
+                <div className="hole-tee" key={t.id}>
+                  <b>
+                    {t.name} · Par {t.holes[h].par}
+                  </b>
                   <span>
-                    SI {hole.si} · {hole.yards} yds
+                    SI {t.holes[h].si} · {t.holes[h].yards} yds
                   </span>
-                </>
-              )}
+                </div>
+              ))}
             </div>
           </div>
           <div className="progress-track">
@@ -1658,279 +1560,437 @@ function Play({
               </button>
             ))}
           </div>
-          {r.game === "Wayneball" && (
-            <div className="wayne-controls">
-              <span className="eyebrow">
-                {r.players[h % 3].name.toUpperCase()} LEADS THIS HOLE
-              </span>
-              <h3>Go solo or pick a partner?</h3>
-              <div className="wayne-choices">
-                {[
-                  "solo",
-                  ...r.players
-                    .filter((p) => p.id !== r.players[h % 3].id)
-                    .map((p) => p.id),
-                ].map((c) => {
-                  const remaining = wayneRemaining(r, r.players[h % 3].id, c);
+          {beforeHole && (
+            <section className="pre-hole">
+              <span className="eyebrow">BEFORE THE FIRST SHOT</span>
+              <h2>
+                {spinsDue
+                  ? "A little luck before you tee off."
+                  : "Ready for the tee?"}
+              </h2>
+              <p>
+                {spinsDue
+                  ? "Collect everyone’s power-ups, then start the hole."
+                  : "Your power-ups are ready. Let’s play."}
+              </p>
+              {r.players.map((p, i) => (
+                <div className="pre-hole-player" key={p.id}>
+                  <Avatar name={p.name} i={i} />
+                  <strong>{p.name}</strong>
+                  <button
+                    className="secondary compact"
+                    disabled={!pendingKeys(p).length}
+                    onClick={() =>
+                      award(newAward(p.id, pendingKeys(p)[0], h, r.awards))
+                    }
+                  >
+                    <Sparkles size={16} />
+                    {pendingKeys(p).length
+                      ? `Spin (${pendingKeys(p).length})`
+                      : "Ready"}
+                  </button>
+                </div>
+              ))}
+              {pendingReveals.map((a) => (
+                <button
+                  className="secondary"
+                  key={a.id}
+                  onClick={() => showAward(a)}
+                >
+                  Reveal {r.players.find((p) => p.id === a.player)?.name}’s
+                  saved prize
+                </button>
+              ))}
+              <button
+                className="primary"
+                disabled={spinsDue}
+                onClick={() =>
+                  update({
+                    ...r,
+                    startedHoles: [
+                      ...new Set([
+                        ...(r.startedHoles ??
+                          Array.from({ length: 18 }, (_, i) => i).filter(
+                            (i) =>
+                              r.settled.includes(i) ||
+                              r.players.some((p) => r.scores[p.id][i] !== null),
+                          )),
+                        h,
+                      ]),
+                    ],
+                  })
+                }
+              >
+                Start hole {h + 1}
+                <ChevronRight size={18} />
+              </button>
+            </section>
+          )}
+          {!beforeHole && (
+            <>
+              {r.game === "Wayneball" && (
+                <div className="wayne-controls">
+                  <span className="eyebrow">
+                    {r.players[h % 3].name.toUpperCase()} LEADS THIS HOLE
+                  </span>
+                  <h3>Go solo or pick a partner?</h3>
+                  <div className="wayne-choices">
+                    {[
+                      "solo",
+                      ...r.players
+                        .filter((p) => p.id !== r.players[h % 3].id)
+                        .map((p) => p.id),
+                    ].map((c) => {
+                      const remaining = wayneRemaining(
+                        r,
+                        r.players[h % 3].id,
+                        c,
+                      );
+                      return (
+                        <button
+                          key={c}
+                          className={`choice ${r.wayne[h] === c ? "selected" : ""}`}
+                          disabled={
+                            readonly || (remaining <= 0 && r.wayne[h] !== c)
+                          }
+                          onClick={() =>
+                            update({ ...r, wayne: { ...r.wayne, [h]: c } })
+                          }
+                        >
+                          <strong>
+                            {c === "solo"
+                              ? "Go solo"
+                              : r.players.find((p) => p.id === c)!.name}
+                          </strong>
+                          <small>
+                            {remaining} left
+                            {r.wayne[h] === c ? " · chosen" : ""}
+                          </small>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="field-help">
+                    Choose before entering scores. The choice is saved
+                    immediately.
+                  </p>
+                </div>
+              )}
+              <div className="score-entry">
+                <div className="entry-label">
+                  <span>PLAYER / SHOTS RECEIVED</span>
+                  <span>GROSS STROKES</span>
+                </div>
+                {r.players.map((p, i) => {
+                  const tee = playerTee(r, p),
+                    hole = tee.holes[h];
+                  const s = r.scores[p.id][h],
+                    shots = received(r, p, h),
+                    pts = points(s, hole.par, shots),
+                    club = r.clubs[`${p.id}-${h}`];
                   return (
-                    <button
-                      key={c}
-                      className={`choice ${r.wayne[h] === c ? "selected" : ""}`}
-                      disabled={
-                        readonly || (remaining <= 0 && r.wayne[h] !== c)
-                      }
-                      onClick={() =>
-                        update({ ...r, wayne: { ...r.wayne, [h]: c } })
-                      }
+                    <div
+                      className={`player-score ${inventoryPlayer === p.id ? "inventory-open" : ""}`}
+                      key={p.id}
                     >
-                      <strong>
-                        {c === "solo"
-                          ? "Go solo"
-                          : r.players.find((p) => p.id === c)!.name}
-                      </strong>
-                      <small>
-                        {remaining} left{r.wayne[h] === c ? " · chosen" : ""}
-                      </small>
-                    </button>
+                      {inventoryPlayer === p.id ? (
+                        <div className="inventory-face" key="inventory">
+                          <div className="section-heading">
+                            <h3>{p.name}’s power-ups</h3>
+                            <button
+                              className="secondary compact"
+                              onClick={() => setInventoryPlayer(null)}
+                            >
+                              <RotateCcw size={16} /> Back to scoring
+                            </button>
+                          </div>
+                          <BattleInventory
+                            round={r}
+                            player={p}
+                            showAward={showAward}
+                            use={setUsingAward}
+                          />
+                        </div>
+                      ) : (
+                        <div className="scoring-face" key="scoring">
+                          <div className="player-score-top">
+                            <Avatar name={p.name} i={i} />
+                            <div className="player-name">
+                              <div className="player-identity">
+                                <strong>{p.name}</strong>
+                                {r.game === "Battle Golf" && (
+                                  <button
+                                    className="power-up-badges"
+                                    aria-label={`${p.name} power-ups`}
+                                    onClick={() => setInventoryPlayer(p.id)}
+                                  >
+                                    {r.awards
+                                      .filter(
+                                        (a) =>
+                                          a.player === p.id &&
+                                          !a.used &&
+                                          !a.expired,
+                                      )
+                                      .map((a) => (
+                                        <span
+                                          title={prizeForAward(a).name}
+                                          className={prizeForAward(a).tier}
+                                          key={a.id}
+                                        >
+                                          <PowerUpImage
+                                            prize={prizeForAward(a)}
+                                          />
+                                        </span>
+                                      ))}
+                                    <small>Power-ups ↻</small>
+                                  </button>
+                                )}
+                              </div>
+                              <small>
+                                {p.members
+                                  ? p.members.join(" + ")
+                                  : `HI ${p.hi.toFixed(1)} · ${r.handicapNote.startsWith("House") ? "agreed " : ""}PH ${p.ph}`}
+                              </small>
+                            </div>
+                            <span className="shots-badge">
+                              {shots === 0
+                                ? "0 shots"
+                                : `${shots > 0 ? "+" : ""}${shots} ${Math.abs(shots) === 1 ? "shot" : "shots"}`}
+                            </span>
+                          </div>
+                          {r.game === "One Club" && (
+                            <div className="club-choice">
+                              <span>
+                                {club
+                                  ? `↗ ${club} · entire hole`
+                                  : "Your club awaits"}
+                              </span>
+                              {!club && !readonly && (
+                                <button
+                                  className="secondary"
+                                  onClick={() =>
+                                    update({
+                                      ...r,
+                                      clubs: {
+                                        ...r.clubs,
+                                        [`${p.id}-${h}`]:
+                                          clubs[
+                                            Math.floor(
+                                              Math.random() * clubs.length,
+                                            )
+                                          ],
+                                      },
+                                    })
+                                  }
+                                >
+                                  Spin club
+                                </button>
+                              )}
+                            </div>
+                          )}
+                          <div className="entry-controls">
+                            <button
+                              className="score-adjust"
+                              disabled={
+                                readonly ||
+                                locked ||
+                                (typeof s === "number" && s <= 1)
+                              }
+                              aria-label={`Decrease ${p.name} score`}
+                              onClick={() =>
+                                score(
+                                  p.id,
+                                  typeof s === "number" ? s - 1 : hole.par - 1,
+                                )
+                              }
+                            >
+                              <Minus size={22} />
+                            </button>
+                            <button
+                              className={`score-value ${s === null ? "unentered" : ""}`}
+                              disabled={readonly || locked}
+                              aria-label={`Set ${p.name} to par`}
+                              onClick={() => score(p.id, hole.par)}
+                            >
+                              <strong>
+                                {s === null
+                                  ? "—"
+                                  : s === "pickup"
+                                    ? "P/U"
+                                    : s === "conceded"
+                                      ? "C"
+                                      : s}
+                              </strong>
+                              <small>
+                                {s === null
+                                  ? "Tap for par"
+                                  : typeof s === "number"
+                                    ? `(${s === hole.par ? "par" : signed(s - hole.par)})`
+                                    : s === "pickup"
+                                      ? "Picked up"
+                                      : "Hole conceded"}
+                              </small>
+                            </button>
+                            <button
+                              className="score-adjust"
+                              disabled={
+                                readonly ||
+                                locked ||
+                                (typeof s === "number" && s >= 30)
+                              }
+                              aria-label={`Increase ${p.name} score`}
+                              onClick={() =>
+                                score(
+                                  p.id,
+                                  typeof s === "number" ? s + 1 : hole.par + 1,
+                                )
+                              }
+                            >
+                              <Plus size={22} />
+                            </button>
+                            <div className="points-value">
+                              <strong>
+                                {r.format === "Stableford"
+                                  ? r.game === "Wayneball"
+                                    ? r.wayne[h] && s !== null
+                                      ? waynePoints(r, p, h)
+                                      : "—"
+                                    : pts === null
+                                      ? "—"
+                                      : pts
+                                  : typeof s === "number"
+                                    ? s - shots
+                                    : "—"}
+                              </strong>
+                              <small>
+                                {r.game === "Wayneball"
+                                  ? wayneSolo(r, p, h)
+                                    ? "points · ×2 solo"
+                                    : "points · pair"
+                                  : r.format === "Stableford"
+                                    ? "points"
+                                    : "net"}
+                              </small>
+                            </div>
+                          </div>
+                          <div className="player-actions">
+                            {r.format === "Stableford" && (
+                              <button
+                                disabled={readonly || locked}
+                                onClick={() => score(p.id, "pickup")}
+                              >
+                                Pick up {p.name.split(" ")[0]}
+                              </button>
+                            )}
+                            {r.format === "Matchplay" && (
+                              <button
+                                disabled={readonly || locked}
+                                onClick={() => {
+                                  if (
+                                    r.players.some(
+                                      (x) =>
+                                        x.id !== p.id &&
+                                        r.scores[x.id][h] === "conceded",
+                                    )
+                                  )
+                                    return;
+                                  if (confirm(`${p.name} concedes this hole?`))
+                                    score(p.id, "conceded");
+                                }}
+                              >
+                                Concede hole
+                              </button>
+                            )}
+                            <button
+                              disabled={readonly || locked || s === null}
+                              onClick={() => score(p.id, null)}
+                            >
+                              Clear score
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
                   );
                 })}
               </div>
-              <p className="field-help">
-                Choose before entering scores. The choice is saved immediately.
-              </p>
-            </div>
-          )}
-          <div className="score-entry">
-            <div className="entry-label">
-              <span>PLAYER / SHOTS RECEIVED</span>
-              <span>GROSS STROKES</span>
-            </div>
-            {r.players.map((p, i) => {
-              const tee = playerTee(r, p),
-                hole = tee.holes[h];
-              const s = r.scores[p.id][h],
-                shots = received(r, p, h),
-                pts = points(s, hole.par, shots),
-                club = r.clubs[`${p.id}-${h}`];
-              return (
-                <div className="player-score" key={p.id}>
-                  <div className="player-score-top">
-                    <Avatar name={p.name} i={i} />
-                    <div className="player-name">
-                      <strong>{p.name}</strong>
-                      <small>
-                        {p.members
-                          ? p.members.join(" + ")
-                          : `HI ${p.hi.toFixed(1)} · ${r.handicapNote.startsWith("House") ? "agreed " : ""}PH ${p.ph}`}
-                      </small>
-                      <small className="tee-meta">
-                        {tee.name} · Par {hole.par} · SI {hole.si} ·{" "}
-                        {hole.yards} yds
-                      </small>
-                    </div>
-                    <span className="shots-badge">
-                      {shots === 0
-                        ? "0 shots"
-                        : `${shots > 0 ? "+" : ""}${shots} ${Math.abs(shots) === 1 ? "shot" : "shots"}`}
-                    </span>
-                  </div>
-                  {r.game === "One Club" && (
-                    <div className="club-choice">
+              {r.game === "Battle Golf" && !readonly && (
+                <div className="battle-lock">
+                  {locked ? (
+                    <>
                       <span>
-                        {club ? `↗ ${club} · entire hole` : "Your club awaits"}
+                        <Check size={16} /> Hole locked · loss spins recorded
                       </span>
-                      {!club && !readonly && (
-                        <button
-                          className="secondary"
-                          onClick={() =>
-                            update({
-                              ...r,
-                              clubs: {
-                                ...r.clubs,
-                                [`${p.id}-${h}`]:
-                                  clubs[
-                                    Math.floor(Math.random() * clubs.length)
-                                  ],
-                              },
-                            })
-                          }
-                        >
-                          Spin club
-                        </button>
-                      )}
-                    </div>
+                      <small>
+                        Battle holes lock after scoring to preserve awarded
+                        prizes.
+                      </small>
+                    </>
+                  ) : (
+                    <button
+                      className="secondary"
+                      disabled={!ready}
+                      onClick={() =>
+                        update({ ...r, settled: [...r.settled, h] })
+                      }
+                    >
+                      Lock hole & award loss spins <ShieldCheck size={17} />
+                    </button>
                   )}
-                  <div className="entry-controls">
-                    <button
-                      className="score-adjust"
-                      disabled={
-                        readonly || locked || (typeof s === "number" && s <= 1)
-                      }
-                      aria-label={`Decrease ${p.name} score`}
-                      onClick={() =>
-                        score(
-                          p.id,
-                          typeof s === "number" ? s - 1 : hole.par - 1,
-                        )
-                      }
-                    >
-                      <Minus size={22} />
-                    </button>
-                    <button
-                      className={`score-value ${s === null ? "unentered" : ""}`}
-                      disabled={readonly || locked}
-                      aria-label={`Set ${p.name} to par`}
-                      onClick={() => score(p.id, hole.par)}
-                    >
-                      <strong>
-                        {s === null
-                          ? "—"
-                          : s === "pickup"
-                            ? "P/U"
-                            : s === "conceded"
-                              ? "C"
-                              : s}
-                      </strong>
-                      <small>
-                        {s === null
-                          ? "Tap for par"
-                          : typeof s === "number"
-                            ? `(${s === hole.par ? "par" : signed(s - hole.par)})`
-                            : s === "pickup"
-                              ? "Picked up"
-                              : "Hole conceded"}
-                      </small>
-                    </button>
-                    <button
-                      className="score-adjust"
-                      disabled={
-                        readonly || locked || (typeof s === "number" && s >= 30)
-                      }
-                      aria-label={`Increase ${p.name} score`}
-                      onClick={() =>
-                        score(
-                          p.id,
-                          typeof s === "number" ? s + 1 : hole.par + 1,
-                        )
-                      }
-                    >
-                      <Plus size={22} />
-                    </button>
-                    <div className="points-value">
-                      <strong>
-                        {r.format === "Stableford"
-                          ? pts === null
-                            ? "—"
-                            : pts
-                          : typeof s === "number"
-                            ? s - shots
-                            : "—"}
-                      </strong>
-                      <small>
-                        {r.format === "Stableford" ? "points" : "net"}
-                      </small>
-                    </div>
-                  </div>
-                  <div className="player-actions">
-                    {r.format === "Stableford" && (
-                      <button
-                        disabled={readonly || locked}
-                        onClick={() => score(p.id, "pickup")}
-                      >
-                        Pick up {p.name.split(" ")[0]}
-                      </button>
-                    )}
-                    {r.format === "Matchplay" && (
-                      <button
-                        disabled={readonly || locked}
-                        onClick={() => {
-                          if (
-                            r.players.some(
-                              (x) =>
-                                x.id !== p.id &&
-                                r.scores[x.id][h] === "conceded",
-                            )
-                          )
-                            return;
-                          if (confirm(`${p.name} concedes this hole?`))
-                            score(p.id, "conceded");
-                        }}
-                      >
-                        Concede hole
-                      </button>
-                    )}
-                    <button
-                      disabled={readonly || locked || s === null}
-                      onClick={() => score(p.id, null)}
-                    >
-                      Clear score
-                    </button>
-                  </div>
                 </div>
-              );
-            })}
-          </div>
-          {r.game === "Battle Golf" && !readonly && (
-            <div className="battle-lock">
-              {locked ? (
-                <>
-                  <span>
-                    <Check size={16} /> Hole locked · loss spins recorded
-                  </span>
-                  <small>
-                    Battle holes lock after scoring to preserve awarded prizes.
-                  </small>
-                </>
-              ) : (
+              )}
+            </>
+          )}
+          {!beforeHole && (
+            <>
+              <div className="hole-navigation">
                 <button
                   className="secondary"
-                  disabled={!ready}
-                  onClick={() => update({ ...r, settled: [...r.settled, h] })}
+                  aria-label="Previous hole"
+                  disabled={h === 0}
+                  onClick={() => update({ ...r, hole: h - 1 })}
                 >
-                  Lock hole & award loss spins <ShieldCheck size={17} />
+                  <ChevronLeft size={20} />
                 </button>
-              )}
-            </div>
+                {h < 17 ? (
+                  <button
+                    className="primary"
+                    disabled={
+                      r.game === "Battle Golf" &&
+                      !readonly &&
+                      (beforeHole || !locked)
+                    }
+                    onClick={() => {
+                      update({ ...r, hole: h + 1 });
+                      document
+                        .querySelector(".hole-panel")
+                        ?.scrollIntoView({ block: "start" });
+                    }}
+                  >
+                    {ready ? "Next hole" : "Next hole · scores incomplete"}
+                    <ChevronRight size={19} />
+                  </button>
+                ) : readonly ? (
+                  <span className="pill">
+                    {r.status === "complete"
+                      ? "Round completed"
+                      : "Round abandoned"}
+                  </span>
+                ) : (
+                  <button
+                    className="primary"
+                    onClick={() => setConfirmFinish(true)}
+                  >
+                    Finish round <Check size={19} />
+                  </button>
+                )}
+              </div>
+            </>
           )}
-          <div className="hole-navigation">
-            <button
-              className="secondary"
-              aria-label="Previous hole"
-              disabled={h === 0}
-              onClick={() => update({ ...r, hole: h - 1 })}
-            >
-              <ChevronLeft size={20} />
-            </button>
-            {h < 17 ? (
-              <button
-                className="primary"
-                onClick={() => {
-                  update({ ...r, hole: h + 1 });
-                  document
-                    .querySelector(".hole-panel")
-                    ?.scrollIntoView({ block: "start" });
-                }}
-              >
-                {ready ? "Next hole" : "Next hole · scores incomplete"}
-                <ChevronRight size={19} />
-              </button>
-            ) : readonly ? (
-              <span className="pill">
-                {r.status === "complete"
-                  ? "Round completed"
-                  : "Round abandoned"}
-              </span>
-            ) : (
-              <button
-                className="primary"
-                onClick={() => setConfirmFinish(true)}
-              >
-                Finish round <Check size={19} />
-              </button>
-            )}
-          </div>
           <p className="save-caption">
-            {readonly ? (
+            {beforeHole ? (
+              "Spins and progress saved automatically."
+            ) : readonly ? (
               "Saved scorecard"
             ) : (
               <>
@@ -1941,166 +2001,67 @@ function Play({
           </p>
         </div>
         <aside>
-          <div className="panel mini-leaderboard">
-            <span className="eyebrow">A LITTLE FRIENDLY COMPETITION</span>
-            <h2>As it stands</h2>
-            {totals(r).map((p, i) => (
-              <div className="leader-row" key={p.id}>
-                <span className="rank">
-                  {totals(r).findIndex((x) => x.value === p.value) + 1}
-                </span>
-                <Avatar
-                  name={p.name}
-                  i={r.players.findIndex((x) => x.id === p.id)}
-                />
-                <div>
-                  <strong>{p.name}</strong>
-                  <small>
-                    {p.played} holes entered · {playerTee(r, p).name}
-                  </small>
-                </div>
-                <b>
-                  {r.format === "Strokeplay"
-                    ? signed(p.value)
-                    : r.format === "Matchplay"
-                      ? p.value > 0
-                        ? `${p.value} up`
-                        : p.value === 0
-                          ? "AS"
-                          : `${-p.value} dn`
-                      : p.value}
-                  <small>
-                    {r.game === "Wayneball"
-                      ? "Wayne pts"
-                      : r.format === "Stableford"
-                        ? "pts"
-                        : r.format === "Strokeplay"
-                          ? "net to par"
-                          : ""}
-                  </small>
-                </b>
-              </div>
-            ))}
-            {(r.teamMode === "combined" || r.teamMode === "best-ball") && (
-              <div className="team-summary">
-                {teamTotals(r).map((t) => (
-                  <p key={t.name}>
-                    <b>{t.name}</b>
-                    <strong>
-                      {r.format === "Strokeplay" ? signed(t.value) : t.value}{" "}
-                      {r.format === "Stableford" ? "pts" : "net to par"}
-                    </strong>
-                  </p>
-                ))}
-              </div>
-            )}
-            <div className="scoring-tip">
-              {r.format === "Stableford"
-                ? "⚑ Net par = 2 points"
-                : r.format === "Matchplay"
-                  ? "⚑ A conceded hole is a loss, never a gross score."
-                  : "⚑ Gross strokes − shots received = net score"}
-            </div>
-          </div>
-          {r.game === "Battle Golf" && (
-            <div className="panel">
-              <span className="eyebrow">HOUSE-RULE DEMO</span>
-              <h2>Your lucky breaks</h2>
-              <p>
-                Scheduled spins and beaten-hole spins. Every award is saved
-                before its reveal. Round-long prizes you already own leave your
-                wheel.
-              </p>
-              {r.players.map((p) => {
-                const keys = spinKeys(r, p);
-                return (
-                  <div className="inventory-player" key={p.id}>
-                    <div className="section-heading">
-                      <strong>{p.name}</strong>
-                      <button
-                        className="secondary compact"
-                        disabled={
-                          readonly ||
-                          !keys.length ||
-                          !eligiblePowerUps(p.id, r.awards).length
-                        }
-                        onClick={() =>
-                          award(newAward(p.id, keys[0], h, r.awards))
-                        }
-                      >
-                        <Sparkles size={15} />
-                        Spin ({keys.length})
-                      </button>
-                    </div>
-                    {r.awards
-                      .filter((a) => a.player === p.id)
-                      .map((a) => {
-                        const prize = prizeForAward(a);
-                        return (
-                          <div className="inventory-item" key={a.id}>
-                            <span className={`prize-symbol ${prize.tier}`}>
-                              <PowerUpImage prize={prize} />
-                            </span>
-                            <div>
-                              <strong>{prize.name}</strong>
-                              <small>
-                                {prize.tier} ·{" "}
-                                {prize.duration === "Rest of round"
-                                  ? "Active for round"
-                                  : a.used
-                                    ? "Used"
-                                    : a.expired
-                                      ? "Expired"
-                                      : prize.duration}
-                              </small>
-                              <small className="inventory-rule">
-                                {prize.rule}
-                              </small>
-                              {a.used && a.targetPlayer && (
-                                <small>
-                                  {prize.target === "tee-shot"
-                                    ? "Position: "
-                                    : "Player: "}
-                                  {r.players.find(
-                                    (x) => x.id === a.targetPlayer,
-                                  )?.name ?? "Saved player"}
-                                  {a.usedOnHole !== undefined
-                                    ? ` · Hole ${a.usedOnHole + 1}`
-                                    : ""}
-                                </small>
-                              )}
-                            </div>
-                            {!a.revealed ? (
-                              <button
-                                className="text-link"
-                                onClick={() => showAward(a)}
-                              >
-                                Reveal
-                              </button>
-                            ) : (
-                              prize.duration !== "Rest of round" &&
-                              !a.used &&
-                              !readonly &&
-                              prize.id !== "thats-good" &&
-                              !a.expired && (
-                                <button
-                                  className="text-link"
-                                  onClick={() => setUsingAward(a)}
-                                >
-                                  Use
-                                </button>
-                              )
-                            )}
-                          </div>
-                        );
-                      })}
+          {r.game !== "Battle Golf" && (
+            <div className="panel mini-leaderboard">
+              <span className="eyebrow">A LITTLE FRIENDLY COMPETITION</span>
+              <h2>As it stands</h2>
+              {totals(r).map((p, i) => (
+                <div className="leader-row" key={p.id}>
+                  <span className="rank">
+                    {totals(r).findIndex((x) => x.value === p.value) + 1}
+                  </span>
+                  <Avatar
+                    name={p.name}
+                    i={r.players.findIndex((x) => x.id === p.id)}
+                  />
+                  <div>
+                    <strong>{p.name}</strong>
+                    <small>
+                      {p.played} holes entered · {playerTee(r, p).name}
+                    </small>
                   </div>
-                );
-              })}
-              <p className="field-help">
-                “That’s Good” is reveal-only pending an agreed interpretation.
-                Tee Up does not change scoring handicaps.
-              </p>
+                  <b>
+                    {r.format === "Strokeplay"
+                      ? signed(p.value)
+                      : r.format === "Matchplay"
+                        ? p.value > 0
+                          ? `${p.value} up`
+                          : p.value === 0
+                            ? "AS"
+                            : `${-p.value} dn`
+                        : p.value}
+                    <small>
+                      {r.game === "Wayneball"
+                        ? "Wayne pts"
+                        : r.format === "Stableford"
+                          ? "pts"
+                          : r.format === "Strokeplay"
+                            ? "net to par"
+                            : ""}
+                    </small>
+                  </b>
+                </div>
+              ))}
+              {(r.teamMode === "combined" || r.teamMode === "best-ball") && (
+                <div className="team-summary">
+                  {teamTotals(r).map((t) => (
+                    <p key={t.name}>
+                      <b>{t.name}</b>
+                      <strong>
+                        {r.format === "Strokeplay" ? signed(t.value) : t.value}{" "}
+                        {r.format === "Stableford" ? "pts" : "net to par"}
+                      </strong>
+                    </p>
+                  ))}
+                </div>
+              )}
+              <div className="scoring-tip">
+                {r.format === "Stableford"
+                  ? "⚑ Net par = 2 points"
+                  : r.format === "Matchplay"
+                    ? "⚑ A conceded hole is a loss, never a gross score."
+                    : "⚑ Gross strokes − shots received = net score"}
+              </div>
             </div>
           )}
           <div className="round-atmosphere">
@@ -2149,6 +2110,84 @@ function Play({
         </div>
       )}
     </>
+  );
+}
+function BattleInventory({
+  round: r,
+  player: p,
+  showAward,
+  use,
+}: {
+  round: Round;
+  player: Entrant;
+  showAward: (a: Award) => void;
+  use: (a: Award) => void;
+}) {
+  const readonly = r.status === "complete" || r.status === "abandoned";
+  return (
+    <div className="inventory-player">
+      {!r.awards.some((a) => a.player === p.id) && (
+        <p>
+          No power-ups yet. Your next spin is waiting before a scheduled hole or
+          after a lost hole.
+        </p>
+      )}
+      {r.awards
+        .filter((a) => a.player === p.id)
+        .map((a) => {
+          const prize = prizeForAward(a);
+          return (
+            <div className="inventory-item" key={a.id}>
+              <span className={`prize-symbol ${prize.tier}`}>
+                <PowerUpImage prize={prize} />
+              </span>
+              <div>
+                <strong>{prize.name}</strong>
+                <small>
+                  {prize.tier} ·{" "}
+                  {prize.duration === "Rest of round"
+                    ? "Active for round"
+                    : a.used
+                      ? "Used"
+                      : a.expired
+                        ? "Expired"
+                        : prize.duration}
+                </small>
+                <small className="inventory-rule">{prize.rule}</small>
+                {a.used && a.targetPlayer && (
+                  <small>
+                    {prize.target === "tee-shot" ? "Position: " : "Player: "}
+                    {r.players.find((x) => x.id === a.targetPlayer)?.name ??
+                      "Saved player"}
+                    {a.usedOnHole !== undefined
+                      ? ` · Hole ${a.usedOnHole + 1}`
+                      : ""}
+                  </small>
+                )}
+              </div>
+              {!a.revealed ? (
+                <button className="text-link" onClick={() => showAward(a)}>
+                  Reveal
+                </button>
+              ) : (
+                prize.duration !== "Rest of round" &&
+                !a.used &&
+                !readonly &&
+                prize.id !== "thats-good" &&
+                !a.expired && (
+                  <button className="text-link" onClick={() => use(a)}>
+                    Use
+                  </button>
+                )
+              )}
+            </div>
+          );
+        })}
+      <p className="field-help">
+        Round-long powers stay active. “That’s Good” is reveal-only until its
+        rule is agreed.
+      </p>
+    </div>
   );
 }
 function matchResult(r: Round) {
@@ -2352,7 +2391,9 @@ function Scorecard({
                         </strong>
                         <small>
                           {r.format === "Stableford"
-                            ? `${points(s, playerHole.par, received(r, p, h)) ?? "—"} pts`
+                            ? r.game === "Wayneball"
+                              ? `${r.wayne[h] && s !== null ? waynePoints(r, p, h) : "—"} pts${wayneSolo(r, p, h) ? " · ×2" : ""}`
+                              : `${points(s, playerHole.par, received(r, p, h)) ?? "—"} pts`
                             : `${received(r, p, h)} shots`}
                         </small>
                         {mixed && (

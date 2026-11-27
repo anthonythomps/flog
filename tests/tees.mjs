@@ -66,7 +66,7 @@ try {
     [2, 317, 3],
   ]) {
     assert.match(
-      await rows.nth(index).locator(".tee-meta").innerText(),
+      await page.locator(".hole-tee").nth(index).innerText(),
       new RegExp(`${yards} yds`),
     );
     assert.equal(
@@ -94,8 +94,8 @@ try {
   await page.reload();
   await page.getByRole("button", { name: /Your round is right here/ }).click();
   assert.match(
-    await rows.nth(1).locator(".tee-meta").innerText(),
-    /White.*329 yds/,
+    await page.locator(".hole-tee").nth(1).innerText(),
+    /White[\s\S]*329 yds/,
   );
   await page
     .getByRole("navigation", { name: "Main navigation" })
@@ -121,7 +121,7 @@ try {
   await page.getByRole("button", { name: "Save course" }).click();
   await page.getByRole("button", { name: "Home", exact: true }).click();
   await page.getByRole("button", { name: /Your round is right here/ }).click();
-  assert.match(await rows.nth(1).locator(".tee-meta").innerText(), /329 yds/);
+  assert.match(await page.locator(".hole-tee").nth(1).innerText(), /329 yds/);
   await page.setViewportSize({ width: 320, height: 740 });
   assert.equal(
     await page.evaluate(

@@ -90,7 +90,6 @@ async function fresh() {
 }
 await fresh();
 await page.getByRole("button", { name: /One Club Spin/ }).click();
-await page.getByLabel("We agree these prototype rules").check();
 await page.getByRole("button", { name: "Off to the first tee" }).click();
 for (let i = 0; i < 3; i++)
   await page
@@ -111,7 +110,6 @@ assert.deepEqual(
 );
 await fresh();
 await page.getByRole("button", { name: /Wayneball Three/ }).click();
-await page.getByLabel("We agree these prototype rules").check();
 await page.getByRole("button", { name: "Off to the first tee" }).click();
 await page.getByRole("button", { name: /Go solo/ }).click();
 for (const name of ["Anthony", "Nick", "Rich"])
@@ -120,20 +118,30 @@ await page.getByRole("button", { name: "Standings", exact: true }).click();
 await page.getByText("Wayneball pts").first().waitFor();
 await fresh();
 await page.getByRole("button", { name: /Battle Golf House/ }).click();
-await page.getByLabel("We agree these prototype rules").check();
 await page.getByRole("button", { name: "Off to the first tee" }).click();
+for (let i = 0; i < 3; i++) {
+  await page
+    .getByRole("button", { name: "Spin (1)", exact: true })
+    .first()
+    .click();
+  await page
+    .getByRole("button", { name: /Lovely. In the bag.|Active for the round/ })
+    .click();
+}
+await page.getByRole("button", { name: "Start hole 1", exact: true }).click();
 await page.getByRole("button", { name: "Set Anthony to par" }).click();
 await page.getByRole("button", { name: "Increase Nick score" }).click();
 await page.getByRole("button", { name: "Increase Rich score" }).click();
 await page
   .getByRole("button", { name: "Lock hole & award loss spins" })
   .click();
+await page.getByRole("button", { name: "Next hole", exact: true }).click();
 assert.equal(
-  await page.getByRole("button", { name: "Spin (2)", exact: true }).count(),
+  await page.getByRole("button", { name: "Spin (1)", exact: true }).count(),
   2,
 );
 await page
-  .getByRole("button", { name: "Spin (2)", exact: true })
+  .getByRole("button", { name: "Spin (1)", exact: true })
   .first()
   .click();
 await page
@@ -142,7 +150,7 @@ await page
 stored = await page.evaluate(() =>
   JSON.parse(localStorage.getItem("flog.local.v1")),
 );
-assert.equal(stored.rounds[0].awards.length, 1);
+assert.equal(stored.rounds[0].awards.length, 4);
 assert.equal(stored.rounds[0].settled[0], 0);
 await page.setViewportSize({ width: 320, height: 740 });
 assert.equal(

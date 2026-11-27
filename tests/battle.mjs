@@ -26,11 +26,11 @@ try {
     .getByRole("button", { name: "Start a round", exact: true })
     .click();
   await page.getByRole("button", { name: /Battle Golf House/ }).click();
-  await page.getByLabel("We agree these prototype rules").check();
   await page.getByRole("button", { name: "Off to the first tee" }).click();
   await page.evaluate((catalogue) => {
     const data = JSON.parse(localStorage.getItem("flog.local.v1"));
     const r = data.rounds[0];
+    r.startedHoles = [0];
     r.awards = [
       "reverse-mulligan",
       "bigger-holes",
@@ -52,6 +52,9 @@ try {
   }, catalogue);
   await page.reload();
   await page.getByRole("button", { name: /Your round is right here/ }).click();
+  await page
+    .getByRole("button", { name: "Anthony power-ups", exact: true })
+    .click();
   const inventory = page.locator(".inventory-player").first();
   const bigger = inventory
     .locator(".inventory-item")
@@ -103,6 +106,9 @@ try {
   }
   await page.reload();
   await page.getByRole("button", { name: /Your round is right here/ }).click();
+  await page
+    .getByRole("button", { name: "Anthony power-ups", exact: true })
+    .click();
   assert.match(
     await inventory
       .locator(".inventory-item")

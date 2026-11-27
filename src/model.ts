@@ -74,6 +74,7 @@ export interface Round {
   wayne: Record<number, string>;
   awards: Award[];
   settled: number[];
+  startedHoles?: number[];
   rulesVersion: 1;
 }
 export interface Store {
@@ -257,8 +258,17 @@ export function wayneRemaining(r: Round, leader: string, choice: string) {
     ).length
   );
 }
+export function wayneSolo(r: Round, p: Entrant, h: number) {
+  const choice = r.wayne[h];
+  return (
+    !!choice &&
+    (choice === "solo"
+      ? p.id === r.players[h % 3].id
+      : ![r.players[h % 3].id, choice].includes(p.id))
+  );
+}
 export function waynePoints(r: Round, p: Entrant, h: number) {
-  if (!holeReady(r, h)) return 0;
+  if (!r.wayne[h]) return 0;
   const leader = r.players[h % 3];
   const choice = r.wayne[h];
   const pts = (x: Entrant) =>
@@ -288,10 +298,11 @@ export function totals(r: Round) {
         gross = 0;
       for (let h = 0; h < 18; h++) {
         const s = r.scores[p.id][h];
+        if (r.game === "Wayneball") value += waynePoints(r, p, h);
         if (s === null) continue;
         played++;
         if (typeof s === "number") gross += s;
-        if (r.game === "Wayneball") value += waynePoints(r, p, h);
+        if (r.game === "Wayneball") continue;
         else if (r.format === "Matchplay") {
           if (!holeReady(r, h)) continue;
           const other = r.players.find((x) => x.id !== p.id)!;
@@ -636,6 +647,11 @@ export function validateStore(v: unknown): v is Store {
           ) &&
           Array.isArray(r.awards) &&
           r.awards.every(award) &&
+          (r.startedHoles === undefined ||
+            (Array.isArray(r.startedHoles) &&
+              r.startedHoles.every(
+                (h) => Number.isInteger(h) && h >= 0 && h < 18,
+              ))) &&
           Array.isArray(r.settled) &&
           r.settled.every((h) => Number.isInteger(h) && h >= 0 && h < 18),
       )

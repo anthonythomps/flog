@@ -27,9 +27,9 @@ The preview normally uses http://localhost:4173. An iPhone on the same Wi-Fi can
 - Four-player combined and best-ball team scoring for Stableford or strokeplay. Scramble supports two teams of two or one team of four, with a shared score per team.
 - Player editing with stable IDs; course and tee editing; course JSON import/export; complete backup export/restore.
 - Every score, choice, club draw, award and inventory change is saved immediately. Exit pauses; refresh returns Home with Resume. Finishing requires all 18 holes; abandoning preserves the incomplete round separately.
-- One Club saves a random club for every player/hole. The explicitly agreed prototype bag includes a putter, and the selected club is used for the entire hole without a putter exception.
+- One Club saves a random club for every player/hole. The prototype bag includes a putter, and the selected club is used for the entire hole without a putter exception.
 - Wayneball supports random/manual player order, rotating leaders, constrained solo/partner choices, normal Stableford totals and Wayneball totals. A solo leader doubles their score while the other two share their combined points. With a partner, both partners share their combined points and the lone player doubles their points. Overall ties are shared.
-- Battle Golf has individual underlying scoring, scheduled spins on holes 1/7/13, spins for every beaten player, locked scored holes, durable prize awards, inventory and an original animated prize reveal. The standalone Home demo allows repeated demonstration spins.
+- Battle Golf has individual underlying scoring, scheduled spins on holes 1/7/13, spins for every beaten player, locked scored holes, durable prize awards, pre-hole spins, tappable player inventories and an original animated prize reveal. Lost-hole spins are collected before the next hole, and starting a hole is saved across refreshes. The standalone Home demo allows repeated demonstration spins.
 
 The interface labels Battle Golf as a house-rule demo. New draws use 65% Basic, 25% Enhanced and 10% Legendary. Prizes within a tier share its chance equally. Once a player wins a round-long prize, it is removed from that player’s pool for the rest of the round; other players can still win it. One-use prizes can repeat. Round-long effects activate on award, one-use effects are marked used manually, and one-hole effects expire when leaving that hole. Gross scores are edited explicitly. “That's Good” is reveal-only pending agreement on timing. Tee Up retains the scoring tee and handicap. Battle teams and multi-player matchplay are not offered. Battle holes lock after scoring so score edits cannot invalidate previously awarded spins. Final house rules for timing, restrictions and forward-tee ratings remain open.
 
@@ -103,13 +103,14 @@ npm run test:journeys
 npm run test:tees
 npm run test:battle
 npm run test:wheel
+npm run test:tidy
 npm run test:odds
 node tests/offline.mjs
 ```
 
 The browser and journey tests expect `npm run dev` on port 5173. They use local Google Chrome on macOS; set `CHROME_PATH` to another Chromium executable. The offline test serves `dist` itself under `/Flog/` to verify a GitHub Pages-style subpath. Screenshots are written to `artifacts/` for inspection.
 
-Scoring tests cover handicap rounding and allocation (including plus handicaps and multiple shots), pickups, net scoring, matchplay, team aggregation, scramble weighting, Wayneball, Battle loss spins and saved state recovery. Browser tests cover a complete 18-hole round, results/history, edits that preserve snapshots, distinctive modes, refresh recovery, prize persistence and narrow layouts.
+Scoring tests cover handicap rounding and allocation (including plus handicaps and multiple shots), pickups, net scoring, matchplay, team aggregation, scramble weighting, live Wayneball points (including doubled solo scores), Battle loss spins and saved pre-hole state recovery. Browser tests cover a complete 18-hole round, results/history, edits that preserve snapshots, distinctive modes, refresh recovery, prize persistence and narrow layouts.
 
 ## Static hosting
 

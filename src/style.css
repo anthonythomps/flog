@@ -2838,3 +2838,132 @@ td small {
     font-size: 8px !important;
   }
 }
+
+/* Battle Golf: pre-hole rituals and pocket inventories. */
+.hole-details {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.hole-tee {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.pre-hole {
+  padding: 28px 20px;
+}
+.pre-hole h2 {
+  font-size: 27px;
+  max-width: 360px;
+}
+.pre-hole > .primary {
+  width: 100%;
+  margin-top: 22px;
+}
+.pre-hole-player {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.pre-hole-player strong {
+  flex: 1;
+}
+.power-up-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 0;
+  min-height: 44px;
+  background: transparent;
+  border: 0;
+  color: var(--pine);
+  text-align: left;
+}
+.power-up-badges span {
+  display: inline-flex;
+  border-radius: 50%;
+  width: 29px;
+  height: 29px;
+  background: #dce7cf;
+}
+.power-up-badges .Enhanced {
+  background: #dce6ed;
+}
+.power-up-badges .Legendary {
+  background: #f1dfa9;
+}
+.power-up-badges img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.power-up-badges small {
+  font-size: 10px;
+}
+.inventory-face,
+.scoring-face {
+  transform-origin: center;
+  animation: inventory-turn 0.48s ease-out;
+  backface-visibility: hidden;
+}
+.inventory-face {
+  padding: 8px 0 12px;
+}
+.inventory-face .section-heading {
+  gap: 10px;
+  align-items: start;
+}
+.inventory-face h3 {
+  margin: 0;
+}
+.inventory-face .prize-symbol {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+}
+.inventory-face .inventory-item {
+  align-items: start;
+  flex-wrap: wrap;
+}
+.inventory-face .inventory-item > div {
+  flex: 1;
+  min-width: 130px;
+}
+.inventory-face .inventory-item .text-link {
+  min-height: 44px;
+}
+.points-value {
+  min-width: 68px;
+}
+.points-value small {
+  white-space: normal;
+}
+@keyframes inventory-turn {
+  from {
+    opacity: 0.2;
+    transform: perspective(800px) rotateY(-85deg);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(800px) rotateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .inventory-face,
+  .scoring-face {
+    animation: none;
+  }
+}
+.player-identity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.player-identity .power-up-badges {
+  flex: 1 1 auto;
+}

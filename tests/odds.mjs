@@ -32,7 +32,6 @@ try {
     .getByRole("button", { name: "Start a round", exact: true })
     .click();
   await page.getByRole("button", { name: /Battle Golf House/ }).click();
-  await page.getByLabel("We agree these prototype rules").check();
   await page.getByRole("button", { name: "Off to the first tee" }).click();
   await page.evaluate(
     ({ catalogue, odds }) => {
@@ -56,7 +55,7 @@ try {
   );
   await page.reload();
   await page.getByRole("button", { name: /Your round is right here/ }).click();
-  const anthony = page.locator(".inventory-player").first();
+  const anthony = page.locator(".pre-hole-player").first();
   await anthony.getByRole("button", { name: "Spin (1)", exact: true }).click();
   let dialog = page.getByRole("dialog", { name: "Battle Golf prize reveal" });
   await dialog.locator('.prize-wheel[data-spinning="false"]').waitFor();
@@ -93,7 +92,7 @@ try {
   await page.reload();
   await page.getByRole("button", { name: /Your round is right here/ }).click();
   await page
-    .locator(".inventory-player")
+    .locator(".pre-hole-player")
     .nth(1)
     .getByRole("button", { name: "Spin (1)", exact: true })
     .click();
