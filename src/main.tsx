@@ -460,16 +460,14 @@ function App() {
                     setTab("card");
                     return;
                   }
-                  if (
-                    round.game === "Battle Golf" &&
-                    round.settled.length < 18
-                  ) {
-                    setNotice(
-                      "Lock all Battle Golf holes before finishing to record loss spins.",
-                    );
-                    return;
-                  }
-                  updateRound({ ...round, status: "complete" });
+                  updateRound({
+                    ...round,
+                    status: "complete",
+                    settled:
+                      round.game === "Battle Golf"
+                        ? Array.from({ length: 18 }, (_, h) => h)
+                        : round.settled,
+                  });
                   setTab("scores");
                   window.scrollTo(0, 0);
                 }}
@@ -1914,31 +1912,6 @@ function Play({
                   );
                 })}
               </div>
-              {r.game === "Battle Golf" && !readonly && (
-                <div className="battle-lock">
-                  {locked ? (
-                    <>
-                      <span>
-                        <Check size={16} /> Hole locked · loss spins recorded
-                      </span>
-                      <small>
-                        Battle holes lock after scoring to preserve awarded
-                        prizes.
-                      </small>
-                    </>
-                  ) : (
-                    <button
-                      className="secondary"
-                      disabled={!ready}
-                      onClick={() =>
-                        update({ ...r, settled: [...r.settled, h] })
-                      }
-                    >
-                      Lock hole & award loss spins <ShieldCheck size={17} />
-                    </button>
-                  )}
-                </div>
-              )}
             </>
           )}
           {!beforeHole && (
@@ -1955,19 +1928,24 @@ function Play({
                 {h < 17 ? (
                   <button
                     className="primary"
-                    disabled={
-                      r.game === "Battle Golf" &&
-                      !readonly &&
-                      (beforeHole || !locked)
-                    }
+                    disabled={r.game === "Battle Golf" && !readonly && !ready}
                     onClick={() => {
-                      update({ ...r, hole: h + 1 });
+                      update({
+                        ...r,
+                        hole: h + 1,
+                        settled:
+                          r.game === "Battle Golf" && !readonly && !locked
+                            ? [...r.settled, h]
+                            : r.settled,
+                      });
                       document
                         .querySelector(".hole-panel")
                         ?.scrollIntoView({ block: "start" });
                     }}
                   >
-                    {ready ? "Next hole" : "Next hole · scores incomplete"}
+                    {r.game === "Battle Golf" || ready
+                      ? "Next hole"
+                      : "Next hole · scores incomplete"}
                     <ChevronRight size={19} />
                   </button>
                 ) : readonly ? (

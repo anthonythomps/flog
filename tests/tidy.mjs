@@ -107,18 +107,62 @@ try {
     fullPage: true,
   });
   await page.getByRole("button", { name: "Back to scoring" }).click();
+  assert.equal(
+    await page.getByRole("button", { name: "Next hole", exact: true }).count(),
+    1,
+  );
+  assert.equal(
+    await page.getByRole("button", { name: /Lock hole/ }).count(),
+    0,
+  );
+  assert.equal(
+    await page
+      .getByRole("button", { name: "Next hole", exact: true })
+      .isDisabled(),
+    true,
+  );
   for (const name of ["Anthony", "Nick", "Rich"])
     await page.getByRole("button", { name: `Set ${name} to par` }).click();
-  await page
-    .getByRole("button", { name: "Lock hole & award loss spins" })
-    .click();
   await page.getByRole("button", { name: "Next hole", exact: true }).click();
   assert.equal(await page.locator(".score-entry").count(), 0);
   const saved = await page.evaluate(
     () => JSON.parse(localStorage.getItem("flog.local.v1")).rounds[0],
   );
+  assert.deepEqual(saved.settled, [0]);
+  assert.equal(saved.hole, 1);
   assert.equal(saved.awards[0].id, stored.id);
   assert.equal(saved.awards[0].prizeId, stored.prizeId);
+  await page.getByRole("button", { name: "Go to hole 1", exact: true }).click();
+  assert.equal(
+    await page
+      .getByRole("button", { name: "Increase Anthony score" })
+      .isDisabled(),
+    true,
+  );
+  await page.getByRole("button", { name: "Next hole", exact: true }).click();
+  assert.deepEqual(
+    await page.evaluate(
+      () => JSON.parse(localStorage.getItem("flog.local.v1")).rounds[0].settled,
+    ),
+    [0],
+  );
+  await page.evaluate(() => {
+    const data = JSON.parse(localStorage.getItem("flog.local.v1"));
+    const r = data.rounds[0];
+    r.hole = 17;
+    r.startedHoles = Array.from({ length: 18 }, (_, h) => h);
+    r.settled = Array.from({ length: 17 }, (_, h) => h);
+    for (const p of r.players) r.scores[p.id] = r.tee.holes.map((h) => h.par);
+    localStorage.setItem("flog.local.v1", JSON.stringify(data));
+  });
+  await resume();
+  await page.getByRole("button", { name: "Finish round", exact: true }).click();
+  await page.getByRole("button", { name: "Finish & see results" }).click();
+  const completed = await page.evaluate(
+    () => JSON.parse(localStorage.getItem("flog.local.v1")).rounds[0],
+  );
+  assert.equal(completed.status, "complete");
+  assert.equal(completed.settled.length, 18);
   assert.deepEqual(errors, []);
   console.log(
     "PASS: setup cleanup, 100% allowance, live solo points, saved pre-hole spins, player inventory and 320px layout.",
