@@ -44,6 +44,9 @@ import {
   teePar,
   teeSummary,
   applyCourseUpdates,
+  defaultTee,
+  usePowerUp,
+  prizeForAward,
   handicapForTee,
   received,
   points,
@@ -62,6 +65,7 @@ import "@fontsource-variable/nunito";
 import "@fontsource-variable/dm-sans";
 import "./style.css";
 const loaded = loadStore(localStorage);
+const teeSource = (t: Tee) => t.source.replace(/, (Men|Women) category,/g, ",");
 
 const signed = (n: number) => (n === 0 ? "E" : n > 0 ? `+${n}` : `${n}`);
 function download(data: unknown, name: string) {
@@ -112,7 +116,7 @@ function App() {
       next = {
         ...next,
         awards: next.awards.map((a) =>
-          prizes[a.prize].duration === "One hole" && a.hole === previous.hole
+          prizeForAward(a).duration === "One hole" && a.hole === previous.hole
             ? { ...a, expired: true }
             : a,
         ),
@@ -477,19 +481,17 @@ function App() {
                     {p.name}: {playerTee(round, p).name} tees
                   </strong>
                   <p>
-                    Par {teePar(playerTee(round, p))} ·{" "}
-                    {playerTee(round, p).category} · CR{" "}
+                    Par {teePar(playerTee(round, p))} · CR{" "}
                     {playerTee(round, p).rating ?? "unverified"} / slope{" "}
                     {playerTee(round, p).slope ?? "unverified"} · PH {p.ph}
                     {p.parAdjustment
                       ? ` (includes +${p.parAdjustment} mixed-tee adjustment)`
                       : ""}
                   </p>
-                  <p>{playerTee(round, p).source}</p>
+                  <p>{teeSource(playerTee(round, p))}</p>
                   {p.teamPlayers?.map((member) => (
                     <p key={member.id}>
-                      {member.name}: {member.tee?.name} · {member.tee?.category}{" "}
-                      · HI {member.hi}
+                      {member.name}: {member.tee?.name} · HI {member.hi}
                     </p>
                   ))}
                 </div>
@@ -510,11 +512,12 @@ function App() {
               )}
               {round.game === "Battle Golf" && (
                 <p>
-                  Demo draw: equal chance of each of seven prizes. Duplicates
-                  are allowed. Rest-of-round awards activate on award; repeated
-                  effects do not stack. Base tees and handicaps stay fixed.
-                  “That’s Good” is reveal-only while its interpretation is
-                  unresolved. No automatic changes to gross scores.
+                  Demo draw: equal chance of each of {prizes.length} prizes.
+                  Duplicates are allowed. Rest-of-round awards activate on
+                  award; repeated effects do not stack. Base tees and handicaps
+                  stay fixed. “That’s Good” is reveal-only while its
+                  interpretation is unresolved. No automatic changes to gross
+                  scores.
                 </p>
               )}
               {round.status !== "complete" && round.status !== "abandoned" && (
@@ -698,13 +701,13 @@ function App() {
                 <Slot award={data.demoAward} spinning={false} />
                 <h2>
                   {data.demoAward
-                    ? prizes[data.demoAward.prize].name
+                    ? prizeForAward(data.demoAward).name
                     : "Your luck is about to turn."}
                 </h2>
                 <p>
                   {data.demoAward
-                    ? prizes[data.demoAward.prize].rule
-                    : "Seven power-ups. One very satisfying spin."}
+                    ? prizeForAward(data.demoAward).rule
+                    : `${prizes.length} power-ups. One very satisfying spin.`}
                 </p>
                 <button
                   className="primary"
@@ -929,11 +932,11 @@ function Setup({
     [format, setFormat] = useState<Format>("Stableford"),
     [teamMode, setTeamMode] = useState<TeamMode>("individual"),
     [courseId, setCourse] = useState(data.courses[0].id),
-    [teeId, setTee] = useState(data.courses[0].tees[0].id),
+    [teeId, setTee] = useState(defaultTee(data.courses[0]).id),
     [playerTees, setPlayerTees] = useState<Record<string, string>>({}),
     [selected, setSelected] = useState(data.players.map((p) => p.id)),
     [method, setMethod] = useState(
-      data.courses[0].tees[0].verified ? "rated" : "scratch",
+      defaultTee(data.courses[0]).verified ? "rated" : "scratch",
     ),
     [manual, setManual] = useState<Record<string, string>>({}),
     [allowance, setAllowance] = useState(95),
@@ -941,13 +944,15 @@ function Setup({
     [agree, setAgree] = useState(false),
     [scrambleSize, setScrambleSize] = useState("two");
   const course = data.courses.find((c) => c.id === courseId)!;
-  const tee = course.tees.find((t) => t.id === teeId) || course.tees[0];
+  const tee = course.tees.find((t) => t.id === teeId) || defaultTee(course);
   const ps = selected
     .map((id) => data.players.find((p) => p.id === id)!)
     .filter(Boolean);
   const par = tee.holes.reduce((s, h) => s + h.par, 0);
   const selectedTee = (p: Player) =>
-    course.tees.find((t) => t.id === (playerTees[p.id] || tee.id)) || tee;
+    course.tees.find(
+      (t) => t.id === (playerTees[p.id] || defaultTee(course).id),
+    ) || defaultTee(course);
   const mixedTees = new Set(ps.map((p) => selectedTee(p).id)).size > 1;
   const referenceTee =
     teamMode === "scramble"
@@ -1208,7 +1213,7 @@ function Setup({
                       ? `Spin once per player per hole. Use that club for the entire hole, including putting. Prototype fixed bag: ${clubs.join(", ")}.`
                       : game === "Wayneball"
                         ? "Player order below rotates the leader each hole. Each leader has 3 solo choices and 2 choices per partner. A pair both receive their combined Stableford points; the lone player doubles their own points. Overall ties are shared."
-                        : "Demo: scheduled and loss spins, seven equally likely prizes, automatic round-long activation, non-stacking duplicates, fixed base tees and handicaps. One-use effects are recorded manually; “That’s Good” is reveal-only until timing is agreed."}
+                        : `Demo: scheduled and loss spins, ${prizes.length} equally likely prizes, automatic round-long activation, non-stacking duplicates, fixed base tees and handicaps. One-use effects are recorded manually; “That’s Good” is reveal-only until timing is agreed.`}
                   </p>
                   <label className="check-label">
                     <input
@@ -1230,8 +1235,9 @@ function Setup({
                   onChange={(e) => {
                     setCourse(e.target.value);
                     setTee(
-                      data.courses.find((c) => c.id === e.target.value)!.tees[0]
-                        .id,
+                      defaultTee(
+                        data.courses.find((c) => c.id === e.target.value)!,
+                      ).id,
                     );
                     setPlayerTees({});
                     setMethod("scratch");
@@ -1244,49 +1250,51 @@ function Setup({
                   ))}
                 </select>
               </label>
-              <label>
-                {teamMode === "scramble"
-                  ? "Shared scoring tees"
-                  : "Default tees"}
-                <select
-                  value={tee.id}
-                  aria-label={
-                    teamMode === "scramble"
-                      ? "Shared scoring tees"
-                      : "Default tees"
-                  }
-                  onChange={(e) => {
-                    setTee(e.target.value);
-                  }}
-                >
-                  {course.tees.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.name} · {t.category}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              {teamMode === "scramble" && (
+                <label>
+                  Shared scoring tees
+                  <select
+                    aria-label="Shared scoring tees"
+                    value={tee.id}
+                    onChange={(e) => setTee(e.target.value)}
+                  >
+                    {course.tees.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
               <p className="field-help">
-                Choose each player’s tees below.{" "}
+                Choose each player’s tees below.
                 {teamMode === "scramble"
-                  ? "Shared team scores use the scoring tees selected above."
-                  : "The default applies until you choose a player’s tees."}
+                  ? " Shared team scores use the scoring tees selected above."
+                  : ""}
               </p>
               <div className="course-stats">
                 <span>
                   <b>18</b> holes
                 </span>
-                <span>
-                  <b>{par}</b> par
-                </span>
-                <span>
-                  <b>
-                    {tee.holes
-                      .reduce((s, h) => s + h.yards, 0)
-                      .toLocaleString()}
-                  </b>{" "}
-                  yards
-                </span>
+                {teamMode === "scramble" ? (
+                  <>
+                    <span>
+                      <b>{par}</b> par
+                    </span>
+                    <span>
+                      <b>
+                        {tee.holes
+                          .reduce((sum, h) => sum + h.yards, 0)
+                          .toLocaleString()}
+                      </b>{" "}
+                      yards
+                    </span>
+                  </>
+                ) : (
+                  <span>
+                    <b>{course.tees.length}</b> tee choices
+                  </span>
+                )}
               </div>
               {course.id === "hennerton" && (
                 <p className="field-help">
@@ -1324,7 +1332,7 @@ function Setup({
                   {selected.includes(p.id) && (
                     <select
                       aria-label={`${p.name} tees`}
-                      value={playerTees[p.id] ?? ""}
+                      value={selectedTee(p).id}
                       onChange={(e) => {
                         setPlayerTees({
                           ...playerTees,
@@ -1332,10 +1340,9 @@ function Setup({
                         });
                       }}
                     >
-                      <option value="">Default · {tee.name}</option>
                       {course.tees.map((t) => (
                         <option key={t.id} value={t.id}>
-                          {t.name} · {t.category}
+                          {t.name}
                         </option>
                       ))}
                     </select>
@@ -1550,6 +1557,7 @@ function Play({
     locked = r.settled.includes(h);
   const ready = holeReady(r, h);
   const [confirmFinish, setConfirmFinish] = useState(false);
+  const [usingAward, setUsingAward] = useState<Award | null>(null);
   function score(id: string, value: Score) {
     update({
       ...r,
@@ -1976,7 +1984,7 @@ function Play({
                     {r.awards
                       .filter((a) => a.player === p.id)
                       .map((a) => {
-                        const prize = prizes[a.prize];
+                        const prize = prizeForAward(a);
                         return (
                           <div className="inventory-item" key={a.id}>
                             <span className={`prize-symbol ${prize.tier}`}>
@@ -1994,6 +2002,22 @@ function Play({
                                       ? "Expired"
                                       : prize.duration}
                               </small>
+                              <small className="inventory-rule">
+                                {prize.rule}
+                              </small>
+                              {a.used && a.targetPlayer && (
+                                <small>
+                                  {prize.target === "tee-shot"
+                                    ? "Position: "
+                                    : "Player: "}
+                                  {r.players.find(
+                                    (x) => x.id === a.targetPlayer,
+                                  )?.name ?? "Saved player"}
+                                  {a.usedOnHole !== undefined
+                                    ? ` · Hole ${a.usedOnHole + 1}`
+                                    : ""}
+                                </small>
+                              )}
                             </div>
                             {!a.revealed ? (
                               <button
@@ -2006,25 +2030,11 @@ function Play({
                               prize.duration !== "Rest of round" &&
                               !a.used &&
                               !readonly &&
-                              prize.name !== "That’s Good" &&
+                              prize.id !== "thats-good" &&
                               !a.expired && (
                                 <button
                                   className="text-link"
-                                  onClick={() => {
-                                    if (
-                                      confirm(
-                                        `${prize.rule} Mark as used? Any gross-score change must be entered manually.`,
-                                      )
-                                    )
-                                      update({
-                                        ...r,
-                                        awards: r.awards.map((x) =>
-                                          x.id === a.id
-                                            ? { ...x, used: true }
-                                            : x,
-                                        ),
-                                      });
-                                  }}
+                                  onClick={() => setUsingAward(a)}
                                 >
                                   Use
                                 </button>
@@ -2052,6 +2062,17 @@ function Play({
           </div>
         </aside>
       </div>
+      {usingAward && (
+        <UsePowerUpDialog
+          round={r}
+          award={usingAward}
+          close={() => setUsingAward(null)}
+          apply={(target) => {
+            update(usePowerUp(r, usingAward.id, target));
+            setUsingAward(null);
+          }}
+        />
+      )}
       {confirmFinish && (
         <div className="modal-backdrop">
           <div className="modal">
@@ -2643,8 +2664,7 @@ function SettingsPage({
               Hennerton hole data was checked against the club scorecard on 27
               November 2026. Hole 18 is corrected to par 5 on White and Yellow
               per Anthony. Anthony confirmed Yellow 62.3/104, White 63.2/106 and
-              Red 64.1/109 on 27 November 2026. Red uses the women’s rating
-              category.
+              Red 64.1/109 on 27 November 2026.
             </p>
             <p>
               <a
@@ -2794,15 +2814,6 @@ function SettingsPage({
                   onChange={(e) => teeUpdate({ name: e.target.value })}
                 />
               </label>
-              <label>
-                Rating category
-                <input
-                  value={courseEdit.tees[teeIndex].category}
-                  onChange={(e) =>
-                    teeUpdate({ category: e.target.value, verified: false })
-                  }
-                />
-              </label>
             </div>
             <div className="form-pair">
               <label>
@@ -2844,7 +2855,7 @@ function SettingsPage({
             <label>
               Source / notes
               <textarea
-                value={courseEdit.tees[teeIndex].source}
+                value={teeSource(courseEdit.tees[teeIndex])}
                 onChange={(e) => teeUpdate({ source: e.target.value })}
               />
             </label>
@@ -2858,8 +2869,8 @@ function SettingsPage({
                 }
                 onChange={(e) => teeUpdate({ verified: e.target.checked })}
               />
-              I verified these ratings apply to this exact layout and rating
-              category.
+              I verified these ratings apply to these tees and this exact
+              layout.
             </label>
             <div className="table-scroll">
               <table className="holes-editor">
@@ -2944,6 +2955,94 @@ function SettingsPage({
     </>
   );
 }
+function UsePowerUpDialog({
+  round,
+  award,
+  close,
+  apply,
+}: {
+  round: Round;
+  award: Award;
+  close: () => void;
+  apply: (target?: string) => void;
+}) {
+  const dialog = React.useRef<HTMLDialogElement>(null);
+  const prize = prizeForAward(award),
+    owner = round.players.find((p) => p.id === award.player)!;
+  const [target, setTarget] = useState("");
+  React.useEffect(() => {
+    dialog.current?.showModal();
+  }, []);
+  const eligible = round.players.filter(
+    (p) => prize.target === "tee-shot" || p.id !== award.player,
+  );
+  return (
+    <dialog
+      ref={dialog}
+      className="modal use-power-up-dialog"
+      aria-labelledby="use-prize-title"
+      aria-describedby="use-prize-rule"
+      onCancel={(e) => {
+        e.preventDefault();
+        close();
+      }}
+    >
+      <div className="section-heading">
+        <span className={`tier-pill ${prize.tier}`}>
+          ✦ {prize.tier} · {prize.duration}
+        </span>
+        <button
+          className="icon-button"
+          aria-label="Close power-up"
+          onClick={close}
+        >
+          <X size={20} />
+        </button>
+      </div>
+      <h2 id="use-prize-title">{prize.name}</h2>
+      <p className="power-up-owner">
+        {owner.name} · Hole {round.hole + 1}
+      </p>
+      <p id="use-prize-rule">{prize.rule}</p>
+      {prize.target && (
+        <label>
+          {prize.target === "tee-shot"
+            ? "Whose tee-shot position?"
+            : "Choose another player"}
+          <select
+            autoFocus
+            value={target}
+            onChange={(e) => setTarget(e.target.value)}
+          >
+            <option value="" disabled>
+              Choose a player
+            </option>
+            {eligible.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+                {prize.target === "tee-shot" ? "’s tee shot" : ""}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      <p className="field-help">
+        Mark this power-up as used when you play it. Enter your resulting gross
+        score as usual.
+      </p>
+      <button
+        className="primary"
+        disabled={!!prize.target && !target}
+        onClick={() => apply(target || undefined)}
+      >
+        Use power-up <Check size={18} />
+      </button>
+      <button className="quiet" onClick={close}>
+        Keep in the bag
+      </button>
+    </dialog>
+  );
+}
 function Slot({ award, spinning }: { award: Award | null; spinning: boolean }) {
   return (
     <div className={`slot-machine ${spinning ? "spinning" : ""}`}>
@@ -2957,7 +3056,7 @@ function Slot({ award, spinning }: { award: Award | null; spinning: boolean }) {
               {spinning
                 ? ["ϟ", "↶", "⬟"][n]
                 : award
-                  ? prizes[award.prize].symbol
+                  ? prizeForAward(award).symbol
                   : ["⬟", "↶", "ϟ"][n]}
             </span>
           </div>
@@ -2985,7 +3084,7 @@ function Reveal({ award, close }: { award: Award; close: () => void }) {
     );
     return () => clearTimeout(timer);
   }, []);
-  const p = prizes[award.prize];
+  const p = prizeForAward(award);
   return (
     <div className="modal-backdrop reveal-backdrop">
       <div

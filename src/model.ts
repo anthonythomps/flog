@@ -1,3 +1,4 @@
+import powerUpData from "./data/power-ups.json";
 export type Format = "Stableford" | "Strokeplay" | "Matchplay";
 export type Game = "Classic" | "One Club" | "Wayneball" | "Battle Golf";
 export type TeamMode = "individual" | "combined" | "best-ball" | "scramble";
@@ -26,6 +27,10 @@ export interface Course {
   name: string;
   tees: Tee[];
 }
+export const defaultTee = (course: Course): Tee =>
+  course.tees.find(
+    (t) => t.id === "yellow" || t.name.trim().toLowerCase() === "yellow",
+  ) ?? course.tees[0];
 export type Score = number | "pickup" | "conceded" | null;
 export interface Entrant extends Player {
   ph: number;
@@ -43,6 +48,10 @@ export interface Award {
   used: boolean;
   expired: boolean;
   hole: number;
+  prizeId?: string;
+  powerUp?: PowerUp;
+  targetPlayer?: string;
+  usedOnHole?: number;
 }
 export interface Round {
   id: string;
@@ -215,13 +224,7 @@ export function handicapForTee(
   };
 }
 export function teeSummary(r: Round) {
-  const names = [
-    ...new Set(
-      r.players.map(
-        (p) => `${playerTee(r, p).name} · ${playerTee(r, p).category}`,
-      ),
-    ),
-  ];
+  const names = [...new Set(r.players.map((p) => playerTee(r, p).name))];
   return names.length > 1
     ? "Mixed tees"
     : `${playerTee(r, r.players[0]).name} tees`;
@@ -327,57 +330,111 @@ export function teamTotals(r: Round) {
       r.format === "Stableford" ? b.value - a.value : a.value - b.value,
     );
 }
-export const prizes = [
-  {
-    name: "Mulligan",
-    symbol: "↶",
-    tier: "Basic",
-    duration: "One use",
-    rule: "Re-hit a shot.",
-  },
-  {
-    name: "1 Man Scramble",
-    symbol: "⛳",
-    tier: "Enhanced",
-    duration: "One hole",
-    rule: "Play this hole as a two-ball scramble.",
-  },
-  {
-    name: "That’s a Bogey",
-    symbol: "✦",
-    tier: "Legendary",
-    duration: "One use",
-    rule: "At the end of a hole, record a bogey.",
-  },
-  {
-    name: "That’s Good",
-    symbol: "✓",
-    tier: "Basic",
-    duration: "One use",
-    rule: "On the green, record two putts. Timing needs agreement; demo only.",
-  },
-  {
-    name: "Tee Up",
-    symbol: "⚑",
-    tier: "Basic",
-    duration: "Rest of round",
-    rule: "Play from the furthest-forward tee. Scoring tees and handicap stay fixed; house-rule demo.",
-  },
-  {
-    name: "Bunker Immunity",
-    symbol: "⬟",
-    tier: "Enhanced",
-    duration: "Rest of round",
-    rule: "Move out of a bunker, no nearer the hole.",
-  },
-  {
-    name: "Fairway Finder",
-    symbol: "ϟ",
-    tier: "Legendary",
-    duration: "Rest of round",
-    rule: "Move from rough to fairway.",
-  },
+export interface PowerUp {
+  id: string;
+  name: string;
+  symbol: string;
+  tier: "Basic" | "Enhanced" | "Legendary";
+  duration: "One use" | "One hole" | "Rest of round";
+  rule: string;
+  target?: "opponent" | "tee-shot";
+}
+// Only old numeric-only awards depend on this fixed compatibility map.
+const legacyPrizeIds = [
+  "mulligan",
+  "one-man-scramble",
+  "thats-a-bogey",
+  "thats-good",
+  "tee-up",
+  "bunker-immunity",
+  "fairway-finder",
+  "reverse-mulligan",
+  "bigger-holes",
+  "pick-me",
+  "thats-my-ball",
 ];
+function isPowerUp(value: unknown): value is PowerUp {
+  if (!value || typeof value !== "object") return false;
+  const p = value as PowerUp;
+  return (
+    typeof p.id === "string" &&
+    /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(p.id) &&
+    ["name", "symbol", "rule"].every(
+      (k) =>
+        typeof p[k as keyof PowerUp] === "string" && !!p[k as "name"].trim(),
+    ) &&
+    ["Basic", "Enhanced", "Legendary"].includes(p.tier) &&
+    ["One use", "One hole", "Rest of round"].includes(p.duration) &&
+    (p.target === undefined || ["opponent", "tee-shot"].includes(p.target))
+  );
+}
+export function readPowerUps(data: unknown): PowerUp[] {
+  if (!Array.isArray(data) || !data.length || !data.every(isPowerUp))
+    throw Error(
+      "Invalid power-ups.json: each entry needs a unique id, name, symbol, tier (Basic/Enhanced/Legendary), duration (One use/One hole/Rest of round), and rule. Optional target: opponent or tee-shot.",
+    );
+  if (new Set(data.map((p) => p.id)).size !== data.length)
+    throw Error("Duplicate power-up id in power-ups.json.");
+  return data;
+}
+export const prizes = readPowerUps(powerUpData);
+export function prizeForAward(
+  award: Award,
+  catalogue: readonly PowerUp[] = prizes,
+): PowerUp {
+  if (award.powerUp) return award.powerUp;
+  const id = award.prizeId ?? legacyPrizeIds[award.prize];
+  return (
+    catalogue.find((p) => p.id === id) ?? {
+      id: id ?? "archived-prize",
+      name: "Archived power-up",
+      symbol: "✦",
+      tier: "Basic",
+      duration: "One use",
+      rule: "This power-up is no longer in the catalogue.",
+    }
+  );
+}
+export function usePowerUp(
+  round: Round,
+  awardId: string,
+  targetPlayer?: string,
+): Round {
+  const award = round.awards.find((a) => a.id === awardId);
+  if (
+    !award ||
+    !award.revealed ||
+    award.used ||
+    award.expired ||
+    !["active", "paused"].includes(round.status)
+  )
+    throw Error("This power-up cannot be used.");
+  const prize = prizeForAward(award);
+  if (prize.duration === "Rest of round" || prize.id === "thats-good")
+    throw Error("This power-up is not manually consumed.");
+  if (
+    prize.target &&
+    !round.players.some(
+      (p) =>
+        p.id === targetPlayer &&
+        (prize.target === "tee-shot" || p.id !== award.player),
+    )
+  )
+    throw Error("Choose an eligible player.");
+  return {
+    ...round,
+    awards: round.awards.map((a) =>
+      a.id === awardId
+        ? {
+            ...a,
+            used: true,
+            usedOnHole: round.hole,
+            ...(prize.target ? { targetPlayer } : {}),
+          }
+        : a,
+    ),
+  };
+}
 export const clubs = [
   "Driver",
   "3 wood",
@@ -392,12 +449,15 @@ export const clubs = [
   "Putter",
 ];
 export function newAward(player: string, key: string, hole: number): Award {
+  const index = Math.floor(Math.random() * prizes.length);
   return {
     id: uid(),
     player,
     key,
     hole,
-    prize: Math.floor(Math.random() * prizes.length),
+    prize: index,
+    prizeId: prizes[index].id,
+    powerUp: structuredClone(prizes[index]),
     revealed: false,
     used: false,
     expired: false,
@@ -438,9 +498,18 @@ export function validateStore(v: unknown): v is Store {
       typeof a.key === "string" &&
       Number.isInteger(a.prize) &&
       a.prize >= 0 &&
-      a.prize < prizes.length &&
+      (a.powerUp !== undefined
+        ? isPowerUp(a.powerUp)
+        : typeof a.prizeId === "string"
+          ? prizes.some((p) => p.id === a.prizeId)
+          : a.prize < legacyPrizeIds.length) &&
       typeof a.revealed === "boolean" &&
       typeof a.used === "boolean" &&
+      (a.targetPlayer === undefined || typeof a.targetPlayer === "string") &&
+      (a.usedOnHole === undefined ||
+        (Number.isInteger(a.usedOnHole) &&
+          a.usedOnHole >= 0 &&
+          a.usedOnHole < 18)) &&
       Number.isInteger(a.hole) &&
       a.hole >= 0 &&
       a.hole < 18;
@@ -563,6 +632,24 @@ export function validTee(t: Tee) {
   );
 }
 export function applyCourseUpdates(data: Store): Store {
+  const hydrate = (a: Award): Award =>
+    a.powerUp
+      ? a
+      : {
+          ...a,
+          prizeId: prizeForAward(a).id,
+          powerUp: structuredClone(prizeForAward(a)),
+        };
+  data = {
+    ...data,
+    rounds: data.rounds.map((r) =>
+      r.awards.some((a) => !a.powerUp)
+        ? { ...r, awards: r.awards.map(hydrate) }
+        : r,
+    ),
+    demoAward: data.demoAward ? hydrate(data.demoAward) : null,
+  };
+
   if (data.appliedUpdates?.includes(ratingUpdate)) return data;
   return {
     ...data,

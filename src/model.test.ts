@@ -23,6 +23,11 @@ import {
   playerTee,
   handicapForTee,
   applyCourseUpdates,
+  prizes,
+  prizeForAward,
+  readPowerUps,
+  usePowerUp,
+  defaultTee,
 } from "./model";
 function round(): Round {
   const ps = seed.players.map((p, i) => ({ ...p, ph: [10, 4, 20][i] }));
@@ -279,4 +284,92 @@ test("mixed-tee snapshots, including team participants, survive refresh and reje
   );
   r.players[0].tee!.holes.pop();
   assert.equal(validateStore(data), false);
+});
+
+test("Yellow is the actual initial tee even when a course lists White first", () => {
+  const c = structuredClone(seed.courses[0]);
+  c.tees.reverse();
+  assert.equal(defaultTee(c).id, "yellow");
+  c.tees = c.tees.filter((t) => t.id !== "yellow");
+  assert.equal(defaultTee(c), c.tees[0]);
+});
+test("catalogue JSON has all four new prizes with the agreed tiers, durations and targets", () => {
+  assert.ok(prizes.length >= 11);
+  for (const [id, tier, duration, target] of [
+    ["reverse-mulligan", "Enhanced", "One use", "opponent"],
+    ["bigger-holes", "Legendary", "Rest of round", undefined],
+    ["pick-me", "Basic", "One use", "opponent"],
+    ["thats-my-ball", "Enhanced", "One use", "tee-shot"],
+  ]) {
+    const p = prizes.find((x) => x.id === id)!;
+    assert.ok(p);
+    assert.deepEqual([p.tier, p.duration, p.target], [tier, duration, target]);
+  }
+  assert.match(
+    prizes.find((p) => p.id === "bigger-holes")!.rule,
+    /putter length/,
+  );
+  assert.throws(() => readPowerUps([...prizes, prizes[0]]), /Duplicate/);
+  assert.throws(
+    () => readPowerUps([{ ...prizes[0], duration: "Sometimes" }]),
+    /Invalid/,
+  );
+});
+test("catalogue reordering and editing cannot change saved awards, including legacy numeric awards", () => {
+  const a = newAward("anthony", "test", 0);
+  const original = structuredClone(prizeForAward(a));
+  const edited = prizes
+    .map((p) => ({ ...p, name: "Updated name", rule: "Updated rule" }))
+    .reverse();
+  assert.deepEqual(prizeForAward(a, edited), original);
+  const legacy = { ...a, prize: 0, prizeId: undefined, powerUp: undefined };
+  assert.equal(prizeForAward(legacy, [...prizes].reverse()).id, "mulligan");
+  const data = structuredClone(seed);
+  const r = round();
+  r.awards = [legacy];
+  data.rounds = [r];
+  const restored = loadStore({ getItem: () => JSON.stringify(data) }).data
+    .rounds[0].awards[0];
+  assert.equal(restored.prizeId, "mulligan");
+  assert.equal(restored.powerUp!.name, "Mulligan");
+});
+test("one-use targeted power-ups record eligible players and cannot be used again", () => {
+  let r = round();
+  r.game = "Battle Golf";
+  const awarded = (id: string) => {
+    const index = prizes.findIndex((p) => p.id === id);
+    return {
+      ...newAward("anthony", id, 0),
+      prize: index,
+      prizeId: id,
+      powerUp: structuredClone(prizes[index]),
+      revealed: true,
+    };
+  };
+  for (const id of ["reverse-mulligan", "pick-me"]) {
+    r.awards = [awarded(id)];
+    const a = r.awards[0];
+    assert.throws(() => usePowerUp(r, a.id, "anthony"), /eligible/);
+    assert.throws(() => usePowerUp(r, a.id), /eligible/);
+    const scores = structuredClone(r.scores);
+    r = usePowerUp(r, a.id, "nick");
+    assert.equal(r.awards[0].targetPlayer, "nick");
+    assert.equal(r.awards[0].usedOnHole, 0);
+    assert.equal(r.awards[0].used, true);
+    assert.deepEqual(r.scores, scores);
+    assert.throws(() => usePowerUp(r, a.id, "rich"), /cannot/);
+  }
+  r.awards = [awarded("thats-my-ball")];
+  r = usePowerUp(r, r.awards[0].id, "anthony");
+  assert.equal(r.awards[0].targetPlayer, "anthony");
+  const data = structuredClone(seed);
+  data.rounds = [r];
+  assert.equal(validateStore(data), true);
+  assert.equal(
+    loadStore({ getItem: () => JSON.stringify(data) }).data.rounds[0].awards[0]
+      .targetPlayer,
+    "anthony",
+  );
+  r.awards = [awarded("bigger-holes")];
+  assert.throws(() => usePowerUp(r, r.awards[0].id), /not manually/);
 });

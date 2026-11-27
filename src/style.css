@@ -2673,3 +2673,32 @@ td small {
     font-size: 12px;
   }
 }
+
+.use-power-up-dialog {
+  border: 1px solid var(--line);
+  width: calc(100% - 32px);
+  color: inherit;
+}
+.use-power-up-dialog::backdrop {
+  background: #213a2be0;
+  backdrop-filter: blur(6px);
+}
+.use-power-up-dialog h2 {
+  margin-top: 20px;
+}
+.use-power-up-dialog .power-up-owner {
+  font-size: 11px;
+  margin-top: 6px;
+}
+.inventory-rule {
+  margin-top: 5px;
+  line-height: 1.6 !important;
+}
+.inventory-item {
+  align-items: flex-start;
+}
+.inventory-item > .text-link {
+  flex-shrink: 0;
+  min-width: 44px;
+  justify-content: center;
+}

@@ -19,19 +19,21 @@ try {
     .getByRole("button", { name: "Start a round", exact: true })
     .click();
   assert.equal(await page.getByLabel("Handicap basis").inputValue(), "rated");
+  for (const name of ["Anthony", "Nick", "Rich"]) {
+    const selector = page.getByLabel(`${name} tees`, { exact: true });
+    assert.equal(await selector.inputValue(), "yellow");
+    assert.deepEqual(await selector.locator("option").allTextContents(), [
+      "Yellow",
+      "White",
+      "Red",
+    ]);
+  }
+  assert.equal(
+    await page.getByLabel("Default tees", { exact: true }).count(),
+    0,
+  );
   await page.getByLabel("Nick tees", { exact: true }).selectOption("white");
   await page.getByLabel("Rich tees", { exact: true }).selectOption("red");
-  await page.getByLabel("Default tees", { exact: true }).selectOption("white");
-  assert.equal(
-    await page.getByLabel("Nick tees", { exact: true }).inputValue(),
-    "white",
-  );
-  assert.equal(
-    await page.getByLabel("Rich tees", { exact: true }).inputValue(),
-    "red",
-  );
-  await page.getByLabel("Default tees", { exact: true }).selectOption("yellow");
-  await page.getByLabel("Anthony tees", { exact: true }).selectOption("yellow");
   await page.screenshot({
     path: "artifacts/iphone-individual-tees-setup.png",
     fullPage: true,

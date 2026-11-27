@@ -31,15 +31,41 @@ The preview normally uses http://localhost:4173. An iPhone on the same Wi-Fi can
 - Wayneball supports random/manual player order, rotating leaders, constrained solo/partner choices, normal Stableford totals and Wayneball totals. A solo leader doubles their score while the other two share their combined points. With a partner, both partners share their combined points and the lone player doubles their points. Overall ties are shared.
 - Battle Golf has individual underlying scoring, scheduled spins on holes 1/7/13, spins for every beaten player, locked scored holes, durable prize awards, inventory and an original animated prize reveal. The standalone Home demo allows repeated demonstration spins.
 
-The interface labels Battle Golf as a house-rule demo. Each of the seven prizes has equal probability; duplicate round-long effects do not stack. Round-long effects activate on award, one-use effects are marked used manually, and one-hole effects expire when leaving that hole. Gross scores are edited explicitly. “That's Good” is reveal-only pending agreement on timing. Tee Up retains the scoring tee and handicap. Battle teams and multi-player matchplay are not offered. Battle holes lock after scoring so score edits cannot invalidate previously awarded spins. Final house rules for timing, restrictions, duplicate draws, prize probabilities and forward-tee ratings remain open.
+The interface labels Battle Golf as a house-rule demo. Each catalogue prize has equal probability; duplicate round-long effects do not stack. Round-long effects activate on award, one-use effects are marked used manually, and one-hole effects expire when leaving that hole. Gross scores are edited explicitly. “That's Good” is reveal-only pending agreement on timing. Tee Up retains the scoring tee and handicap. Battle teams and multi-player matchplay are not offered. Battle holes lock after scoring so score edits cannot invalidate previously awarded spins. Final house rules for timing, restrictions, duplicate draws, prize probabilities and forward-tee ratings remain open.
+
+## Adding Battle Golf power-ups
+
+Edit [`src/data/power-ups.json`](src/data/power-ups.json). Duplicate an entry, assign a new unique `id`, then update its name, symbol, tier, duration and rule. Commit the file to `main`; the existing GitHub Actions workflow validates, builds and publishes it. You can edit the JSON directly on GitHub.
+
+```json
+{
+  "id": "reverse-mulligan",
+  "name": "Reverse Mulligan",
+  "symbol": "↺",
+  "tier": "Enhanced",
+  "duration": "One use",
+  "rule": "Choose another player and make them replay one shot.",
+  "target": "opponent"
+}
+```
+
+- `id`: unique lowercase words separated by hyphens. Keep existing IDs unchanged.
+- `tier`: `Basic`, `Enhanced` or `Legendary`.
+- `duration`: `One use`, `One hole` or `Rest of round`. Round-long awards activate automatically; other awards can be marked used.
+- `target` is optional: `opponent` prompts for another player; `tee-shot` offers every player's tee-shot position. Omit it for a power-up without a target.
+- `rule`: the on-course instruction, displayed in the reveal and inventory.
+
+The catalogue includes Reverse Mulligan, Bigger Holes, Pick me! and That's My Ball. Bigger Holes counts a ball finishing within a putter length as holed for the rest of the round. Reverse Mulligan and Pick me! record the chosen other player; That's My Ball records the chosen tee-shot position after everyone has driven.
+
+New entries automatically join the prize pool, reveal and inventory. These are physical on-course effects; the scorer still enters the resulting gross strokes. An effect that changes automatic scoring needs corresponding scoring code. Saved awards contain a stable ID and a snapshot of the rule, so reordering or editing the catalogue does not alter them. Older numeric awards are upgraded using a fixed ID mapping. `npm test` catches invalid catalogue fields and duplicate IDs before deployment.
 
 ## Hennerton and handicaps
 
 Hole rows were checked on 27 November 2026 against the [club scorecard](https://www.hennertongolfclub.co.uk/course/scorecard/). Anthony's correction makes hole 18 par 5 on Yellow and White, total par 66. The app sums row yardages instead of copying potentially inconsistent published totals.
 
-Anthony confirmed the corrected-layout ratings on 27 November 2026: **Yellow (Men) 62.3 / 104**, **White (Men) 63.2 / 106**, and **Red (Women) 64.1 / 109**. All are marked verified in course settings. The Red rating category is explicit; a different category needs its own verified rating. Existing browsers receive these course updates once, including the Red scorecard, without modifying saved round snapshots or overriding later course edits. Published source tables remain available from the [club](https://www.hennertongolfclub.co.uk/course/course-handicap-tables/).
+Anthony confirmed the corrected-layout ratings on 27 November 2026: **Yellow 62.3 / 104**, **White 63.2 / 106**, and **Red 64.1 / 109**. All are marked verified in course settings. Rating-category metadata is retained internally; the interface displays tee colours only. Existing browsers receive these course updates once, including the Red scorecard, without modifying saved round snapshots or overriding later course edits. Published source tables remain available from the [club](https://www.hennertongolfclub.co.uk/course/course-handicap-tables/).
 
-Choose tees beside each player during setup. Each entrant snapshots their tee, rating category, par, stroke indexes and yardages; handicap calculations, shots and Stableford points use that snapshot. The default tee selector is a convenience for players without an override. Older rounds without individual tee snapshots continue to use their original shared tee.
+Choose tees beside each player during setup. Each entrant snapshots their tee, rating category, par, stroke indexes and yardages; handicap calculations, shots and Stableford points use that snapshot. Every player initially has Yellow selected (or the first available tee if a course has no Yellow). There is no separate default option or group tee selector. Scramble retains an explicitly labelled shared scoring tee because it records one score per team. Older rounds without individual tee snapshots continue to use their original shared tee.
 
 The engine uses `HI × slope / 113 + (course rating − par)`, applying the format allowance before rounding. GB&I singles strokeplay and Stableford use **95%**, including small fields; four-ball best ball uses **85%**. Singles matchplay uses **100%** and strokes relative to the lowest playing handicap. For calculated strokeplay and matchplay, differences in total tee par are added after the allowance; Stableford needs no additional par adjustment. Manual playing handicaps are final group-agreed values and must already include any mixed-tee adjustment. Strokeplay standings compare net scores to one reference par across the group.
 
@@ -63,6 +89,7 @@ npm run build
 npm run test:browser
 npm run test:journeys
 npm run test:tees
+npm run test:battle
 node tests/offline.mjs
 ```
 

@@ -1,0 +1,93 @@
+[
+  {
+    "id": "mulligan",
+    "name": "Mulligan",
+    "symbol": "↶",
+    "tier": "Basic",
+    "duration": "One use",
+    "rule": "Re-hit a shot."
+  },
+  {
+    "id": "one-man-scramble",
+    "name": "1 Man Scramble",
+    "symbol": "⛳",
+    "tier": "Enhanced",
+    "duration": "One hole",
+    "rule": "Play this hole as a two-ball scramble."
+  },
+  {
+    "id": "thats-a-bogey",
+    "name": "That’s a Bogey",
+    "symbol": "✦",
+    "tier": "Legendary",
+    "duration": "One use",
+    "rule": "At the end of a hole, record a bogey."
+  },
+  {
+    "id": "thats-good",
+    "name": "That’s Good",
+    "symbol": "✓",
+    "tier": "Basic",
+    "duration": "One use",
+    "rule": "On the green, record two putts. Timing needs agreement; demo only."
+  },
+  {
+    "id": "tee-up",
+    "name": "Tee Up",
+    "symbol": "⚑",
+    "tier": "Basic",
+    "duration": "Rest of round",
+    "rule": "Play from the furthest-forward tee. Scoring tees and handicap stay fixed; house-rule demo."
+  },
+  {
+    "id": "bunker-immunity",
+    "name": "Bunker Immunity",
+    "symbol": "⬟",
+    "tier": "Enhanced",
+    "duration": "Rest of round",
+    "rule": "Move out of a bunker, no nearer the hole."
+  },
+  {
+    "id": "fairway-finder",
+    "name": "Fairway Finder",
+    "symbol": "ϟ",
+    "tier": "Legendary",
+    "duration": "Rest of round",
+    "rule": "Move from rough to fairway."
+  },
+  {
+    "id": "reverse-mulligan",
+    "name": "Reverse Mulligan",
+    "symbol": "↺",
+    "tier": "Enhanced",
+    "duration": "One use",
+    "rule": "Choose another player and make them replay one shot.",
+    "target": "opponent"
+  },
+  {
+    "id": "bigger-holes",
+    "name": "Bigger Holes",
+    "symbol": "◉",
+    "tier": "Legendary",
+    "duration": "Rest of round",
+    "rule": "Any ball that finishes within a putter length of the hole counts as holed. Active for the rest of the round."
+  },
+  {
+    "id": "pick-me",
+    "name": "Pick me!",
+    "symbol": "☞",
+    "tier": "Basic",
+    "duration": "One use",
+    "rule": "Choose another player to play one of your shots for you.",
+    "target": "opponent"
+  },
+  {
+    "id": "thats-my-ball",
+    "name": "That’s My Ball",
+    "symbol": "◎",
+    "tier": "Enhanced",
+    "duration": "One use",
+    "rule": "After everyone has played their tee shot, choose any player’s tee-shot position for your second shot.",
+    "target": "tee-shot"
+  }
+]
