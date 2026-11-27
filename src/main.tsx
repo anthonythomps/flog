@@ -920,6 +920,7 @@ function Setup({
 }) {
   const [game, setGame] = useState<Game>("Classic"),
     [format, setFormat] = useState<Format>("Stableford"),
+    [bonusSpins, setBonusSpins] = useState(true),
     [teamMode, setTeamMode] = useState<TeamMode>("individual"),
     [courseId, setCourse] = useState(data.courses[0].id),
     [teeId, setTee] = useState(defaultTee(data.courses[0]).id),
@@ -1064,6 +1065,7 @@ function Setup({
       awards: [],
       settled: [],
       startedHoles: [],
+      ...(game === "Battle Golf" ? { bonusSpins } : {}),
       rulesVersion: 1,
     };
     start(r);
@@ -1127,6 +1129,22 @@ function Setup({
                   </button>
                 ))}
               </div>
+              {game === "Battle Golf" && (
+                <div className="bonus-spin-setting">
+                  <label className="check-label">
+                    <input
+                      type="checkbox"
+                      checked={bonusSpins}
+                      onChange={(e) => setBonusSpins(e.target.checked)}
+                    />
+                    Bonus spins
+                  </label>
+                  <p className="field-help">
+                    Everyone spins before holes 1, 7 and 13. Loss spins still
+                    apply when this is off.
+                  </p>
+                </div>
+              )}
               <label>
                 Scoring format
                 <select

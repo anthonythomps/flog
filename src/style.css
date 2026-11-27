@@ -3064,3 +3064,19 @@ td small {
   width: 100%;
   margin-top: 18px;
 }
+.bonus-spin-setting {
+  margin: 16px 0;
+  padding: 8px 14px 14px;
+  border-radius: 14px;
+  background: #eff1e5;
+}
+.bonus-spin-setting .check-label {
+  min-height: 44px;
+  align-items: center;
+  margin: 0;
+  font-weight: 750;
+  font-size: 14px;
+}
+.bonus-spin-setting .field-help {
+  margin: 0;
+}

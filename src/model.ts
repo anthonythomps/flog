@@ -81,6 +81,7 @@ export interface Round {
   awards: Award[];
   settled: number[];
   startedHoles?: number[];
+  bonusSpins?: boolean;
   rulesVersion: 1;
 }
 export interface Store {
@@ -607,7 +608,8 @@ export function newAward(
 }
 export function spinKeys(r: Round, p: Entrant) {
   const keys: string[] = [];
-  for (const h of [0, 6, 12]) if (r.hole >= h) keys.push(`scheduled-${h}`);
+  if (r.bonusSpins !== false)
+    for (const h of [0, 6, 12]) if (r.hole >= h) keys.push(`scheduled-${h}`);
   for (const h of r.settled) {
     const vals = r.players.map((x) => holeValue(r, x, h)!);
     if (!holeReady(r, h)) continue;
@@ -757,6 +759,7 @@ export function validateStore(v: unknown): v is Store {
           ) &&
           Array.isArray(r.awards) &&
           r.awards.every(award) &&
+          (r.bonusSpins === undefined || typeof r.bonusSpins === "boolean") &&
           (r.startedHoles === undefined ||
             (Array.isArray(r.startedHoles) &&
               r.startedHoles.every(

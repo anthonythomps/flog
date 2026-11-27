@@ -779,3 +779,35 @@ test("Battle strokeplay awards the worst net score, including tied last but not 
     assert.equal(spinKeys(r, p).includes("loss-0"), false),
   );
 });
+
+test("bonus spins default on for existing rounds and can be disabled without changing loss spins", () => {
+  const r = round();
+  r.game = "Battle Golf";
+  r.players.forEach((p) => (p.ph = 0));
+  assert.deepEqual(spinKeys(r, r.players[0]), ["scheduled-0"]);
+  r.bonusSpins = false;
+  for (const h of [0, 6, 12]) {
+    r.hole = h;
+    r.players.forEach((p) => assert.deepEqual(spinKeys(r, p), []));
+  }
+  r.hole = 1;
+  r.settled = [0];
+  [4, 5, 6].forEach((s, i) => (r.scores[r.players[i].id][0] = s));
+  assert.deepEqual(spinKeys(r, r.players[0]), []);
+  assert.deepEqual(spinKeys(r, r.players[1]), []);
+  assert.deepEqual(spinKeys(r, r.players[2]), ["loss-0"]);
+  const loaded = loadStore({
+    getItem: () => JSON.stringify({ ...structuredClone(seed), rounds: [r] }),
+  });
+  assert.equal(loaded.error, "");
+  assert.equal(loaded.data.rounds[0].bonusSpins, false);
+  r.bonusSpins = true;
+  assert.deepEqual(spinKeys(r, r.players[0]), ["scheduled-0"]);
+  assert.equal(
+    validateStore({
+      ...structuredClone(seed),
+      rounds: [{ ...r, bonusSpins: "off" }],
+    }),
+    false,
+  );
+});
