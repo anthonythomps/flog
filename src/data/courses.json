@@ -307,5 +307,314 @@
         "source": "CR 64.1 / slope 109, Women category, confirmed by the group on 27 November 2026 for Hennerton Red (par 66). Hole data from the club scorecard; Yellow and White hole 18 corrected to par 5."
       }
     ]
+  },
+  {
+    "id": "gb-eng-sonning-golf-club-sonning-18",
+    "name": "Sonning Golf Club",
+    "tees": [
+      {
+        "id": "white",
+        "name": "White",
+        "category": "Men",
+        "holes": [
+          {
+            "par": 4,
+            "si": 10,
+            "yards": 404
+          },
+          {
+            "par": 3,
+            "si": 16,
+            "yards": 160
+          },
+          {
+            "par": 4,
+            "si": 4,
+            "yards": 459
+          },
+          {
+            "par": 4,
+            "si": 14,
+            "yards": 272
+          },
+          {
+            "par": 4,
+            "si": 2,
+            "yards": 470
+          },
+          {
+            "par": 5,
+            "si": 12,
+            "yards": 481
+          },
+          {
+            "par": 4,
+            "si": 18,
+            "yards": 267
+          },
+          {
+            "par": 4,
+            "si": 8,
+            "yards": 325
+          },
+          {
+            "par": 3,
+            "si": 6,
+            "yards": 180
+          },
+          {
+            "par": 4,
+            "si": 11,
+            "yards": 406
+          },
+          {
+            "par": 4,
+            "si": 3,
+            "yards": 390
+          },
+          {
+            "par": 4,
+            "si": 13,
+            "yards": 409
+          },
+          {
+            "par": 4,
+            "si": 1,
+            "yards": 453
+          },
+          {
+            "par": 4,
+            "si": 7,
+            "yards": 398
+          },
+          {
+            "par": 3,
+            "si": 17,
+            "yards": 160
+          },
+          {
+            "par": 4,
+            "si": 5,
+            "yards": 437
+          },
+          {
+            "par": 3,
+            "si": 15,
+            "yards": 174
+          },
+          {
+            "par": 5,
+            "si": 9,
+            "yards": 475
+          }
+        ],
+        "rating": 71.0,
+        "slope": 122,
+        "verified": true,
+        "source": "Hole data from supplied golfdata-gb-eng-sonning-golf-club-sonning-18.csv. Distances converted from metres to nearest yard; approximate due to source rounding. Course/slope ratings and par checked against https://ncrdb.usga.org/courseTeeInfo?CourseID=21492 on 27 November 2026."
+      },
+      {
+        "id": "yellow",
+        "name": "Yellow",
+        "category": "Men",
+        "holes": [
+          {
+            "par": 4,
+            "si": 10,
+            "yards": 395
+          },
+          {
+            "par": 3,
+            "si": 16,
+            "yards": 150
+          },
+          {
+            "par": 4,
+            "si": 4,
+            "yards": 445
+          },
+          {
+            "par": 4,
+            "si": 14,
+            "yards": 253
+          },
+          {
+            "par": 4,
+            "si": 2,
+            "yards": 436
+          },
+          {
+            "par": 5,
+            "si": 12,
+            "yards": 459
+          },
+          {
+            "par": 4,
+            "si": 18,
+            "yards": 250
+          },
+          {
+            "par": 4,
+            "si": 8,
+            "yards": 306
+          },
+          {
+            "par": 3,
+            "si": 6,
+            "yards": 143
+          },
+          {
+            "par": 4,
+            "si": 11,
+            "yards": 385
+          },
+          {
+            "par": 4,
+            "si": 3,
+            "yards": 381
+          },
+          {
+            "par": 4,
+            "si": 13,
+            "yards": 365
+          },
+          {
+            "par": 4,
+            "si": 1,
+            "yards": 439
+          },
+          {
+            "par": 4,
+            "si": 7,
+            "yards": 381
+          },
+          {
+            "par": 3,
+            "si": 17,
+            "yards": 143
+          },
+          {
+            "par": 4,
+            "si": 5,
+            "yards": 434
+          },
+          {
+            "par": 3,
+            "si": 15,
+            "yards": 151
+          },
+          {
+            "par": 5,
+            "si": 9,
+            "yards": 465
+          }
+        ],
+        "rating": 69.5,
+        "slope": 119,
+        "verified": true,
+        "source": "Hole data from supplied golfdata-gb-eng-sonning-golf-club-sonning-18.csv. Distances converted from metres to nearest yard; approximate due to source rounding. Course/slope ratings and par checked against https://ncrdb.usga.org/courseTeeInfo?CourseID=21492 on 27 November 2026."
+      },
+      {
+        "id": "red",
+        "name": "Red",
+        "category": "Women",
+        "holes": [
+          {
+            "par": 4,
+            "si": 8,
+            "yards": 354
+          },
+          {
+            "par": 3,
+            "si": 16,
+            "yards": 139
+          },
+          {
+            "par": 4,
+            "si": 4,
+            "yards": 400
+          },
+          {
+            "par": 4,
+            "si": 18,
+            "yards": 226
+          },
+          {
+            "par": 5,
+            "si": 6,
+            "yards": 409
+          },
+          {
+            "par": 4,
+            "si": 2,
+            "yards": 372
+          },
+          {
+            "par": 4,
+            "si": 12,
+            "yards": 244
+          },
+          {
+            "par": 4,
+            "si": 10,
+            "yards": 293
+          },
+          {
+            "par": 3,
+            "si": 14,
+            "yards": 114
+          },
+          {
+            "par": 4,
+            "si": 1,
+            "yards": 364
+          },
+          {
+            "par": 4,
+            "si": 11,
+            "yards": 365
+          },
+          {
+            "par": 4,
+            "si": 5,
+            "yards": 341
+          },
+          {
+            "par": 5,
+            "si": 13,
+            "yards": 420
+          },
+          {
+            "par": 4,
+            "si": 3,
+            "yards": 342
+          },
+          {
+            "par": 3,
+            "si": 17,
+            "yards": 115
+          },
+          {
+            "par": 5,
+            "si": 7,
+            "yards": 425
+          },
+          {
+            "par": 3,
+            "si": 15,
+            "yards": 128
+          },
+          {
+            "par": 5,
+            "si": 9,
+            "yards": 409
+          }
+        ],
+        "rating": 72.0,
+        "slope": 126,
+        "verified": true,
+        "source": "Hole data from supplied golfdata-gb-eng-sonning-golf-club-sonning-18.csv. Distances converted from metres to nearest yard; approximate due to source rounding. Course/slope ratings and par checked against https://ncrdb.usga.org/courseTeeInfo?CourseID=21492 on 27 November 2026."
+      }
+    ]
   }
 ]

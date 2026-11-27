@@ -1251,7 +1251,7 @@ test("new shared course IDs appear without overwriting local course edits or rou
   assert.equal(loaded.error, "");
   assert.deepEqual(
     loaded.data.courses.map((c) => c.id),
-    ["private-course", "hennerton"],
+    ["private-course", ...courseCatalogue.map((c) => c.id)],
   );
   assert.deepEqual(loaded.data.rounds[0].tee, r.tee);
 });

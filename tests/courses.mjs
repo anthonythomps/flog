@@ -31,11 +31,9 @@ try {
       .count(),
     0,
   );
-  const panel = page
-    .locator("section.panel")
-    .filter({
-      has: page.getByRole("heading", { name: "Courses", exact: true }),
-    });
+  const panel = page.locator("section.panel").filter({
+    has: page.getByRole("heading", { name: "Courses", exact: true }),
+  });
   await panel.getByRole("button", { name: "Add", exact: true }).click();
   const editor = page.locator(".course-editor");
   await editor
@@ -68,7 +66,15 @@ try {
   const download = await waiting,
     exported = JSON.parse(await readFile(await download.path(), "utf8"));
   assert.ok(Array.isArray(exported));
-  assert.equal(exported.length, 2);
+  assert.equal(
+    exported.length,
+    JSON.parse(
+      await readFile(
+        new URL("../src/data/courses.json", import.meta.url),
+        "utf8",
+      ),
+    ).length + 1,
+  );
   assert.equal("players" in exported[0], false);
   await page.reload();
   await settings();
@@ -83,13 +89,11 @@ try {
   await editor
     .getByRole("button", { name: "Save course", exact: true })
     .click();
-  await panel
-    .getByLabel("Import courses")
-    .setInputFiles({
-      name: "courses.json",
-      mimeType: "application/json",
-      buffer: Buffer.from(JSON.stringify(exported)),
-    });
+  await panel.getByLabel("Import courses").setInputFiles({
+    name: "courses.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(exported)),
+  });
   await page
     .getByText("Courses imported. Existing rounds keep their snapshots.", {
       exact: true,
