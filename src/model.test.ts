@@ -1651,3 +1651,56 @@ test("legacy rounds begin logging without inventing earlier actions; activity va
   const classic = round();
   assert.equal(recordBattleActivity(undefined, classic).activity, undefined);
 });
+
+test("That’s Good consumes one copy, frees a slot and stays used after refresh in individual and team bags", () => {
+  for (const mode of ["individual", "combined", "scramble"] as const) {
+    let r = mode === "individual" ? round() : teamBattleRound(mode);
+    r.game = "Battle Golf";
+    r.activity = [];
+    const owner = mode === "individual" ? "alex" : "team-A";
+    const actor = mode === "individual" ? "alex" : "taylor";
+    r.awards = [
+      power("thats-good", owner, "copy-1"),
+      power("thats-good", owner, "copy-2"),
+    ];
+    // Reproduce a card saved by the previous release, including its old demo copy.
+    r.awards[0].powerUp!.rule =
+      "On the green, record two putts. Timing needs agreement; demo only.";
+    const loaded = loadStore({
+      getItem: () => JSON.stringify({ ...structuredClone(seed), rounds: [r] }),
+    });
+    assert.equal(loaded.error, "");
+    r = loaded.data.rounds[0];
+    assert.doesNotMatch(r.awards[0].powerUp!.rule, /demo|agreement/);
+    const scores = structuredClone(r.scores);
+    const first = r.awards[0].id;
+    const used = recordBattleActivity(
+      r,
+      usePowerUp(r, first, undefined, { actor }),
+    );
+    assert.equal(inventoryCount(owner, used.awards), 1);
+    assert.equal(used.awards[0].used, true);
+    assert.equal(used.awards[0].usedBy, actor);
+    assert.equal(used.awards[1].used, false);
+    assert.deepEqual(used.scores, scores);
+    assert.equal(used.activity!.at(-1)!.kind, "use");
+    assert.match(used.activity!.at(-1)!.description, /used That’s Good/);
+    const recovered = loadStore({
+      getItem: () =>
+        JSON.stringify({ ...structuredClone(seed), rounds: [used] }),
+    });
+    assert.equal(recovered.error, "");
+    assert.equal(recovered.data.rounds[0].awards[0].used, true);
+    assert.throws(
+      () => usePowerUp(recovered.data.rounds[0], first, undefined, { actor }),
+      /cannot/,
+    );
+    const second = usePowerUp(
+      recovered.data.rounds[0],
+      r.awards[1].id,
+      undefined,
+      { actor },
+    );
+    assert.equal(inventoryCount(owner, second.awards), 0);
+  }
+});

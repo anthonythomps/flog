@@ -32,7 +32,7 @@
     "symbol": "✓",
     "tier": "Common",
     "duration": "One use",
-    "rule": "On the green, record two putts. Timing needs agreement; demo only.",
+    "rule": "If the ball lands on the green, add 2 to your current score and pick-up",
     "image": "power-ups/thats-good.svg"
   },
   {

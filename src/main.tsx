@@ -2229,12 +2229,9 @@ function BattleInventory({
               prize.duration !== "Rest of round" &&
               !a.used &&
               !readonly &&
-              ![
-                "thats-good",
-                "pick-2",
-                "no-thanks",
-                "return-to-sender",
-              ].includes(prize.id) && (
+              !["pick-2", "no-thanks", "return-to-sender"].includes(
+                prize.id,
+              ) && (
                 <button className="text-link" onClick={() => use(a)}>
                   Use
                 </button>
@@ -2243,10 +2240,6 @@ function BattleInventory({
           </div>
         );
       })}
-      <p className="field-help">
-        Round-long powers stay active. “That’s Good” is reveal-only until its
-        rule is agreed.
-      </p>
     </div>
   );
 }

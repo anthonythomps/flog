@@ -459,7 +459,7 @@ export function usePowerUp(
   )
     throw Error("This power-up cannot be used.");
   const prize = prizeForAward(award);
-  if (prize.duration === "Rest of round" || prize.id === "thats-good")
+  if (prize.duration === "Rest of round")
     throw Error("This power-up is not manually consumed.");
   const actors = battleMembers(round, award.player);
   const actor =
@@ -959,6 +959,21 @@ export function validTee(t: Tee) {
 export function applyCourseUpdates(data: Store): Store {
   const hydrate = (a: Award): Award => {
     a = { ...a, expired: false };
+    const thatsGood = prizes.find((p) => p.id === "thats-good");
+    if (
+      thatsGood &&
+      a.powerUp?.id === "thats-good" &&
+      a.powerUp.rule ===
+        "On the green, record two putts. Timing needs agreement; demo only."
+    ) {
+      a = {
+        ...a,
+        powerUp: {
+          ...a.powerUp,
+          rule: thatsGood.rule,
+        },
+      };
+    }
     const powerUp = prizeForAward(a);
     return a.powerUp && a.draw
       ? a
